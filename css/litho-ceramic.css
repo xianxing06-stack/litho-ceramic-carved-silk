@@ -1,0 +1,520 @@
+/* ==========================================================================
+   Litho-Ceramic v2.1 — Hermetically Scoped Sintered Ceramic & CNC System
+   Uses native CSS @scope ([data-system="litho-ceramic"]) to ([data-system="carved-silk"])
+   so nested Carved Silk v2 comparison chambers NEVER inherit Litho-Ceramic styles.
+   1. Zero translucency, zero blur shadows on Level -1/0/+1, zero solid borders
+   2. High-density Silicon Carbide (SiC Dark) & Alumina Porcelain (Light)
+   3. Razor directional 45° micro-chamfer metallic specular spike
+   4. Low-saturation PVD metallic palette (NO neon cyan, NO retro warm orange)
+   5. 3-layer optical Micro-Lume slits + strict geometric sans typography
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Master Dark Mode: Sintered Silicon Carbide (SiC)
+   -------------------------------------------------------------------------- */
+[data-system="litho-ceramic"],
+[data-system="litho-ceramic"][data-theme="obsidian"] {
+  --cs-substrate: #080A0D;
+  --cs-recess: #040507;
+  --cs-plinth: #101318;
+  --cs-plinth-high: #161A21;
+
+  --cs-text: #F3F5F8;
+  --cs-text-2: #A2AAB6;
+  --cs-text-3: #6C7583;
+  --cs-line: rgba(226, 234, 246, 0.09);
+  --cs-line-strong: rgba(226, 234, 246, 0.16);
+
+  /* High-contrast directional 45° CNC metallic chamfer spectrum */
+  --lc-chamfer-spike: rgba(255, 255, 255, 0.88);
+  --lc-chamfer-shoulder: rgba(218, 228, 242, 0.34);
+  --lc-chamfer-ambient: rgba(206, 218, 234, 0.095);
+  --lc-chamfer-dark: rgba(0, 0, 0, 0.98);
+  --lc-seam: #030406;
+
+  --cs-rim-hi: rgba(255, 255, 255, 0.86);
+  --cs-rim-lo: rgba(0, 0, 0, 0.98);
+  --cs-silk: rgba(235, 242, 252, 0.024);
+  --cs-glint: rgba(238, 245, 255, 0.08);
+
+  /* Level -1 Milled Recess: crisp stepped end-mill cavity (ZERO blur) */
+  --cs-recess-shadow: rgba(0, 0, 0, 0.98);
+  --cs-recess-catch: rgba(228, 236, 248, 0.18);
+  --cs-elev-recess:
+    inset 1px 1.5px 0 rgba(0, 0, 0, 0.98),
+    inset 2.5px 3px 0 rgba(0, 0, 0, 0.48),
+    inset -0.5px -0.5px 0 rgba(230, 238, 250, 0.18);
+
+  /* Level +1 Inlaid Plate: ZERO-BLUR CNC milled step (chamfer via ::before) */
+  --cs-elev-plinth:
+    0 0 0 1px rgba(0, 0, 0, 0.92),
+    1px 1.5px 0 rgba(0, 0, 0, 0.72);
+
+  /* Level +2 Floating Monolith: ultra-tight dense AO (zero diffuse cloud) */
+  --cs-elev-float:
+    0 0 0 1px rgba(0, 0, 0, 0.96),
+    0 2px 3px rgba(0, 0, 0, 0.92),
+    0 8px 14px -4px rgba(0, 0, 0, 0.96);
+
+  --cs-scrim: rgba(2, 3, 5, 0.78);
+  --cs-danger: #F25C6B;
+  --cs-success: #3BE39E;
+  --cs-warn: #D8B46C;
+
+  /* 3-Layer Optical Micro-Lume Channels (restrained architectural PVD/platinum + telemetry) */
+  --lc-lume-cavity: #020305;
+  --lc-lume-amber-core: #FFF9EB;
+  --lc-lume-amber: #E5AC48;
+  --lc-lume-emerald-core: #ECFFF7;
+  --lc-lume-emerald: #2AE897;
+  --lc-lume-crimson-core: #FFECEE;
+  --lc-lume-crimson: #FF4557;
+  --lc-lume-ice-core: #F0F7FC;
+  --lc-lume-ice: #8BBAD6;
+
+  --lc-etch-shadow: 0 -0.75px 0 rgba(0, 0, 0, 0.96), 0 0.5px 0 rgba(232, 240, 252, 0.18);
+
+  --cs-font-display: 'Space Grotesk', 'Noto Sans JP', system-ui, sans-serif;
+  --cs-font-ui: 'Plus Jakarta Sans', 'Noto Sans JP', system-ui, sans-serif;
+  --cs-font-jp: 'Plus Jakarta Sans', 'Noto Sans JP', system-ui, sans-serif;
+  --cs-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --cs-ease-detent: cubic-bezier(0.16, 1, 0.3, 1);
+  --cs-ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --cs-dur-fast: 100ms;
+  --cs-dur-mid: 175ms;
+  --cs-dur-slow: 200ms;
+  --cs-radius-xs: 2px;
+  --cs-radius-sm: 3px;
+  --cs-radius-md: 4px;
+  --cs-radius-lg: 5px;
+  /* Elevated sintered SiC micro-grain density (still WCAG AAA clean) */
+  --cs-grain-opacity: 0.068;
+
+  --cs-accent: var(--cs-acc-obs);
+  --cs-accent-ink: var(--cs-acc-ink-obs);
+  --cs-accent-text: var(--cs-acc-obs);
+  --cs-accent-wash: var(--cs-acc-soft-obs);
+  --cs-accent-groove: color-mix(in srgb, var(--cs-accent) 52%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   2. Light Mode: Technical Unglazed Alumina Porcelain (ZERO blur shadows!)
+   -------------------------------------------------------------------------- */
+[data-system="litho-ceramic"][data-theme="alabaster"] {
+  --cs-substrate: #EBEEF2;
+  --cs-recess: #DCE0E6;
+  --cs-plinth: #F6F7F9;
+  --cs-plinth-high: #FFFFFF;
+
+  --cs-text: #0E1116;
+  --cs-text-2: #434C58;
+  --cs-text-3: #6B7482;
+  --cs-line: rgba(14, 19, 28, 0.09);
+  --cs-line-strong: rgba(14, 19, 28, 0.16);
+
+  /* Cool mineral porcelain chamfer: pure white specular spike + cool slate undercut */
+  --lc-chamfer-spike: #FFFFFF;
+  --lc-chamfer-shoulder: rgba(255, 255, 255, 0.88);
+  --lc-chamfer-ambient: rgba(18, 26, 38, 0.08);
+  --lc-chamfer-dark: rgba(18, 26, 38, 0.34);
+  --lc-seam: #CBD2DC;
+
+  --cs-rim-hi: #FFFFFF;
+  --cs-rim-lo: rgba(18, 26, 38, 0.34);
+  --cs-silk: rgba(18, 26, 38, 0.024);
+  --cs-glint: rgba(255, 255, 255, 0.78);
+
+  /* Level -1 Milled Recess: crisp stepped end-mill cut (ZERO blur) */
+  --cs-recess-shadow: rgba(18, 26, 38, 0.28);
+  --cs-recess-catch: #FFFFFF;
+  --cs-elev-recess:
+    inset 1px 1.5px 0 rgba(18, 26, 38, 0.25),
+    inset 2.5px 3px 0 rgba(18, 26, 38, 0.09),
+    inset -0.5px -0.5px 0 #FFFFFF;
+
+  /* Level +1 Inlaid Porcelain Plate: ZERO-BLUR hard machined slab step */
+  --cs-elev-plinth:
+    0 0 0 1px rgba(18, 26, 38, 0.14),
+    1px 1.5px 0 rgba(18, 26, 38, 0.12);
+
+  /* Level +2 Floating Monolith: tight dense ceramic AO */
+  --cs-elev-float:
+    0 0 0 1px rgba(18, 26, 38, 0.18),
+    0 2px 3px rgba(18, 26, 38, 0.14),
+    0 8px 14px -4px rgba(18, 26, 38, 0.20);
+
+  --cs-scrim: rgba(14, 18, 25, 0.44);
+  --cs-danger: #C92A3E;
+  --cs-success: #0F8A58;
+  --cs-warn: #946212;
+
+  /* Dark sapphire-lined optical slit cavity stays dark even in white porcelain */
+  --lc-lume-cavity: #151920;
+  --lc-lume-amber-core: #FFF8E6;
+  --lc-lume-amber: #D48814;
+  --lc-lume-emerald-core: #E8FFF5;
+  --lc-lume-emerald: #19C97E;
+  --lc-lume-crimson-core: #FFEAEC;
+  --lc-lume-crimson: #E6374B;
+  --lc-lume-ice-core: #EEF6FC;
+  --lc-lume-ice: #537E9E;
+
+  --lc-etch-shadow: 0 0.75px 0 rgba(255, 255, 255, 0.96), 0 -0.5px 0 rgba(18, 26, 38, 0.14);
+  --cs-grain-opacity: 0.036;
+
+  --cs-accent: var(--cs-acc-alb);
+  --cs-accent-ink: var(--cs-acc-ink-alb);
+  --cs-accent-text: var(--cs-acc-alb);
+  --cs-accent-wash: var(--cs-acc-soft-alb);
+  --cs-accent-groove: color-mix(in srgb, var(--cs-accent) 44%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   3. Cold Low-Saturation PVD Metallic Accents (Zero Warm Orange, Zero Cyan)
+   -------------------------------------------------------------------------- */
+[data-system="litho-ceramic"],
+[data-system="litho-ceramic"][data-accent="titanium-gold"],
+[data-system="litho-ceramic"][data-accent="brass"] {
+  --cs-acc-obs: #C4C0B6;
+  --cs-acc-alb: #504D45;
+  --cs-acc-ink-obs: #0A0C0F;
+  --cs-acc-ink-alb: #F8F9FA;
+  --cs-acc-soft-obs: rgba(196, 192, 182, 0.13);
+  --cs-acc-soft-alb: rgba(80, 77, 69, 0.11);
+}
+
+[data-system="litho-ceramic"][data-accent="brushed-bronze"],
+[data-system="litho-ceramic"][data-accent="copper"] {
+  --cs-acc-obs: #AB9688;
+  --cs-acc-alb: #5E4A3E;
+  --cs-acc-ink-obs: #0C0A09;
+  --cs-acc-ink-alb: #F8F9FA;
+  --cs-acc-soft-obs: rgba(171, 150, 136, 0.14);
+  --cs-acc-soft-alb: rgba(94, 74, 62, 0.11);
+}
+
+[data-system="litho-ceramic"][data-accent="gunmetal-blue"],
+[data-system="litho-ceramic"][data-accent="titanium"],
+[data-system="litho-ceramic"][data-accent="jade"] {
+  --cs-acc-obs: #8CA1B5;
+  --cs-acc-alb: #34495C;
+  --cs-acc-ink-obs: #070B10;
+  --cs-acc-ink-alb: #F8F9FA;
+  --cs-acc-soft-obs: rgba(140, 161, 181, 0.14);
+  --cs-acc-soft-alb: rgba(52, 73, 92, 0.11);
+}
+
+/* ==========================================================================
+   4. HERMETIC COMPONENT SCOPE — stops cleanly at [data-system="carved-silk"]
+   ========================================================================== */
+@scope ([data-system="litho-ceramic"]) to ([data-system="carved-silk"]) {
+  /* Strict geometric sans + tabular numerals (NO Mincho, NO literary italics) */
+  .jp, p { font-family: var(--cs-font-ui); }
+  em { font-style: normal !important; font-weight: 600; color: var(--cs-accent-text); }
+  .cs-etched, h1, h2 {
+    text-shadow: var(--lc-etch-shadow);
+    letter-spacing: -0.03em;
+    font-weight: 600;
+  }
+
+  /* Razor-sharp directional 45° micro-chamfer metallic rim (zero solid borders) */
+  .cs-plinth::before,
+  .cs-elevated::before,
+  .cs-btn::before,
+  .cs-modal::before,
+  .chamber::before,
+  .cs-slab-grid::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(
+      from calc(var(--cs-rim-angle, var(--cs-light-angle)) - 20deg),
+      var(--lc-chamfer-ambient) 0deg,
+      var(--lc-chamfer-shoulder) 12deg,
+      var(--lc-chamfer-spike) 20deg,
+      var(--lc-chamfer-shoulder) 30deg,
+      var(--lc-chamfer-ambient) 56deg,
+      var(--lc-chamfer-dark) 185deg,
+      var(--lc-chamfer-ambient) 304deg,
+      var(--lc-chamfer-ambient) 360deg
+    );
+    opacity: clamp(0.68, var(--cs-chamfer-intensity), 1);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  .chamber,
+  .cs-slab-grid {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Subtle directional light catch, never hazy wash */
+  .cs-plinth::after,
+  .cs-elevated::after {
+    background: linear-gradient(
+      calc(var(--cs-light-angle, 135deg) + 18deg),
+      var(--cs-silk) 0%,
+      transparent 34%
+    );
+  }
+
+  /* Machined ceramic keycap buttons: flat high-density face + 45° chamfer rim */
+  .cs-btn {
+    border-radius: var(--cs-radius-sm);
+    background-color: var(--cs-plinth);
+    box-shadow: 0 0 0 1px var(--lc-seam), 1px 1px 0 rgba(0, 0, 0, 0.32);
+    font-family: var(--cs-font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .cs-btn:hover:not(:disabled) {
+    background-color: var(--cs-plinth-high);
+    box-shadow: 0 0 0 1px var(--lc-seam), 1px 1.5px 0 rgba(0, 0, 0, 0.42);
+  }
+
+  /* PVD Metallic primary keycap */
+  .cs-btn-plinth {
+    background-color: var(--cs-accent);
+    color: var(--cs-accent-ink);
+    box-shadow: 0 0 0 1px var(--lc-seam), 1px 1px 0 rgba(0, 0, 0, 0.30);
+  }
+  .cs-btn-plinth:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--cs-accent) 92%, white);
+  }
+
+  .cs-btn-inlay {
+    background-color: var(--cs-recess);
+    color: var(--cs-text);
+    box-shadow: var(--cs-elev-recess);
+  }
+  .cs-btn-inlay:hover:not(:disabled) {
+    background-color: var(--cs-plinth);
+    color: var(--cs-accent-text);
+  }
+
+  .cs-btn:disabled,
+  .cs-btn[aria-disabled="true"] {
+    background-color: var(--cs-recess);
+    color: var(--cs-text-2);
+    opacity: 0.56;
+  }
+  .cs-btn-ghost::before { display: none; }
+  .cs-btn-ghost { background-color: transparent; box-shadow: none; }
+
+  /* Milled Recess inputs: sharp stepped walls + PVD metallic focus line */
+  .cs-input {
+    border-radius: var(--cs-radius-xs);
+    box-shadow: var(--cs-elev-recess);
+    font-family: var(--cs-font-mono);
+    font-size: 13px;
+  }
+  .cs-input:focus-visible {
+    box-shadow: var(--cs-elev-recess), inset 0 -1.5px 0 var(--cs-accent);
+    outline: none;
+  }
+
+  /* 3-Layer Optical Micro-Lume Slits (Dark Cavity + White-Hot Core + Tight Sidewall) */
+  .cs-lume-slit {
+    --lume-core: var(--lc-lume-amber-core);
+    --lume-edge: var(--lc-lume-amber);
+    width: 28px;
+    height: 6px;
+    border-radius: 1.5px;
+    background-color: var(--lc-lume-cavity);
+    box-shadow:
+      inset 0 1.5px 1px rgba(0, 0, 0, 0.96),
+      inset 0 -0.75px 0 rgba(255, 255, 255, 0.16),
+      0 0.5px 0 rgba(255, 255, 255, 0.10);
+  }
+  .cs-lume-slit--vertical {
+    width: 6px;
+    height: 24px;
+    box-shadow:
+      inset 1.5px 0 1px rgba(0, 0, 0, 0.96),
+      inset -0.75px 0 0 rgba(255, 255, 255, 0.16),
+      0.5px 0 0 rgba(255, 255, 255, 0.08);
+  }
+  .cs-lume-slit::after {
+    inset: 2px 3px;
+    background: rgba(154, 164, 178, 0.24);
+    opacity: 1;
+    box-shadow: none;
+  }
+  .cs-lume-slit--vertical::after { inset: 3px 2px; }
+  .cs-lume-slit[data-active="true"]::after {
+    background: linear-gradient(180deg, var(--lume-edge) 0%, var(--lume-core) 50%, var(--lume-edge) 100%);
+    box-shadow:
+      0 0 2px 0.5px color-mix(in srgb, var(--lume-edge) 85%, transparent),
+      0 -1.5px 2px 0 color-mix(in srgb, var(--lume-edge) 42%, transparent);
+  }
+  .cs-lume-slit--vertical[data-active="true"]::after {
+    background: linear-gradient(90deg, var(--lume-edge) 0%, var(--lume-core) 50%, var(--lume-edge) 100%);
+    box-shadow:
+      0 0 2px 0.5px color-mix(in srgb, var(--lume-edge) 85%, transparent),
+      1.5px 0 2px 0 color-mix(in srgb, var(--lume-edge) 42%, transparent);
+  }
+  .cs-lume-slit--emerald { --lume-core: var(--lc-lume-emerald-core); --lume-edge: var(--lc-lume-emerald); }
+  .cs-lume-slit--crimson { --lume-core: var(--lc-lume-crimson-core); --lume-edge: var(--lc-lume-crimson); }
+  .cs-lume-slit--ice { --lume-core: var(--lc-lume-ice-core); --lume-edge: var(--lc-lume-ice); }
+
+  /* Micro-Lume Ceramic Toggle: dark recessed cavity + emerald core + machined slider block (NO cyan border!) */
+  .cs-toggle {
+    border-radius: var(--cs-radius-xs);
+    width: 58px;
+    height: 28px;
+    background-color: var(--cs-recess);
+    box-shadow: var(--cs-elev-recess);
+  }
+  .cs-toggle::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 9px;
+    width: 4px;
+    border-radius: 1px;
+    background-color: var(--lc-lume-cavity);
+    box-shadow: inset 1px 0 1px rgba(0, 0, 0, 0.95), inset -0.5px 0 0 rgba(255, 255, 255, 0.14);
+    transition: background var(--cs-dur-fast) var(--cs-ease-detent),
+                box-shadow var(--cs-dur-fast) var(--cs-ease-detent);
+  }
+  .cs-toggle::after {
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 22px;
+    border-radius: 2px;
+    background-color: var(--cs-plinth-high);
+    box-shadow:
+      inset 0.5px 0.5px 0 var(--lc-chamfer-spike),
+      inset -0.5px -0.5px 0 var(--lc-chamfer-dark),
+      1px 1px 0 rgba(0, 0, 0, 0.42);
+  }
+  .cs-toggle[aria-checked="true"] {
+    background-color: var(--cs-recess);
+    box-shadow: var(--cs-elev-recess);
+  }
+  .cs-toggle[aria-checked="true"]::before {
+    background: linear-gradient(90deg, var(--lc-lume-cavity) 0%, var(--lc-lume-emerald) 24%, var(--lc-lume-emerald-core) 52%, var(--lc-lume-emerald) 80%, var(--lc-lume-cavity) 100%);
+    box-shadow:
+      inset 0.5px 0 1px rgba(0, 0, 0, 0.8),
+      1.5px 0 2px color-mix(in srgb, var(--lc-lume-emerald) 45%, transparent);
+  }
+  .cs-toggle[aria-checked="true"]::after {
+    transform: translateX(28px);
+    background-color: var(--cs-plinth-high);
+    box-shadow:
+      inset 0.5px 0.5px 0 var(--lc-chamfer-spike),
+      inset -0.5px -0.5px 0 var(--lc-chamfer-dark),
+      1px 1px 0 rgba(0, 0, 0, 0.42);
+  }
+
+  /* Micro-Lume Badges */
+  .cs-badge {
+    border-radius: var(--cs-radius-xs);
+    box-shadow: var(--cs-elev-recess);
+    font-family: var(--cs-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .cs-badge::before {
+    width: 3px;
+    height: 12px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, var(--cs-badge-jewel), #FFFFFF 52%, var(--cs-badge-jewel));
+    box-shadow:
+      0 0 0 1px var(--lc-lume-cavity),
+      1px 0 2px color-mix(in srgb, var(--cs-badge-jewel) 48%, transparent);
+  }
+  .cs-badge--success { --cs-badge-jewel: var(--lc-lume-emerald); }
+  .cs-badge--warning { --cs-badge-jewel: var(--lc-lume-amber); }
+  .cs-badge--danger { --cs-badge-jewel: var(--lc-lume-crimson); }
+  .cs-badge--accent { --cs-badge-jewel: var(--lc-lume-ice); }
+
+  /* Floating Monolith Modal & Toast */
+  .cs-modal { border-radius: var(--cs-radius-md); box-shadow: var(--cs-elev-float); }
+  .cs-toast {
+    border-left: 0;
+    border-radius: var(--cs-radius-sm);
+    box-shadow: var(--cs-elev-float), inset 2px 0 0 var(--cs-toast-tone, var(--cs-accent));
+  }
+
+  /* Segmented control: CNC sliding carriage with PVD metallic hairline (NO cyan!) */
+  .cs-segmented { border-radius: var(--cs-radius-xs); }
+  .cs-segmented-thumb {
+    border-radius: 2px;
+    background-color: var(--cs-plinth-high);
+    box-shadow:
+      inset 0.5px 0.5px 0 var(--lc-chamfer-spike),
+      inset -0.5px -0.5px 0 var(--lc-chamfer-dark),
+      inset 0 -1.5px 0 var(--cs-accent),
+      1px 1px 0 rgba(0, 0, 0, 0.28);
+  }
+  .cs-segmented > [aria-checked="true"] { color: var(--cs-text); }
+
+  /* Chip: precision ceramic key with PVD metallic bottom index */
+  .cs-chip {
+    border-radius: var(--cs-radius-xs);
+    font-family: var(--cs-font-mono);
+    font-size: 11.5px;
+    box-shadow: 0 0 0 1px var(--lc-seam), inset 0.5px 0.5px 0 var(--lc-chamfer-shoulder);
+  }
+  .cs-chip[aria-pressed="true"] {
+    background-color: var(--cs-plinth-high);
+    color: var(--cs-text);
+    box-shadow: 0 0 0 1px var(--lc-seam), inset 0.5px 0.5px 0 var(--lc-chamfer-spike), inset 0 -2px 0 var(--cs-accent);
+  }
+
+  /* CNC Slider Carriage: machined ceramic block with PVD center index */
+  .cs-slider::-webkit-slider-thumb {
+    width: 14px;
+    height: 28px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--cs-plinth-high) 0%, var(--cs-plinth-high) 42%, var(--cs-accent) 50%, var(--cs-plinth-high) 58%, var(--cs-plinth-high) 100%);
+    box-shadow: inset 0.5px 0.5px 0 var(--lc-chamfer-spike), inset -0.5px -0.5px 0 var(--lc-chamfer-dark), 1px 1px 0 rgba(0, 0, 0, 0.45);
+  }
+  .cs-slider::-moz-range-thumb {
+    width: 14px;
+    height: 28px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--cs-plinth-high) 0%, var(--cs-plinth-high) 42%, var(--cs-accent) 50%, var(--cs-plinth-high) 58%, var(--cs-plinth-high) 100%);
+    box-shadow: inset 0.5px 0.5px 0 var(--lc-chamfer-spike), inset -0.5px -0.5px 0 var(--lc-chamfer-dark), 1px 1px 0 rgba(0, 0, 0, 0.45);
+  }
+
+  /* Rotary Bezel: crisp zero-blur milled disc + PVD/platinum optical index notch */
+  .cs-rotary-disc {
+    box-shadow:
+      inset 0.5px 0.5px 0 var(--lc-chamfer-spike),
+      inset -0.5px -0.5px 0 var(--lc-chamfer-dark),
+      0 0 0 1px var(--lc-seam),
+      1px 2px 0 rgba(0, 0, 0, 0.45);
+  }
+  .cs-rotary-notch {
+    width: 3px;
+    height: 15px;
+    background: linear-gradient(90deg, var(--cs-accent), #FFFFFF 50%, var(--cs-accent));
+    box-shadow: 0 0 0 1px var(--lc-lume-cavity);
+  }
+
+  /* Active nav, sidebar, and edition cards use unified PVD metallic hairline (NO cyan!) */
+  .nav a[aria-current="page"] {
+    color: var(--cs-text);
+    box-shadow: inset 0 -2px 0 var(--cs-accent);
+  }
+  .sw-side button[aria-current="true"] {
+    color: var(--cs-text);
+    box-shadow: var(--cs-elev-plinth), inset 2px 0 0 var(--cs-accent);
+  }
+  .plan[aria-checked="true"] {
+    box-shadow: var(--cs-elev-float), inset 0 -2px 0 var(--cs-accent);
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "meta": {
+    "name": "Litho-Ceramic",
+    "version": "2.0.0",
+    "philosophy": "Cool-neutral high-density sintered Silicon Carbide & Alumina Porcelain, HDR CNC anisotropic specular filaments, razor 0.5-1px directional 45deg micro-chamfer (zero solid borders, zero 90s bevels), 4-level subtractive slab depth, cold PVD metals, 3-layer optical Micro-Lume slits, and strict geometric sans + tabular instrument typography."
+  },
+  "surface": {
+    "siliconCarbide": {
+      "levelMinus1MilledRecess": { "$value": "#040507", "$type": "color" },
+      "level0BaseSlab": { "$value": "#080A0D", "$type": "color" },
+      "levelPlus1InlaidPlate": { "$value": "#101318", "$type": "color" },
+      "levelPlus2FloatingMonolith": { "$value": "#151920", "$type": "color" },
+      "inkPrimary": { "$value": "#F3F5F8", "$type": "color" },
+      "inkSecondary": { "$value": "#9FA7B3", "$type": "color" },
+      "inkMuted": { "$value": "#646D7A", "$type": "color" }
+    },
+    "aluminaPorcelain": {
+      "levelMinus1MilledRecess": { "$value": "#DCE0E6", "$type": "color" },
+      "level0BaseSlab": { "$value": "#EBEEF2", "$type": "color" },
+      "levelPlus1InlaidPlate": { "$value": "#F6F7F9", "$type": "color" },
+      "levelPlus2FloatingMonolith": { "$value": "#FFFFFF", "$type": "color" },
+      "inkPrimary": { "$value": "#0E1116", "$type": "color" },
+      "inkSecondary": { "$value": "#454E5A", "$type": "color" },
+      "inkMuted": { "$value": "#707987", "$type": "color" }
+    }
+  },
+  "pvdAccent": {
+    "titaniumGold": {
+      "dark": { "$value": "#CBC0AA", "$type": "color", "$description": "Cold pale champagne titanium PVD" },
+      "light": { "$value": "#5E5442", "$type": "color" },
+      "inkDark": { "$value": "#0B0D10", "$type": "color" },
+      "inkLight": { "$value": "#F8F9FA", "$type": "color" }
+    },
+    "brushedBronze": {
+      "dark": { "$value": "#B39682", "$type": "color", "$description": "Desaturated architectural bronze PVD" },
+      "light": { "$value": "#634A3A", "$type": "color" },
+      "inkDark": { "$value": "#0C0A09", "$type": "color" },
+      "inkLight": { "$value": "#F8F9FA", "$type": "color" }
+    },
+    "gunmetalBlue": {
+      "dark": { "$value": "#8AA2B9", "$type": "color", "$description": "Machined gunmetal steel-blue PVD" },
+      "light": { "$value": "#32495E", "$type": "color" },
+      "inkDark": { "$value": "#070B10", "$type": "color" },
+      "inkLight": { "$value": "#F8F9FA", "$type": "color" }
+    }
+  },
+  "microLume": {
+    "amber": { "core": "#FFF9EB", "edge": "#FFB52E", "$type": "color" },
+    "emerald": { "core": "#EBFFF6", "edge": "#2AE897", "$type": "color" },
+    "crimson": { "core": "#FFECEE", "edge": "#FF4557", "$type": "color" },
+    "ice": { "core": "#EEF9FF", "edge": "#58C4FF", "$type": "color" },
+    "cavityBg": { "$value": "#020305", "$type": "color" }
+  },
+  "chamfer": {
+    "angle": { "$value": "45deg", "$type": "string" },
+    "width": { "$value": "0.5px-1px", "$type": "dimension" },
+    "solidBorderAllowed": { "$value": false, "$type": "boolean" }
+  },
+  "motion": {
+    "criticalDamping": { "$value": [0.16, 1, 0.3, 1], "$type": "cubicBezier" },
+    "instantDetent": { "$value": [0.2, 0, 0, 1], "$type": "cubicBezier" },
+    "overshoot": { "$value": 0, "$type": "number" }
+  },
+  "typography": {
+    "display": { "$value": "'Space Grotesk', 'Noto Sans JP', system-ui, sans-serif", "$type": "fontFamily" },
+    "body": { "$value": "'Plus Jakarta Sans', 'Noto Sans JP', system-ui, sans-serif", "$type": "fontFamily" },
+    "instrument": { "$value": "'JetBrains Mono', ui-monospace, monospace", "$type": "fontFamily" },
+    "serifAllowed": { "$value": false, "$type": "boolean" },
+    "italicAllowed": { "$value": false, "$type": "boolean" }
+  }
+}
