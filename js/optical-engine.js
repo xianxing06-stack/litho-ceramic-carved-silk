@@ -62,7 +62,7 @@ void main() {
   vec2 px = floor(uv * u_res);
   float crystal = (hash21(px) - 0.5);
   float cluster = (hash21(floor(px * 0.5) + 19.1) - 0.5);
-  float ceramicGrain = (crystal * 0.056 + cluster * 0.026) * u_grainOn;
+  float ceramicGrain = (crystal * 0.036 + cluster * 0.016) * u_grainOn;
 
   float specSharp = 0.0;
   float specBroad = 0.0;
@@ -116,43 +116,42 @@ void main() {
     float rimBand = smoothstep(0.455, 0.488, r) * (1.0 - smoothstep(0.492, 0.505, r));
     bevelGlint = rimBand * pow(max(0.0, dot(radDir, normalize(vec2(L.x, L.y)))), 4.0) * 0.85;
   } else if (u_mode == 2) {
-    // 2: Carved Silk v2 — Dual-axis woven charmeuse silk + warm mineral wrap
-    float weaveA = sin((uv.x * u_res.x + uv.y * u_res.y) * 0.65) * 0.014;
-    float weaveB = sin((uv.x * u_res.x - uv.y * u_res.y) * 0.35) * 0.010;
+    // 2: Carved Silk v2 — Quiet matte woven charmeuse silk (NO metallic aluminum sheen)
+    float weaveA = sin((uv.x * u_res.x + uv.y * u_res.y) * 0.72) * 0.011;
+    float weaveB = sin((uv.x * u_res.x - uv.y * u_res.y) * 0.42) * 0.008;
     grooveTex = weaveA + weaveB;
-    float distPtr = length(pNorm - (u_pointer - 0.5) * 0.7);
-    float wrap = exp(-pow(distPtr / 0.34, 2.0));
-    float band = exp(-pow((pNorm.x * 0.7 + pNorm.y * 0.7 - (u_pointer.x - 0.5) * 0.5) / 0.22, 2.0));
-    specSharp = (band * 0.16 + wrap * 0.14);
-    specBroad = wrap * 0.08;
+    float distPtr = length(pNorm - (u_pointer - 0.5) * 0.65);
+    float wrap = exp(-pow(distPtr / 0.42, 2.0));
+    specSharp = wrap * 0.055;
+    specBroad = wrap * 0.04;
   } else {
-    // 3: Sintered Ceramic Matte Slab — dense micro-crystalline SiC / unglazed porcelain texture
-    float microFacet = smoothstep(0.38, 0.50, abs(crystal)) * (crystal > 0.0 ? 1.0 : -0.65) * 0.052 * u_grainOn;
-    float grazingWash = clamp(dot(normalize(vec2(cos(u_azimuth), sin(u_azimuth))), pNorm) * 0.038, -0.022, 0.028);
-    grooveTex = grazingWash + microFacet;
-    specSharp = smoothstep(0.45, 0.50, crystal) * 0.14 * u_grainOn;
+    // 3: Pure Light-Absorbing Matte Sintered Ceramic Slab (delicate micro-grain ONLY, zero diagonal sheen!)
+    float finePore = smoothstep(0.42, 0.50, abs(crystal)) * (crystal > 0.0 ? 0.018 : -0.022) * u_grainOn;
+    grooveTex = finePore;
+    specSharp = 0.0;
     specBroad = 0.0;
   }
 
   vec3 hiTint = (u_mode == 2)
-    ? mix(vec3(1.0, 0.96, 0.89), u_accentColor, 0.42)
-    : mix(vec3(0.95, 0.975, 1.0), u_accentColor, 0.12);
+    ? mix(vec3(1.0, 0.96, 0.89), u_accentColor, 0.45)
+    : mix(vec3(0.96, 0.96, 0.95), u_accentColor, 0.16);
 
   vec3 col = u_baseColor;
 
   if (u_lightMode == 1) {
-    col += (ceramicGrain * 0.42 + grooveTex * 0.48);
-    col -= vec3(absorption * 0.65);
-    col += hiTint * (specSharp * 0.38 + specBroad * 0.22 + bevelGlint * 0.35) * u_intensity;
-    float edgeShade = dot(pNorm, pNorm) * (u_mode == 3 ? 0.032 : 0.075);
-    col -= vec3(edgeShade * 0.96, edgeShade * 0.93, edgeShade * 0.88);
-  } else {
-    col += (ceramicGrain * 1.18 + grooveTex);
+    // Unglazed Chalk Alumina Porcelain: pure light-absorbing matte ceramic
+    col += (ceramicGrain * 0.40 + grooveTex * 0.45);
     col -= vec3(absorption * 0.55);
-    col += hiTint * (specSharp * 0.76 + specBroad * 0.28 + bevelGlint * 0.88) * u_intensity;
-    col += u_accentColor * (specBroad * 0.14) * u_intensity;
-    float vig = 1.0 - dot(pNorm, pNorm) * (u_mode == 3 ? 0.10 : 0.22);
-    col *= clamp(vig, 0.88, 1.02);
+    col += hiTint * (specSharp * 0.36 + specBroad * 0.18 + bevelGlint * 0.32) * u_intensity;
+    float edgeShade = dot(pNorm, pNorm) * (u_mode == 3 ? 0.012 : 0.055);
+    col -= vec3(edgeShade);
+  } else {
+    // Light-Absorbing Sintered SiC Dark: velvety matte ceramic vs crisp Sunray metal bezel
+    col += (ceramicGrain * 0.95 + grooveTex);
+    col -= vec3(absorption * 0.55);
+    col += hiTint * (specSharp * 0.72 + specBroad * 0.22 + bevelGlint * 0.82) * u_intensity;
+    float vig = 1.0 - dot(pNorm, pNorm) * (u_mode == 3 ? 0.04 : 0.18);
+    col *= clamp(vig, 0.90, 1.01);
   }
 
   outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
@@ -291,8 +290,8 @@ class OpticalSurface {
     const theme = (this.canvas.closest('[data-theme]') || document.documentElement).dataset.theme || globalState.theme;
     const isLight = theme === 'alabaster';
 
-    let modeName = this.canvas.dataset.optical || 'hairline';
-    if (modeName === 'auto') modeName = system === 'litho-ceramic' ? 'hairline' : 'silk';
+    let modeName = this.canvas.dataset.optical || 'ceramic';
+    if (modeName === 'auto') modeName = system === 'litho-ceramic' ? 'ceramic' : 'silk';
 
     const baseVar = this.canvas.dataset.surfaceVar || '--cs-plinth';
     const baseHex = styles.getPropertyValue(baseVar) || (isLight ? '#F6F7F9' : '#101318');

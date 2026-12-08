@@ -48,10 +48,11 @@
 .cs-btn-plinth {
   color: var(--cs-accent-ink);
   background-color: var(--cs-accent);
+  background-image: linear-gradient(180deg, rgba(255, 248, 232, 0.14) 0%, transparent 45%, rgba(20, 14, 6, 0.18) 100%);
   box-shadow:
-    inset 0 1px 0 var(--cs-rim-hi),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
-    0 1px 2px rgba(0, 0, 0, 0.32);
+    inset 0 1px 0 rgba(255, 244, 218, 0.32),
+    inset 0 -1px 0 rgba(28, 18, 6, 0.42),
+    0 1px 0 rgba(0, 0, 0, 0.32);
 }
 .cs-btn-plinth:hover:not(:disabled) {
   box-shadow:
@@ -482,7 +483,7 @@ textarea.cs-input {
   font: 600 var(--cs-text-xs) / 1.2 var(--cs-font-ui);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--cs-text-3);
+  color: var(--cs-text-2);
 }
 .cs-table td.num,
 .cs-table th.num {

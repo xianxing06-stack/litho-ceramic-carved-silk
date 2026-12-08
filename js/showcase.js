@@ -30,13 +30,22 @@ function syncSystemChrome(system) {
 
 function syncChamberThemes() {
   const theme = document.documentElement.dataset.theme || 'obsidian';
+  const isLight = theme === 'alabaster';
   $$('[data-chamber]').forEach((ch) => { ch.dataset.theme = theme; });
+  const lcIn = $('#lc-in');
+  if (lcIn && lcIn.dataset.userEdited !== 'true') lcIn.value = isLight ? 'CAL-9600 / POR-01' : 'CAL-9600 / SiC-01';
+  const csIn = $('#cs-in');
+  if (csIn && csIn.dataset.userEdited !== 'true') csIn.value = isLight ? 'ATELIER / ALB-02' : 'ATELIER / OBS-02';
   const hOn = $('[data-set-haptics]')?.getAttribute('aria-checked') === 'true';
   $('#haptic-slit')?.setAttribute('data-active', String(hOn));
   const hState = $('#haptic-state');
   if (hState) hState.textContent = hOn ? 'ON' : 'OFF';
   scheduleOpticalRender();
 }
+
+['#lc-in', '#cs-in'].forEach((sel) => {
+  $(sel)?.addEventListener('input', (e) => { e.target.dataset.userEdited = 'true'; });
+});
 
 document.addEventListener('cs:system', (e) => syncSystemChrome(e.detail.system));
 const attrObserver = new MutationObserver(syncChamberThemes);
@@ -122,7 +131,9 @@ arena.addEventListener('cs:rotary', (e) => {
   });
 });
 
-$('#engine-badge').textContent = state.usesWebGL2 ? 'WebGL2 Anisotropic' : 'Canvas2D Physical';
+const engineLabel = state.usesWebGL2 ? 'WebGL2 Anisotropic' : 'Canvas2D Physical';
+$('#engine-badge').textContent = engineLabel;
+$('#brand-sub').textContent = `${state.usesWebGL2 ? 'WEBGL2' : 'CANVAS2D'} OPTICS · MATTE SINTERED CERAMIC · ZERO BLUR`;
 
 /* ---------- Micro-Lume clickable status cells ---------- */
 $$('[data-lume-toggle]').forEach((cell) => {

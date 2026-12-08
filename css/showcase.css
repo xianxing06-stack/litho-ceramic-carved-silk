@@ -48,24 +48,23 @@
 .swatches { display: flex; gap: 10px; align-items: center; }
 .swatch {
   position: relative;
-  width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
   background: var(--sw-color);
-  box-shadow: inset 0 1px 1px rgba(255,255,255,.45), inset 0 -1px 2px rgba(0,0,0,.45), 0 0 0 1px var(--cs-line-strong);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.24);
   transition: transform var(--cs-dur-fast) var(--cs-ease-detent), box-shadow var(--cs-dur-fast) var(--cs-ease-detent);
 }
-.swatch::after { content: ""; position: absolute; inset: -9px; }
+.swatch::after { content: ""; position: absolute; inset: -10px; }
 .swatch:hover { transform: scale(1.06); }
 .swatch:active { transform: translateY(var(--cs-detent-press)); }
-.swatch[aria-pressed="true"] { box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 0 0 2px var(--cs-substrate), 0 0 0 3.5px var(--cs-accent); }
-/* Litho-Ceramic cold PVD accents */
-.swatch[data-set-accent="titanium-gold"] { --sw-color: linear-gradient(135deg, #E6E3DC 0%, #C4C0B6 48%, #504D45 100%); }
-.swatch[data-set-accent="brushed-bronze"] { --sw-color: linear-gradient(135deg, #CFC0B6 0%, #AB9688 50%, #564338 100%); }
-.swatch[data-set-accent="gunmetal-blue"] { --sw-color: linear-gradient(135deg, #C2D0DE 0%, #8CA1B5 50%, #2E4254 100%); }
-/* Carved Silk precious metal accents */
-.swatch[data-set-accent="brass"] { --sw-color: linear-gradient(135deg, #F0DDB6 0%, #C8A97E 48%, #826133 100%); }
-.swatch[data-set-accent="titanium"] { --sw-color: linear-gradient(135deg, #ECEFF3 0%, #B8C0CC 50%, #5B6472 100%); }
-.swatch[data-set-accent="copper"] { --sw-color: linear-gradient(135deg, #EBBA9A 0%, #C98A6B 50%, #7E4124 100%); }
-.swatch[data-set-accent="jade"] { --sw-color: linear-gradient(135deg, #AED8C4 0%, #6FA695 50%, #265948 100%); }
+.swatch[aria-pressed="true"] { box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.22), 0 0 0 2px var(--cs-substrate), 0 0 0 3px var(--cs-accent); }
+/* Flat matte architectural material sample chips (NO glossy marble gradients!) */
+.swatch[data-set-accent="titanium-gold"] { --sw-color: #AEA89D; }
+.swatch[data-set-accent="brushed-bronze"] { --sw-color: #917C6E; }
+.swatch[data-set-accent="gunmetal-blue"] { --sw-color: #6F8293; }
+.swatch[data-set-accent="brass"] { --sw-color: #B4966A; }
+.swatch[data-set-accent="titanium"] { --sw-color: #9CA4AF; }
+.swatch[data-set-accent="copper"] { --sw-color: #A27258; }
+.swatch[data-set-accent="jade"] { --sw-color: #5A8274; }
 
 .haptic-pill {
   position: relative;
@@ -76,7 +75,7 @@
   padding: 0 12px;
   border-radius: var(--cs-radius-xs);
   background-color: var(--cs-plinth);
-  box-shadow: var(--cs-elev-plinth), inset 0 0 0 1px var(--cs-line-strong);
+  box-shadow: inset 0.5px 0.5px 0 var(--lc-chamfer-top, var(--cs-rim-hi)), var(--cs-elev-plinth);
   border: 0;
   cursor: pointer;
   font: 600 11px/1 var(--cs-font-mono);
