@@ -378,11 +378,18 @@ class OpticalSurface {
       ctx.fillRect(0, 0, w, h);
     } else if (info.modeName === 'silk') {
       const gx = w * this.pointer.x, gy = h * this.pointer.y;
-      const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(w, h) * 0.7);
-      grad.addColorStop(0, info.isLight ? `rgba(255,255,255,${alpha * 1.1})` : `rgba(232,208,168,${alpha * 0.6})`);
+      const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(w, h) * 0.72);
+      grad.addColorStop(0, info.isLight ? 'rgba(255,255,255,0.14)' : 'rgba(225,205,172,0.08)');
       grad.addColorStop(1, 'transparent');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
+    } else if (info.modeName === 'ceramic' && globalState.grain) {
+      ctx.fillStyle = info.isLight ? 'rgba(26,25,23,0.022)' : 'rgba(255,255,255,0.024)';
+      for (let i = 0; i < 420; i++) {
+        const px = ((i * 73856093) ^ (w * 19349663)) % w;
+        const py = ((i * 83492791) ^ (h * 2971215073)) % h;
+        ctx.fillRect(Math.abs(px), Math.abs(py), 1, 1);
+      }
     }
   }
 }

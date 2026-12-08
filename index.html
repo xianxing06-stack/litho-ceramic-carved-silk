@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Shippori+Mincho:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/materials.css">
-<link rel="stylesheet" href="css/components.css">
-<link rel="stylesheet" href="css/litho-ceramic.css">
-<link rel="stylesheet" href="css/showcase.css">
+<link rel="stylesheet" href="css/tokens.css?v=3.1">
+<link rel="stylesheet" href="css/materials.css?v=3.1">
+<link rel="stylesheet" href="css/components.css?v=3.1">
+<link rel="stylesheet" href="css/litho-ceramic.css?v=3.1">
+<link rel="stylesheet" href="css/showcase.css?v=3.1">
 </head>
 <body class="cs-substrate">
 <div class="cs-grain" aria-hidden="true"></div>
@@ -73,7 +73,7 @@
     <div class="compare-hero">
       <span class="eyebrow">View 00 · Synchronized Optical Comparison Studio</span>
       <h1 class="cs-etched" id="cmp-studio-title">Litho-Ceramic <em>vs</em> Carved Silk v2</h1>
-      <p class="hero-lede jp">透過やぼかしを一切排し、<span class="nowrap">WebGL2 異方性反射シェーダー</span>・<span class="nowrap">45°マイクロ面取り</span>・<span class="nowrap">一枚岩スラブ構造</span>・<span class="nowrap">幅1.5〜2pxマイクロルミ</span>で構築した2つのラグジュアリー体系を、同一の同期光源と計器群で<span class="nowrap">直接比較できます。</span></p>
+      <p class="hero-lede jp">透過やぼかしを一切排し、<span class="nowrap">異方性光学シェーダー</span>（WebGL2／Canvas2D自動対応）・<span class="nowrap">45°マイクロ面取り</span>・<span class="nowrap">一枚岩スラブ構造</span>・<span class="nowrap">幅1.5〜2pxマイクロルミ</span>で構築した2つのラグジュアリー体系を、同一の同期光源と計器群で<span class="nowrap">直接比較できます。</span></p>
     </div>
 
     <div class="cs-plinth cs-optical-host compare-sync-bar" aria-label="同期光源コントロール">
@@ -312,7 +312,7 @@
     <div class="hero">
       <span class="eyebrow">View 01 · Real-Time Optical Shader &amp; Subtractive Lab</span>
       <h1 class="cs-etched" id="lab-title"><span id="lab-system-name">Litho-<em>Ceramic</em></span><br><span class="jp" id="lab-system-jp" style="font-size:.4em;letter-spacing:.04em">焼結セラミック・異方性微細切削</span></h1>
-      <p class="hero-lede jp" id="lab-system-lede">WebGL2 フラグメントシェーダーによるリアルタイム異方性マイクロ反射と、一枚の無垢スラブから削り出す4階層減算深度を自由に操作できます。ヘッダーの体系切替で Litho-Ceramic と Carved Silk v2 の挙動を即座に切り替えられます。</p>
+      <p class="hero-lede jp" id="lab-system-lede">リアルタイム異方性光学シェーダー（WebGL2／Canvas2D自動フォールバック）と、一枚の無垢スラブから削り出す4階層減算深度を自由に操作できます。ヘッダーの体系切替で Litho-Ceramic と Carved Silk v2 の挙動を即座に切り替えられます。</p>
       <div class="cs-slab-grid layers">
         <article class="cs-slab-cell layer"><span class="idx">LEVEL -1</span><h3>Milled Recess<span>切削凹部 / 彫り込み</span></h3><p>エンドミル切削による短く硬い指向性壁面シャドウ。ぼかし影を排した精密な溝。</p></article>
         <article class="cs-slab-cell layer"><span class="idx">LEVEL 0</span><h3>Base Slab<span>基準面 / 無垢基底</span></h3><p>炭化ケイ素（SiC）・無釉白磁の完全マット基準面。OLED省電力とAAA視認性。</p></article>
@@ -385,8 +385,8 @@
     </div>
 
     <div class="foundry-grid">
-      <section class="cs-plinth panel cs-optical-host" data-cs-sheen aria-labelledby="rot-h">
-        <canvas class="cs-optical-canvas" data-optical="auto" aria-hidden="true"></canvas>
+      <section class="cs-plinth panel cs-optical-host" aria-labelledby="rot-h">
+        <canvas class="cs-optical-canvas" data-optical="ceramic" aria-hidden="true"></canvas>
         <h3 id="rot-h">CNC Sunray Rotary Bezel 精密ダイヤル</h3>
         <div class="row" style="justify-content:space-around">
           <div class="cs-rotary-wrap">
@@ -575,8 +575,8 @@
         </div>
       </div>
 
-      <aside class="cs-plinth sw-console cs-optical-host" data-cs-sheen aria-label="精密パラメータ・コンソール">
-        <canvas class="cs-optical-canvas" data-optical="auto" aria-hidden="true"></canvas>
+      <aside class="cs-plinth sw-console cs-optical-host" aria-label="精密パラメータ・コンソール">
+        <canvas class="cs-optical-canvas" data-optical="ceramic" aria-hidden="true"></canvas>
         <div class="row" style="justify-content:space-between">
           <span class="eyebrow">Master Instrument</span>
           <span class="cs-lume-slit cs-lume-slit--emerald" data-active="true" aria-hidden="true"></span>
@@ -646,25 +646,33 @@
     </div>
 
     <div class="cs-slab-grid bento" aria-label="仕様スラブグリッド">
-      <article class="cs-slab-cell cs-optical-host" data-cs-sheen>
+      <article class="cs-slab-cell cs-optical-host">
         <canvas class="cs-optical-canvas" data-optical="ceramic" aria-hidden="true"></canvas>
         <span class="eyebrow">Material 素材</span>
         <h3>炭化ケイ素 · 無釉白磁</h3>
-        <p>透過やぼかしを排した高密度マット面。OLED省電力とWCAG AAAコントラストを構造的に両立。</p>
-        <ul class="spec-list"><li><span>Base Slab</span><b>#090A0D / #EAE6DF</b></li><li><span>Blur</span><b>0 px</b></li></ul>
+        <p>透過やぼかしを排した吸光マット面。OLED省電力とWCAG AAAコントラストを構造的に両立。</p>
+        <ul class="spec-list"><li><span>Base Slab</span><b>#0A0B0D / #EEEDE9</b></li><li><span>Blur</span><b>0 px</b></li></ul>
       </article>
-      <article class="cs-slab-cell is-wide cs-optical-host" data-cs-sheen>
-        <canvas class="cs-optical-canvas" data-optical="auto" aria-hidden="true"></canvas>
+      <article class="cs-slab-cell is-wide cs-optical-host">
+        <canvas class="cs-optical-canvas" data-optical="ceramic" aria-hidden="true"></canvas>
         <span class="eyebrow">Optics 異方性光学</span>
-        <h3>CNCヘアライン ＆ 同心円サンレイ</h3>
-        <p>ポインタと光源角に連動し、微細加工された金属・セラミック表面を鋭く細い光の帯が滑ります。</p>
-        <ul class="spec-list"><li><span>Chamfer</span><b>0.5 px · 45° virtual bevel</b></li><li><span>PVD</span><b>titanium-gold · bronze · gunmetal</b></li></ul>
+        <h3>マット焼結面 × サンレイ金属ベゼル</h3>
+        <p>面は光を吸収する無釉セラミックに抑え、回転ベゼルなどの金属パーツだけに鋭い異方性反射を宿らせます。</p>
+        <ul class="spec-list"><li><span>Chamfer</span><b>0.5 px · 45° directional bevel</b></li><li><span>PVD</span><b>titanium-gold · bronze · gunmetal</b></li></ul>
       </article>
-      <article class="cs-slab-cell">
+      <article class="cs-slab-cell cs-optical-host">
+        <canvas class="cs-optical-canvas" data-optical="ceramic" aria-hidden="true"></canvas>
         <span class="eyebrow">Motion 臨界減衰</span>
         <h3>無反動デテント停止</h3>
         <p>オーバーシュート完全ゼロ。高級時計のベゼルのように狙ったフレームでピタリと静止します。</p>
         <ul class="spec-list"><li><span>Curve</span><b>0.16 · 1 · 0.3 · 1</b></li><li><span>Haptic</span><b>6 ms pulse</b></li></ul>
+      </article>
+      <article class="cs-slab-cell is-wide cs-optical-host">
+        <canvas class="cs-optical-canvas" data-optical="ceramic" aria-hidden="true"></canvas>
+        <span class="eyebrow">Typography &amp; Micro-Lume 計器書体・発光</span>
+        <h3>レーザーエッチング ＆ 3層光学スリット</h3>
+        <p>明朝やイタリックを排した幾何学サンセリフと等幅数値。幅1.5〜2pxの暗部溝から静謐な計器光のみを放ちます。</p>
+        <ul class="spec-list"><li><span>Contrast</span><b>18.4 : 1 AAA</b></li><li><span>Micro-Lume</span><b>1.5–2 px · Zero Bloom</b></li></ul>
       </article>
     </div>
 
@@ -677,20 +685,20 @@
     </div>
 
     <div class="plans" role="radiogroup" aria-label="エディション">
-      <div class="cs-plinth plan" role="radio" tabindex="0" aria-checked="false" data-plan="Atelier" data-cs-sheen>
+      <div class="cs-plinth plan" role="radio" tabindex="0" aria-checked="false" data-plan="Atelier">
         <span class="tick">Edition I</span>
         <span class="plan-name">Atelier</span>
         <div class="plan-price" data-plan-price="Atelier"><span class="amount"></span><small></small></div>
         <ul><li>個人工房のための基本仕様</li><li>CSSトークン＆基本コンポーネント</li></ul>
       </div>
-      <div class="cs-plinth plan cs-optical-host" role="radio" tabindex="0" aria-checked="true" data-plan="Bespoke" data-cs-sheen>
-        <canvas class="cs-optical-canvas" data-optical="auto" aria-hidden="true"></canvas>
+      <div class="cs-plinth plan cs-optical-host" role="radio" tabindex="0" aria-checked="true" data-plan="Bespoke">
+        <canvas class="cs-optical-canvas" data-optical="ceramic" aria-hidden="true"></canvas>
         <span class="tick">Edition II</span>
         <span class="plan-name">Bespoke</span>
         <div class="plan-price" data-plan-price="Bespoke"><span class="amount"></span><small></small></div>
-        <ul><li>WebGL2異方性シェーダー基盤</li><li>PVD＆Micro-Lume計器セット</li></ul>
+        <ul><li>異方性光学エンジン（WebGL2／Canvas2D）</li><li>PVD＆Micro-Lume計器セット</li></ul>
       </div>
-      <div class="cs-plinth plan" role="radio" tabindex="0" aria-checked="false" data-plan="Patron" data-cs-sheen>
+      <div class="cs-plinth plan" role="radio" tabindex="0" aria-checked="false" data-plan="Patron">
         <span class="tick">Edition III</span>
         <span class="plan-name">Patron</span>
         <div class="plan-price" data-plan-price="Patron"><span class="amount"></span><small></small></div>
@@ -727,6 +735,6 @@
   </div>
 </div>
 
-<script type="module" src="js/showcase.js"></script>
+<script type="module" src="js/showcase.js?v=3.1"></script>
 </body>
 </html>

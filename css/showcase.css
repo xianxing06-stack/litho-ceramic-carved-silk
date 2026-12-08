@@ -234,7 +234,7 @@
 .telemetry output { color: var(--cs-accent-text); }
 .specimen { padding: 28px; min-width: 0; }
 .sp-layer { position: relative; min-width: 0; }
-.sp-substrate { padding: 34px; border-radius: var(--cs-radius-lg); background-color: var(--cs-substrate); box-shadow: inset 0 0 0 1px var(--cs-line-strong); }
+.sp-substrate { padding: 34px; border-radius: var(--cs-radius-lg); background-color: var(--cs-substrate); }
 .sp-recess { padding: 34px; }
 .sp-plinth { padding: 36px; min-height: 230px; display: grid; place-items: center; }
 .sp-tag { position: absolute; top: 10px; left: 14px; font: 600 10px/1.3 var(--cs-font-mono); letter-spacing: .08em; color: var(--cs-text-3); text-transform: uppercase; z-index: 2; }

@@ -87,8 +87,7 @@ html.cs-grain-off .cs-grain { display: none; }
   mask-composite: exclude;
 }
 
-/* Anisotropic silk surface sheen. Negative z-index inside the isolated
-   stacking context paints above the surface but below all content. */
+/* Quiet mineral sheen for Carved Silk plinths (never harsh aluminum diagonal glare) */
 .cs-plinth::after,
 .cs-elevated::after {
   content: "";
@@ -97,16 +96,9 @@ html.cs-grain-off .cs-grain { display: none; }
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    transparent 30%,
-    var(--cs-silk) 48%,
-    transparent 66%
-  );
+  background: none;
 }
 
-/* Pointer-tracked grazing glint on [data-cs-sheen]. JS writes --cs-mx /
-   --cs-my as percentages; the rim angle is written per element. */
 [data-cs-sheen] {
   position: relative;
   isolation: isolate;
@@ -118,13 +110,11 @@ html.cs-grain-off .cs-grain { display: none; }
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  background:
-    radial-gradient(
-      240px circle at var(--cs-mx, 50%) var(--cs-my, 50%),
-      var(--cs-glint),
-      transparent 62%
-    ),
-    linear-gradient(105deg, transparent 32%, var(--cs-silk) 50%, transparent 68%);
+  background: radial-gradient(
+    220px circle at var(--cs-mx, 50%) var(--cs-my, 50%),
+    var(--cs-glint),
+    transparent 64%
+  );
 }
 
 /* --------------------------------------------------------------------------
