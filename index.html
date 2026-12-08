@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Shippori+Mincho:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=3.1">
-<link rel="stylesheet" href="css/materials.css?v=3.1">
-<link rel="stylesheet" href="css/components.css?v=3.1">
-<link rel="stylesheet" href="css/litho-ceramic.css?v=3.1">
-<link rel="stylesheet" href="css/showcase.css?v=3.1">
+<link rel="stylesheet" href="css/tokens.css?v=4.0">
+<link rel="stylesheet" href="css/materials.css?v=4.0">
+<link rel="stylesheet" href="css/components.css?v=4.0">
+<link rel="stylesheet" href="css/litho-ceramic.css?v=4.0">
+<link rel="stylesheet" href="css/showcase.css?v=4.0">
 </head>
 <body class="cs-substrate">
 <div class="cs-grain" aria-hidden="true"></div>
@@ -167,7 +167,7 @@
             <canvas class="cs-optical-canvas" data-optical="ceramic" aria-hidden="true"></canvas>
             <span class="label-mini">Subtractive Depth · Level -1 / 0 / +1 / +2</span>
             <div class="depth-demo">
-              <div class="cs-recess depth-tile"><span>Level -1</span><strong>Milled Recess<br>硬質壁面シャドウ</strong></div>
+              <div class="cs-recess cs-optical-host depth-tile"><canvas class="cs-optical-canvas" data-optical="ceramic" data-surface-var="--cs-recess" aria-hidden="true"></canvas><span>Level -1</span><strong>Milled Recess<br>硬質壁面シャドウ</strong></div>
               <div class="cs-substrate cs-optical-host depth-tile"><canvas class="cs-optical-canvas" data-optical="ceramic" data-surface-var="--cs-substrate" aria-hidden="true"></canvas><span>Level 0</span><strong>Base Slab<br>焼結セラミック</strong></div>
               <div class="cs-plinth cs-optical-host depth-tile" data-cs-sheen><canvas class="cs-optical-canvas" data-optical="ceramic" aria-hidden="true"></canvas><span>Level +1</span><strong>Inlaid Plate<br>0.5px 面取り縁</strong></div>
             </div>
@@ -195,21 +195,21 @@
       <article class="chamber" data-chamber="carved-silk" data-system="carved-silk" data-theme="obsidian" data-accent="brass" aria-label="Carved Silk v2 比較チャンバー">
         <header class="chamber-head">
           <div>
-            <span class="eyebrow">System B · Honed Mineral &amp; Woven Silk</span>
+            <span class="eyebrow">System B · Fluid Silk Charmeuse</span>
             <h3 class="cs-etched">Carved Silk v2</h3>
-            <p class="jp">黒曜石／温白石灰岩 · 綾織シルク異方性シェーダー · 貴金属象嵌レリーフ</p>
+            <p class="jp">黒曜石／温白石灰岩 · 滑らかなシルクシャルムーズ光沢 · 貴金属象嵌</p>
           </div>
           <button type="button" class="cs-btn cs-btn-sm cs-btn-inlay" data-set-system="carved-silk">全画面で適用</button>
         </header>
 
         <div class="cs-slab-grid chamber-slab">
-          <!-- Optical Plate + Woven Silk Rotary Dial -->
+          <!-- Fluid Satin Charmeuse Plate + Silk Rotary Dial -->
           <div class="cs-slab-cell cs-optical-host chamber-optical-plate" data-cs-sheen>
             <canvas class="cs-optical-canvas" data-optical="silk" aria-hidden="true"></canvas>
             <div class="chamber-readout">
-              <span class="label-mini">Plinth · Woven Silk Charmeuse Optics</span>
+              <span class="label-mini">Plinth · Fluid Satin Charmeuse</span>
               <span class="big-num" id="cs-dial-readout">F / 2.8</span>
-              <span class="muted">2軸織物シルク光沢 · 45°マスク面取り縁</span>
+              <span class="muted">とろけるサテン光沢 · 柔らかな布地ゆらぎ</span>
               <div class="row" style="margin-top:6px">
                 <button type="button" class="cs-btn cs-btn-sm cs-btn-plinth" data-toast="success">Brass 実行</button>
                 <button type="button" class="cs-btn cs-btn-sm cs-btn-inlay" data-modal-open="monolith-modal">モノリス確認</button>
@@ -251,7 +251,7 @@
             <div class="depth-demo">
               <div class="cs-recess depth-tile"><span>Recess</span><strong>彫り込み<br>柔らかな段差影</strong></div>
               <div class="cs-substrate depth-tile"><span>Substrate</span><strong>無垢基底<br>黒曜石／石灰岩</strong></div>
-              <div class="cs-plinth depth-tile" data-cs-sheen><span>Plinth</span><strong>台座・面取り<br>斜光マスク縁</strong></div>
+              <div class="cs-plinth cs-optical-host depth-tile" data-cs-sheen><canvas class="cs-optical-canvas" data-optical="silk" aria-hidden="true"></canvas><span>Plinth</span><strong>台座・サテン<br>柔らかな艶</strong></div>
             </div>
             <div class="cs-field">
               <label class="cs-label" for="cs-in">Recessed Input 彫り込み入力</label>
@@ -327,10 +327,10 @@
         <div class="cs-field">
           <span class="cs-label">Shader Finish 表面加工</span>
           <div class="row" role="group" aria-label="表面加工モード">
-            <button type="button" class="cs-chip" data-shader-mode="hairline" aria-pressed="true">CNC Hairline</button>
-            <button type="button" class="cs-chip" data-shader-mode="sunray" aria-pressed="false">Sunray Dial</button>
-            <button type="button" class="cs-chip" data-shader-mode="silk" aria-pressed="false">Woven Silk</button>
-            <button type="button" class="cs-chip" data-shader-mode="ceramic" aria-pressed="false">Matte Slab</button>
+            <button type="button" class="cs-chip" data-shader-mode="ceramic" aria-pressed="true">Matte Ceramic</button>
+            <button type="button" class="cs-chip" data-shader-mode="hairline" aria-pressed="false">Dry CNC Milled</button>
+            <button type="button" class="cs-chip" data-shader-mode="sunray" aria-pressed="false">Sunray Bezel</button>
+            <button type="button" class="cs-chip" data-shader-mode="silk" aria-pressed="false">Fluid Silk</button>
           </div>
         </div>
         <div class="cs-field">
@@ -354,12 +354,14 @@
       </aside>
 
       <div class="cs-plinth specimen" id="lab-specimen" data-cs-sheen aria-label="4階層減算スラブ標本">
-        <div class="sp-layer sp-substrate cs-substrate">
+        <div class="sp-layer sp-substrate cs-substrate cs-optical-host">
+          <canvas class="cs-optical-canvas" data-optical="ceramic" data-surface-var="--cs-substrate" aria-hidden="true"></canvas>
           <span class="sp-tag">L0 · Base Slab 基準面</span>
-          <div class="sp-layer sp-recess cs-recess">
+          <div class="sp-layer sp-recess cs-recess cs-optical-host">
+            <canvas class="cs-optical-canvas" data-optical="ceramic" data-surface-var="--cs-recess" aria-hidden="true"></canvas>
             <span class="sp-tag">L-1 · Milled Recess 切削凹部</span>
             <div class="sp-layer sp-plinth cs-plinth cs-optical-host" id="lab-optical-plate" data-cs-sheen>
-              <canvas class="cs-optical-canvas" id="lab-canvas" data-optical="hairline" aria-hidden="true"></canvas>
+              <canvas class="cs-optical-canvas" id="lab-canvas" data-optical="ceramic" aria-hidden="true"></canvas>
               <span class="sp-tag">L+1 · Inlaid Plate · Move Pointer</span>
               <div class="sp-inlay cs-inlay">
                 <span class="cs-lume-slit" data-active="true" style="margin-bottom:8px" aria-hidden="true"></span>
@@ -735,6 +737,6 @@
   </div>
 </div>
 
-<script type="module" src="js/showcase.js?v=3.1"></script>
+<script type="module" src="js/showcase.js?v=4.0"></script>
 </body>
 </html>

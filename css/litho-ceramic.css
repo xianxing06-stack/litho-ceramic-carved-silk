@@ -27,10 +27,10 @@
   --cs-line: rgba(255, 255, 255, 0.055);
   --cs-line-strong: rgba(255, 255, 255, 0.095);
 
-  /* Whisper-quiet directional 45° micro-chamfer (NO bright 1px white SaaS outline!) */
-  --lc-chamfer-top: rgba(255, 255, 255, 0.16);
-  --lc-chamfer-mid: rgba(255, 255, 255, 0.05);
-  --lc-chamfer-dark: rgba(0, 0, 0, 0.72);
+  /* Dry ceramic cut-edge chamfer (low-contrast matte mineral section, zero metallic glare) */
+  --lc-chamfer-top: rgba(228, 226, 222, 0.105);
+  --lc-chamfer-mid: rgba(228, 226, 222, 0.032);
+  --lc-chamfer-dark: rgba(0, 0, 0, 0.68);
   --lc-seam: #07080A;
 
   --cs-rim-hi: rgba(255, 255, 255, 0.15);
@@ -87,7 +87,7 @@
   --cs-radius-sm: 3px;
   --cs-radius-md: 4px;
   --cs-radius-lg: 5px;
-  --cs-grain-opacity: 0.055;
+  --cs-grain-opacity: 0.068;
 
   --cs-accent: var(--cs-acc-obs);
   --cs-accent-ink: var(--cs-acc-ink-obs);
@@ -113,10 +113,10 @@
   --cs-line: rgba(26, 25, 23, 0.075);
   --cs-line-strong: rgba(26, 25, 23, 0.13);
 
-  /* Quiet chalk-porcelain directional chamfer (no hard gray box line) */
-  --lc-chamfer-top: rgba(255, 255, 255, 0.94);
-  --lc-chamfer-mid: rgba(255, 255, 255, 0.45);
-  --lc-chamfer-dark: rgba(28, 27, 24, 0.17);
+  /* Dry chalk-porcelain cut-edge chamfer */
+  --lc-chamfer-top: rgba(255, 255, 255, 0.78);
+  --lc-chamfer-mid: rgba(255, 255, 255, 0.34);
+  --lc-chamfer-dark: rgba(28, 27, 24, 0.15);
   --lc-seam: #DFDDD8;
 
   --cs-rim-hi: rgba(255, 255, 255, 0.92);
@@ -158,7 +158,7 @@
   --lc-lume-ice: #5A768E;
 
   --lc-etch-shadow: 0 0.75px 0 rgba(255, 255, 255, 0.92), 0 -0.5px 0 rgba(28, 27, 24, 0.10);
-  --cs-grain-opacity: 0.032;
+  --cs-grain-opacity: 0.044;
 
   --cs-accent: var(--cs-acc-alb);
   --cs-accent-ink: var(--cs-acc-ink-alb);
@@ -256,11 +256,11 @@
     background: none;
   }
 
-  /* Pure solid matte ceramic keycap buttons — ZERO gradient, ZERO 1px white outline */
+  /* Pure solid unglazed ceramic keycap buttons — ZERO gradient, ZERO metallic sheen */
   .cs-btn {
     border-radius: var(--cs-radius-sm);
     background-color: var(--cs-plinth-high);
-    background-image: none;
+    background-image: none !important;
     box-shadow: 1px 1.5px 0 rgba(0, 0, 0, 0.24);
     font-family: var(--cs-font-mono);
     font-size: 12px;
@@ -271,10 +271,10 @@
     background-color: color-mix(in srgb, var(--cs-plinth-high) 92%, var(--cs-text));
   }
 
-  /* Matte solid PVD primary button (no glossy gradient) */
+  /* Solid unglazed PVD primary button (completely flat mass, zero vertical gradient) */
   .cs-btn-plinth {
     background-color: var(--cs-accent);
-    background-image: none;
+    background-image: none !important;
     color: var(--cs-accent-ink);
     box-shadow: 1px 1.5px 0 rgba(0, 0, 0, 0.22);
   }
@@ -284,7 +284,7 @@
 
   .cs-btn-inlay {
     background-color: var(--cs-recess);
-    background-image: none;
+    background-image: none !important;
     color: var(--cs-text);
     box-shadow: var(--cs-elev-recess);
   }
