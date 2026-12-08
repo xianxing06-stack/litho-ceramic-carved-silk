@@ -289,7 +289,13 @@ function wireEvents() {
     const hapticButton = target.closest('[data-set-haptics]');
     if (hapticButton) return void setHapticsEnabled(!state.haptics);
     const opener = target.closest('[data-modal-open]');
-    if (opener) { triggerDetent('normal'); return void openModal(opener.dataset.modalOpen); }
+    if (opener) {
+      triggerDetent('normal');
+      const id = opener.dataset.modalOpen === 'monolith-modal-auto'
+        ? (state.system === 'carved-silk' ? 'monolith-modal-cs' : 'monolith-modal-lc')
+        : opener.dataset.modalOpen;
+      return void openModal(id);
+    }
     const closer = target.closest('[data-modal-close]');
     if (closer) return void closeModal(closer.closest('.cs-modal-backdrop'));
     if (target.classList.contains('cs-modal-backdrop')) return void closeModal(target);
@@ -335,6 +341,7 @@ function initSegmented() {
 
 function initRotaryDials() {
   document.querySelectorAll('[data-rotary]').forEach((dial) => {
+    if (!dial.hasAttribute('tabindex')) dial.setAttribute('tabindex', '0');
     const min = Number(dial.dataset.min ?? 0);
     const max = Number(dial.dataset.max ?? 24);
     const step = Number(dial.dataset.step ?? 1);
@@ -366,7 +373,15 @@ function initRotaryDials() {
     let startY = 0;
     let startVal = value;
 
+    const wrap = dial.closest('.cs-rotary-wrap');
+    if (wrap) {
+      wrap.addEventListener('click', (e) => {
+        if (!e.target.closest('button, input, a')) dial.focus({ preventScroll: true });
+      });
+    }
+
     dial.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
       dragging = true;
       startY = e.clientY;
       startVal = value;
@@ -393,11 +408,14 @@ function initRotaryDials() {
     dial.addEventListener('pointercancel', endDrag);
     dial.addEventListener('wheel', (e) => {
       e.preventDefault();
+      dial.focus({ preventScroll: true });
       apply(value + (e.deltaY < 0 ? step : -step));
     }, { passive: false });
     dial.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); apply(value + step); }
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); apply(value - step); }
+      else if (e.key === 'PageUp') { e.preventDefault(); apply(value + step * 3); }
+      else if (e.key === 'PageDown') { e.preventDefault(); apply(value - step * 3); }
       else if (e.key === 'Home') { e.preventDefault(); apply(min); }
       else if (e.key === 'End') { e.preventDefault(); apply(max); }
     });

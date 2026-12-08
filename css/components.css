@@ -491,6 +491,21 @@ textarea.cs-input {
   font-variant-numeric: tabular-nums;
 }
 .cs-table tbody tr:hover { background-color: var(--cs-silk); }
+
+/* Clickable ledger rows: pointer, hover tint, and an elevated selected state with PVD spine */
+.cs-table tbody tr[data-ledger-id] {
+  cursor: pointer;
+  transition:
+    background-color var(--cs-dur-fast) var(--cs-ease-detent),
+    box-shadow var(--cs-dur-fast) var(--cs-ease-detent);
+}
+.cs-table tbody tr[data-ledger-id]:hover { background-color: var(--cs-accent-wash); }
+.cs-table tbody tr[data-ledger-id]:focus-visible { outline: 2px solid var(--cs-focus); outline-offset: -2px; }
+.cs-table tbody tr[data-ledger-id][aria-selected="true"] {
+  background-color: var(--cs-plinth-high);
+  box-shadow: inset 3px 0 0 var(--cs-accent);
+}
+.cs-table tbody tr[data-ledger-id][aria-selected="true"] td { color: var(--cs-text); }
 .cs-table-empty td {
   padding: 32px 14px;
   text-align: center;
@@ -544,6 +559,39 @@ textarea.cs-input {
   gap: 10px;
   justify-content: flex-end;
 }
+
+/* Litho-Ceramic monolith modal: luminous Micro-Lume top bar set into the cut edge */
+.cs-modal--lc::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, var(--lc-lume-amber) 18%, var(--lc-lume-amber-core) 50%, var(--lc-lume-amber) 82%, transparent 100%);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+}
+
+/* Carved Silk v2 modal: silk optical canvas + gilded brass filigree rules (top & foot) */
+.cs-modal--cs {
+  background-color: var(--cs-plinth-high);
+  background-image: radial-gradient(120% 55% at 50% 0%, var(--cs-silk), transparent 70%);
+}
+.cs-modal--cs::before,
+.cs-modal--cs::after {
+  content: "";
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, var(--cs-accent) 18%, var(--cs-accent) 82%, transparent 100%);
+  opacity: 0.8;
+}
+.cs-modal--cs::before { top: 14px; }
+.cs-modal--cs::after { top: auto; bottom: 14px; }
 
 /* --------------------------------------------------------------------------
    Toast stack
@@ -627,19 +675,30 @@ textarea.cs-input {
   touch-action: none;
 }
 .cs-rotary:active { cursor: grabbing; }
+.cs-rotary:focus-visible {
+  outline: none;
+  box-shadow: var(--cs-elev-recess), 0 0 0 2px var(--cs-substrate), 0 0 0 4px var(--cs-accent);
+}
+/* Horological dual-weight dial: major 30° PVD accent ticks layered OVER minor 15° ticks */
 .cs-rotary-ticks {
   position: absolute;
   inset: 4px;
   border-radius: 50%;
   pointer-events: none;
-  background: repeating-conic-gradient(
-    from -1deg,
-    var(--cs-text-3) 0deg 1.4deg,
-    transparent 1.4deg 15deg
-  );
+  background:
+    repeating-conic-gradient(
+      from -1.1deg,
+      var(--cs-accent) 0deg 2.2deg,
+      transparent 2.2deg 30deg
+    ),
+    repeating-conic-gradient(
+      from -0.5deg,
+      var(--cs-text-3) 0deg 0.9deg,
+      transparent 0.9deg 15deg
+    );
   -webkit-mask: radial-gradient(circle, transparent 60%, #000 61%, #000 71%, transparent 72%);
   mask: radial-gradient(circle, transparent 60%, #000 61%, #000 71%, transparent 72%);
-  opacity: 0.62;
+  opacity: 0.7;
 }
 .cs-rotary-disc {
   grid-area: 1 / 1;

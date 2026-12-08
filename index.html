@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Shippori+Mincho:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=4.0">
-<link rel="stylesheet" href="css/materials.css?v=4.0">
-<link rel="stylesheet" href="css/components.css?v=4.0">
-<link rel="stylesheet" href="css/litho-ceramic.css?v=4.0">
-<link rel="stylesheet" href="css/showcase.css?v=4.0">
+<link rel="stylesheet" href="css/tokens.css?v=5.0">
+<link rel="stylesheet" href="css/materials.css?v=5.0">
+<link rel="stylesheet" href="css/components.css?v=5.0">
+<link rel="stylesheet" href="css/litho-ceramic.css?v=5.0">
+<link rel="stylesheet" href="css/showcase.css?v=5.0">
 </head>
 <body class="cs-substrate">
 <div class="cs-grain" aria-hidden="true"></div>
@@ -119,7 +119,7 @@
               <span class="muted">吸光マットセラミック面 × 異方性サンレイ金属ベゼル</span>
               <div class="row" style="margin-top:6px">
                 <button type="button" class="cs-btn cs-btn-sm cs-btn-plinth" data-toast="info">PVD 実行</button>
-                <button type="button" class="cs-btn cs-btn-sm cs-btn-inlay" data-modal-open="monolith-modal">Level +2 モノリス</button>
+                <button type="button" class="cs-btn cs-btn-sm cs-btn-inlay" data-modal-open="monolith-modal-lc">Level +2 モノリス</button>
               </div>
             </div>
             <div class="cs-rotary-wrap">
@@ -212,7 +212,7 @@
               <span class="muted">とろけるサテン光沢 · 柔らかな布地ゆらぎ</span>
               <div class="row" style="margin-top:6px">
                 <button type="button" class="cs-btn cs-btn-sm cs-btn-plinth" data-toast="success">Brass 実行</button>
-                <button type="button" class="cs-btn cs-btn-sm cs-btn-inlay" data-modal-open="monolith-modal">モノリス確認</button>
+                <button type="button" class="cs-btn cs-btn-sm cs-btn-inlay" data-modal-open="monolith-modal-cs">モノリス確認</button>
               </div>
             </div>
             <div class="cs-rotary-wrap">
@@ -291,7 +291,7 @@
           </thead>
           <tbody>
             <tr><th scope="row">透過・Blur</th><td>多層透過・屈折レンズ</td><td>完全不透明（Zero Blur）</td><td>完全不透明（Zero Blur / 焼結セラミック）</td></tr>
-            <tr><th scope="row">光学シェーダー</th><td>環境屈折・色収差</td><td>綾織シルク2軸異方性＋温潤光沢</td><td>CNC線形ヘアライン＆同心円サンレイ異方性</td></tr>
+            <tr><th scope="row">光学シェーダー</th><td>環境屈折・色収差</td><td>流動サテン（シャルムーズ）光沢＋柔らかなドレープ陰影</td><td>無釉焼結セラミック（Oren-Nayar拡散）× サンレイ金属ベゼル</td></tr>
             <tr><th scope="row">境界線設計</th><td>屈折ハイライト縁</td><td>45°マスク面取り＋ヘアライン</td><td>単色実線ボーダー禁止・0.5px 45°金属面取り</td></tr>
             <tr><th scope="row">奥行き文法</th><td>コンテンツ上に浮遊</td><td>基底／彫り込み／台座／象嵌</td><td>4階層減算深度（Level -1〜+2 一枚岩スラブ）</td></tr>
             <tr><th scope="row">動的ステータス</th><td>カラーガラス着色</td><td>貴金属象嵌＋ジュエル指標</td><td>幅1.5–2px Micro-Lumeスリット＋側壁微反射</td></tr>
@@ -430,12 +430,12 @@
       </section>
 
       <section class="cs-plinth panel" aria-labelledby="btn-h">
-        <h3 id="btn-h">Buttons &amp; Segmented 釦・分割操作</h3>
+        <h3 id="btn-h">Buttons &amp; Segmented ボタン・セグメント</h3>
         <div class="row">
-          <button class="cs-btn cs-btn-plinth" type="button">Primary 主</button>
-          <button class="cs-btn cs-btn-inlay" type="button">Inlay 象嵌</button>
-          <button class="cs-btn" type="button">Plate 台座</button>
-          <button class="cs-btn cs-btn-ghost" type="button">Ghost</button>
+          <button class="cs-btn cs-btn-plinth" type="button" data-btn-demo="Primary 実行" data-btn-tone="success">Primary 実行</button>
+          <button class="cs-btn cs-btn-inlay" type="button" data-btn-demo="Inlay 象嵌" data-btn-tone="accent">Inlay 象嵌</button>
+          <button class="cs-btn" type="button" data-btn-demo="Plate 台座" data-btn-tone="info">Plate 台座</button>
+          <button class="cs-btn cs-btn-ghost" type="button" data-btn-demo="Ghost" data-btn-tone="default">Ghost</button>
           <button class="cs-btn cs-btn-plinth" type="button" disabled>Disabled</button>
         </div>
         <div class="cs-segmented" id="seg-demo" role="radiogroup" aria-label="表示切替">
@@ -444,6 +444,7 @@
           <button type="button" role="radio" aria-checked="false" data-value="詳細">詳細</button>
           <button type="button" role="radio" aria-checked="false" data-value="設定">設定</button>
         </div>
+        <div class="btn-demo-log" id="btn-demo-log" aria-live="polite">READY · ボタンまたはセグメント操作でデテント応答を記録します</div>
         <span class="note">Critical damping stop · 0.5px press detent.</span>
       </section>
 
@@ -482,7 +483,7 @@
       <section class="cs-plinth panel" aria-labelledby="notify-h">
         <h3 id="notify-h">Floating Monolith &amp; Toast</h3>
         <div class="row">
-          <button class="cs-btn cs-btn-inlay" type="button" data-modal-open="monolith-modal">Level +2 モノリスを開く</button>
+          <button class="cs-btn cs-btn-inlay" type="button" data-modal-open="monolith-modal-auto">Level +2 モノリスを開く</button>
           <button class="cs-btn" type="button" data-toast="info">Info</button>
           <button class="cs-btn" type="button" data-toast="success">Success</button>
           <button class="cs-btn" type="button" data-toast="warning">Warning</button>
@@ -550,29 +551,107 @@
           </div>
         </div>
 
-        <div class="kpis" id="kpi-grid" aria-live="polite"></div>
+        <div class="sw-panel-stack" id="sw-panel-stack">
+          <div class="sw-subview" data-sw-panel="overview">
+            <div class="kpis" id="kpi-grid" aria-live="polite"></div>
 
-        <div class="cs-plinth chart-panel" data-cs-sheen>
-          <div class="row" style="justify-content:space-between"><h3 class="cs-card-title" id="chart-title">日別（30日） 売上トレンド</h3><span class="label-mini">Precision telemetry</span></div>
-          <svg class="chart-svg" viewBox="0 0 600 210" role="img" aria-label="売上トレンドのチャート">
-            <line class="grid-line" x1="0" y1="52" x2="600" y2="52"/>
-            <line class="grid-line" x1="0" y1="105" x2="600" y2="105"/>
-            <line class="grid-line" x1="0" y1="158" x2="600" y2="158"/>
-            <path class="area" id="chart-area" d=""/>
-            <path class="series" id="chart-series" d=""/>
-          </svg>
-        </div>
-
-        <div class="cs-plinth ledger-panel">
-          <div class="ledger-head">
-            <h3>取引台帳 Ledger</h3>
-            <span class="mono muted" id="ledger-count">8 / 8 件</span>
+            <div class="cs-plinth chart-panel" data-cs-sheen>
+              <div class="row" style="justify-content:space-between"><h3 class="cs-card-title" id="chart-title">日別（30日） 売上トレンド</h3><span class="label-mini" id="chart-meta">Precision telemetry · 30D</span></div>
+              <svg class="chart-svg" viewBox="0 0 600 210" role="img" aria-label="売上トレンドのチャート">
+                <line class="grid-line" x1="0" y1="52" x2="600" y2="52"/>
+                <line class="grid-line" x1="0" y1="105" x2="600" y2="105"/>
+                <line class="grid-line" x1="0" y1="158" x2="600" y2="158"/>
+                <path class="area" id="chart-area" d=""/>
+                <path class="series" id="chart-series" d=""/>
+              </svg>
+            </div>
           </div>
-          <div class="cs-table-wrap">
-            <table class="cs-table">
-              <thead><tr><th scope="col">ID</th><th scope="col">顧客</th><th scope="col">種別</th><th scope="col" class="num">金額</th><th scope="col">状態</th></tr></thead>
-              <tbody id="ledger-body"></tbody>
-            </table>
+
+          <div class="cs-plinth ledger-panel sw-subview" data-sw-panel="ledger">
+            <div class="ledger-head">
+              <div>
+                <h3>取引台帳 Ledger</h3>
+                <span class="label-mini" style="display:block;margin-top:4px">行をクリックして詳細インスペクタを表示</span>
+              </div>
+              <div class="row" style="gap:8px">
+                <div class="row" id="ledger-status-filters" role="group" aria-label="ステータス絞り込み" hidden>
+                  <button type="button" class="cs-chip" data-ledger-filter="すべて" aria-pressed="true">すべて</button>
+                  <button type="button" class="cs-chip" data-ledger-filter="確定" aria-pressed="false">確定</button>
+                  <button type="button" class="cs-chip" data-ledger-filter="保留" aria-pressed="false">保留</button>
+                  <button type="button" class="cs-chip" data-ledger-filter="要確認" aria-pressed="false">要確認</button>
+                </div>
+                <span class="mono muted" id="ledger-count">8 / 8 件</span>
+              </div>
+            </div>
+            <div class="cs-table-wrap">
+              <table class="cs-table">
+                <thead><tr><th scope="col">ID</th><th scope="col">顧客</th><th scope="col">種別</th><th scope="col" class="num">金額</th><th scope="col">状態</th></tr></thead>
+                <tbody id="ledger-body"></tbody>
+              </table>
+            </div>
+            <div class="ledger-detail" id="ledger-detail" hidden aria-live="polite"></div>
+          </div>
+
+          <div class="cs-plinth panel sw-subview" data-sw-panel="inventory" hidden>
+            <div class="row" style="justify-content:space-between">
+              <div>
+                <span class="eyebrow">Atelier Stock Telemetry</span>
+                <h3 style="margin-top:6px">在庫管理 Inventory</h3>
+              </div>
+              <span class="mono muted" id="inv-summary">5 SKU · 正常稼働</span>
+            </div>
+            <div class="cs-table-wrap">
+              <table class="cs-table">
+                <thead><tr><th scope="col">SKU</th><th scope="col">品目・素材仕様</th><th scope="col">保管拠点</th><th scope="col" class="num">在庫数</th><th scope="col">状態</th><th scope="col">操作</th></tr></thead>
+                <tbody id="inv-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="cs-plinth panel sw-subview" data-sw-panel="reports" hidden>
+            <div class="row" style="justify-content:space-between">
+              <div>
+                <span class="eyebrow">Period Analytics</span>
+                <h3 id="report-heading" style="margin-top:6px">期間レポート分析（30D）</h3>
+              </div>
+              <button type="button" class="cs-btn cs-btn-sm cs-btn-inlay" id="report-export">CSVレポート出力</button>
+            </div>
+            <div class="report-bars" id="report-bars"></div>
+            <dl class="telemetry" id="report-metrics" style="margin-top:8px"></dl>
+          </div>
+
+          <div class="cs-plinth panel sw-subview" data-sw-panel="settings" hidden>
+            <div>
+              <span class="eyebrow">Console Calibration</span>
+              <h3 style="margin-top:6px">システム設定 Settings</h3>
+            </div>
+            <div class="settings-grid">
+              <div class="cs-recess panel" style="display:grid;gap:14px">
+                <div class="row" style="justify-content:space-between">
+                  <span class="cs-label" id="set-sync-l">自動テレメトリ同期</span>
+                  <button type="button" class="cs-toggle" role="switch" aria-checked="true" data-switch id="set-sync" aria-labelledby="set-sync-l"></button>
+                </div>
+                <div class="row" style="justify-content:space-between">
+                  <span class="cs-label" id="set-audit-l">厳格監査ログ記録</span>
+                  <button type="button" class="cs-toggle" role="switch" aria-checked="true" data-switch id="set-audit" aria-labelledby="set-audit-l"></button>
+                </div>
+                <div class="cs-field">
+                  <div class="row" style="justify-content:space-between"><label class="cs-label" for="set-thresh">在庫アラート閾値</label><output class="cs-slider-readout" id="set-thresh-out">12 個</output></div>
+                  <input class="cs-slider" id="set-thresh" type="range" min="4" max="30" step="1" value="12">
+                </div>
+              </div>
+              <div class="cs-recess panel" style="display:grid;gap:14px;align-content:start">
+                <span class="cs-label">基準通貨 / Currency</span>
+                <div class="cs-segmented" id="set-currency" role="radiogroup" aria-label="基準通貨">
+                  <span class="cs-segmented-thumb" aria-hidden="true"></span>
+                  <button type="button" role="radio" aria-checked="true" data-value="JPY">JPY ¥</button>
+                  <button type="button" role="radio" aria-checked="false" data-value="CHF">CHF Fr.</button>
+                  <button type="button" role="radio" aria-checked="false" data-value="EUR">EUR €</button>
+                </div>
+                <p class="cs-hint">コンソールの集計表示と通知設定を即時反映します。</p>
+                <div class="row"><button type="button" class="cs-btn cs-btn-plinth cs-btn-sm" id="set-save">設定を保存</button></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -594,11 +673,12 @@
           </div>
           <span class="label-mini">Master Amplitude · Sunray Bezel</span>
         </div>
-        <svg class="wave-svg" viewBox="0 0 260 110" role="img" aria-label="ハーモニック波形">
+        <svg class="wave-svg" id="wave-svg" data-rim-trace="on" viewBox="0 0 260 110" role="img" aria-label="ハーモニック波形">
           <line class="base" x1="0" y1="55" x2="260" y2="55"/>
           <path class="wave-harm" id="wave-harm" d=""/>
-          <path class="wave" id="wave-glow" d="" style="stroke-width:4;opacity:.2"/>
+          <path class="wave-glow" id="wave-glow" d=""/>
           <path class="wave" id="wave-path" d=""/>
+          <path class="wave-core" id="wave-core" d=""/>
         </svg>
         <div class="cs-field">
           <div class="row"><label class="cs-label" for="sw-freq">Frequency 周波数</label><output class="cs-slider-readout" id="sw-freq-out"></output></div>
@@ -609,9 +689,9 @@
           <input class="cs-slider" id="sw-phase" type="range" min="0" max="360" step="1" value="90">
         </div>
         <div class="row" style="justify-content:space-between"><span class="cs-label" id="h-l">倍音 Harmonic</span><button type="button" class="cs-toggle" role="switch" aria-checked="true" id="sw-harm" aria-labelledby="h-l"></button></div>
-        <div class="row" style="justify-content:space-between"><span class="cs-label" id="g-l">発光 Rim trace</span><button type="button" class="cs-toggle" role="switch" aria-checked="true" id="sw-glow" aria-labelledby="g-l"></button></div>
+        <div class="row" style="justify-content:space-between"><span class="cs-label" id="g-l">発光 Rim trace <span id="sw-glow-state" style="color:var(--cs-accent-text)">ON</span></span><button type="button" class="cs-toggle" role="switch" aria-checked="true" id="sw-glow" aria-labelledby="g-l"></button></div>
         <dl class="telemetry">
-          <div><span>Peak 峰値</span><output id="sw-peak">0.0</output></div>
+          <div><span>Peak ピーク値</span><output id="sw-peak">0.0</output></div>
         </dl>
       </aside>
     </div>
@@ -625,13 +705,13 @@
   <div class="wrap">
     <div class="web-hero">
       <div>
-        <span class="eyebrow">View 04 · Maison Monograph</span>
+        <span class="eyebrow" id="web-eyebrow">View 04 · Maison Monograph</span>
         <h1 class="cs-etched" id="web-title" style="margin-top:16px">Form, <em>milled</em> in silence.<span class="sans jp">焼結セラミックと異方性光学で構築する、タイムレスな建築的Web。</span></h1>
       </div>
       <div class="cs-recess sculpture">
         <div class="cs-plinth cs-optical-host sculpture-plate" data-cs-sheen>
-          <canvas class="cs-optical-canvas" data-optical="sunray" aria-hidden="true"></canvas>
-          <svg viewBox="0 0 360 360" role="img" aria-label="精密光学モノリス彫刻">
+          <canvas class="cs-optical-canvas" id="web-sculpture-canvas" data-optical="sunray" aria-hidden="true"></canvas>
+          <svg id="web-sculpture-svg" viewBox="0 0 360 360" role="img" aria-label="精密光学モノリス彫刻">
             <circle cx="180" cy="180" r="152" fill="none" stroke="var(--cs-line-strong)" stroke-width="1"/>
             <circle cx="180" cy="180" r="126" fill="none" stroke="var(--cs-line)" stroke-dasharray="2 8" stroke-width="1"/>
             <rect x="64" y="64" width="232" height="232" rx="6" fill="none" stroke="var(--cs-accent)" stroke-opacity=".65" stroke-width="1"/>
@@ -647,30 +727,30 @@
       </div>
     </div>
 
-    <div class="cs-slab-grid bento" aria-label="仕様スラブグリッド">
-      <article class="cs-slab-cell cs-optical-host">
-        <canvas class="cs-optical-canvas" data-optical="ceramic" aria-hidden="true"></canvas>
+    <div class="cs-slab-grid bento" id="web-bento" aria-label="仕様スラブグリッド">
+      <article class="cs-slab-cell cs-optical-host" id="web-bento-1">
+        <canvas class="cs-optical-canvas" data-optical="auto" aria-hidden="true"></canvas>
         <span class="eyebrow">Material 素材</span>
         <h3>炭化ケイ素 · 無釉白磁</h3>
         <p>透過やぼかしを排した吸光マット面。OLED省電力とWCAG AAAコントラストを構造的に両立。</p>
-        <ul class="spec-list"><li><span>Base Slab</span><b>#0A0B0D / #EEEDE9</b></li><li><span>Blur</span><b>0 px</b></li></ul>
+        <ul class="spec-list"><li><span>Base Slab</span><b>#0A0B0D / #E8E6E1</b></li><li><span>Blur</span><b>0 px</b></li></ul>
       </article>
-      <article class="cs-slab-cell is-wide cs-optical-host">
-        <canvas class="cs-optical-canvas" data-optical="ceramic" aria-hidden="true"></canvas>
+      <article class="cs-slab-cell is-wide cs-optical-host" id="web-bento-2">
+        <canvas class="cs-optical-canvas" data-optical="auto" aria-hidden="true"></canvas>
         <span class="eyebrow">Optics 異方性光学</span>
         <h3>マット焼結面 × サンレイ金属ベゼル</h3>
         <p>面は光を吸収する無釉セラミックに抑え、回転ベゼルなどの金属パーツだけに鋭い異方性反射を宿らせます。</p>
         <ul class="spec-list"><li><span>Chamfer</span><b>0.5 px · 45° directional bevel</b></li><li><span>PVD</span><b>titanium-gold · bronze · gunmetal</b></li></ul>
       </article>
-      <article class="cs-slab-cell cs-optical-host">
-        <canvas class="cs-optical-canvas" data-optical="ceramic" aria-hidden="true"></canvas>
+      <article class="cs-slab-cell cs-optical-host" id="web-bento-3">
+        <canvas class="cs-optical-canvas" data-optical="auto" aria-hidden="true"></canvas>
         <span class="eyebrow">Motion 臨界減衰</span>
         <h3>無反動デテント停止</h3>
         <p>オーバーシュート完全ゼロ。高級時計のベゼルのように狙ったフレームでピタリと静止します。</p>
         <ul class="spec-list"><li><span>Curve</span><b>0.16 · 1 · 0.3 · 1</b></li><li><span>Haptic</span><b>6 ms pulse</b></li></ul>
       </article>
-      <article class="cs-slab-cell is-wide cs-optical-host">
-        <canvas class="cs-optical-canvas" data-optical="ceramic" aria-hidden="true"></canvas>
+      <article class="cs-slab-cell is-wide cs-optical-host" id="web-bento-4">
+        <canvas class="cs-optical-canvas" data-optical="auto" aria-hidden="true"></canvas>
         <span class="eyebrow">Typography &amp; Micro-Lume 計器書体・発光</span>
         <h3>レーザーエッチング ＆ 3層光学スリット</h3>
         <p>明朝やイタリックを排した幾何学サンセリフと等幅数値。幅1.5〜2pxの暗部溝から静謐な計器光のみを放ちます。</p>
@@ -694,7 +774,7 @@
         <ul><li>個人工房のための基本仕様</li><li>CSSトークン＆基本コンポーネント</li></ul>
       </div>
       <div class="cs-plinth plan cs-optical-host" role="radio" tabindex="0" aria-checked="true" data-plan="Bespoke">
-        <canvas class="cs-optical-canvas" data-optical="ceramic" aria-hidden="true"></canvas>
+        <canvas class="cs-optical-canvas" id="web-plan-canvas" data-optical="auto" aria-hidden="true"></canvas>
         <span class="tick">Edition II</span>
         <span class="plan-name">Bespoke</span>
         <div class="plan-price" data-plan-price="Bespoke"><span class="amount"></span><small></small></div>
@@ -724,19 +804,50 @@
 </section>
 </main>
 
-<!-- Shared Level +2 Floating Monolith Modal (Opaque Scrim, Zero Blur) -->
-<div class="cs-modal-backdrop" id="monolith-modal" hidden>
-  <div class="cs-modal" role="dialog" aria-modal="true" aria-labelledby="dm-title" aria-describedby="dm-body">
-    <span class="eyebrow">Level +2 · Floating Monolith</span>
-    <h2 class="cs-modal-title cs-etched" id="dm-title" style="margin-top:6px">浮遊モノリス承認ダイアログ</h2>
-    <p class="cs-modal-body" id="dm-body">背面を透過・ぼかし処理せず、ディミングと極狭の高密度アンビエントオクルージョン、45°マイクロ面取りエッジのみで空間分離しています。</p>
+<!-- Dedicated Level +2 Floating Monolith Modal — Litho-Ceramic -->
+<div class="cs-modal-backdrop" id="monolith-modal-lc" data-modal-theme-sync data-system="litho-ceramic" data-theme="obsidian" data-accent="titanium-gold" hidden>
+  <div class="cs-modal cs-modal--lc cs-optical-host" role="dialog" aria-modal="true" aria-labelledby="dm-lc-title" aria-describedby="dm-lc-body">
+    <canvas class="cs-optical-canvas" data-optical="ceramic" data-surface-var="--cs-plinth-high" aria-hidden="true"></canvas>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <span class="eyebrow">Litho-Ceramic · Level +2 Monolith</span>
+      <span class="cs-lume-slit" data-active="true" aria-hidden="true"></span>
+    </div>
+    <h2 class="cs-modal-title cs-etched" id="dm-lc-title">焼結スラブ 承認プロトコル</h2>
+    <p class="cs-modal-body" id="dm-lc-body">背面ぼかし（Blur）を一切排し、高密度アンビエントオクルージョンと45°マイクロ面取り、幅1.5pxの光学マイクロルミのみで空間階層を厳格に分離した計器ダイアログです。</p>
+    <dl class="telemetry" style="margin-bottom:20px">
+      <div><span>Surface 焼結素材</span><output>SiC / Alumina Porcelain</output></div>
+      <div><span>Edge 切削面取り</span><output>0.5px · 45° Chamfer</output></div>
+      <div><span>Status 光学表示</span><output>Micro-Lume 3-Layer Slit</output></div>
+    </dl>
     <div class="cs-modal-actions">
       <button class="cs-btn cs-btn-ghost" type="button" data-modal-close>キャンセル</button>
-      <button class="cs-btn cs-btn-plinth" type="button" id="confirm-action" data-autofocus>承認 Approve</button>
+      <button class="cs-btn cs-btn-plinth" type="button" id="confirm-action-lc" data-autofocus>仕様を承認 Approve</button>
     </div>
   </div>
 </div>
 
-<script type="module" src="js/showcase.js?v=4.0"></script>
+<!-- Dedicated Level +2 Monolith Modal — Carved Silk v2 -->
+<div class="cs-modal-backdrop" id="monolith-modal-cs" data-modal-theme-sync data-system="carved-silk" data-theme="obsidian" data-accent="brass" hidden>
+  <div class="cs-modal cs-modal--cs cs-optical-host" role="dialog" aria-modal="true" aria-labelledby="dm-cs-title" aria-describedby="dm-cs-body">
+    <canvas class="cs-optical-canvas" data-optical="silk" data-surface-var="--cs-plinth-high" aria-hidden="true"></canvas>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <span class="eyebrow">Carved Silk v2 · Atelier Monolith</span>
+      <span class="cs-badge cs-badge--accent">BRASS INLAY</span>
+    </div>
+    <h2 class="cs-modal-title cs-etched" id="dm-cs-title">アトリエ・モノリス確認</h2>
+    <p class="cs-modal-body jp" id="dm-cs-body">黒曜石と温白石灰岩の彫刻レリーフに、光の角度でゆったり流れるサテン・シャルムーズ光沢と貴金属象嵌の気品を添えたメゾン仕様の対話ダイアログです。</p>
+    <dl class="telemetry" style="margin-bottom:20px">
+      <div><span>Material 彫刻素材</span><output>Obsidian / Alabaster</output></div>
+      <div><span>Finish 光学仕上げ</span><output>Fluid Satin Charmeuse</output></div>
+      <div><span>Typography 書体</span><output>Editorial Serif × Tabular</output></div>
+    </dl>
+    <div class="cs-modal-actions">
+      <button class="cs-btn cs-btn-ghost" type="button" data-modal-close>閉じる</button>
+      <button class="cs-btn cs-btn-plinth" type="button" id="confirm-action-cs" data-autofocus>アトリエ仕様を確認</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/showcase.js?v=5.0"></script>
 </body>
 </html>

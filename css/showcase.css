@@ -1,6 +1,16 @@
 /* Carved Silk v2 & Litho-Ceramic — unified showcase layout (390px+ zero overflow) */
 .wrap { width: min(1240px, 100% - 40px); margin-inline: auto; min-width: 0; }
 .eyebrow { font: 600 11px/1.4 var(--cs-font-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--cs-accent-text); }
+/* Carved Silk v2 eyebrow: delicate 16px x 1px brass filigree rule (Litho-Ceramic PVD bar lives in litho-ceramic.css) */
+[data-system="carved-silk"] .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 1px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: linear-gradient(90deg, var(--cs-accent), color-mix(in srgb, var(--cs-accent) 30%, transparent));
+}
 .jp { font-family: var(--cs-font-jp); line-break: strict; overflow-wrap: break-word; }
 .mono { font-family: var(--cs-font-mono); font-variant-numeric: tabular-nums; }
 .muted { color: var(--cs-text-2); }
@@ -134,6 +144,14 @@
   gap: 16px;
   min-width: 0;
 }
+/* Chamber surface identity: gilded brass hairline (Carved Silk) vs machined chamfer step (Litho-Ceramic) */
+.chamber[data-system="carved-silk"] {
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--cs-accent) 60%, transparent), var(--cs-elev-plinth);
+}
+.chamber[data-system="litho-ceramic"] {
+  border-radius: var(--cs-radius-sm);
+  box-shadow: inset 0 2px 0 var(--lc-chamfer-mid), var(--cs-elev-plinth);
+}
 .chamber-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -253,6 +271,31 @@
   box-shadow: var(--cs-elev-recess);
 }
 
+/* ---------- View 02: Buttons & Segmented feedback readout ---------- */
+.btn-demo-log {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  margin: 0;
+  padding: 9px 12px;
+  font: 500 12px/1.5 var(--cs-font-mono);
+  letter-spacing: 0.02em;
+  color: var(--cs-text-2);
+  background-color: var(--cs-recess);
+  border-radius: var(--cs-radius-xs);
+  box-shadow: var(--cs-elev-recess);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.btn-demo-log::before {
+  content: "\203A";
+  flex: none;
+  font-weight: 600;
+  color: var(--cs-accent-text);
+}
+.btn-demo-log[data-state="active"] { color: var(--cs-text); }
+
 /* ---------- View 03: Software Console ---------- */
 .sw-shell { display: grid; grid-template-columns: 200px minmax(0, 1fr) 290px; gap: 18px; align-items: start; min-width: 0; }
 .sw-side { padding: 12px; display: grid; gap: 4px; position: sticky; top: 112px; }
@@ -286,9 +329,133 @@
 .wave-svg .base { stroke: var(--cs-line-strong); stroke-width: 1; }
 .wave-svg .wave { fill: none; stroke: var(--cs-accent); stroke-width: 2; stroke-linecap: round; }
 .wave-svg .wave-harm { fill: none; stroke: var(--cs-text-3); stroke-width: 1; stroke-dasharray: 3 4; }
+/* Oscilloscope Rim Trace: wide luminous accent halo + crisp highlight core (legible in SiC Dark & Porcelain) */
+.wave-svg .wave-glow {
+  fill: none;
+  stroke: var(--cs-accent) !important;
+  stroke-width: 11 !important;
+  stroke-linecap: round;
+  opacity: 0.36 !important;
+}
+.wave-svg .wave-core {
+  fill: none;
+  stroke: #FFF9EB;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  opacity: 0.92;
+}
+[data-theme="alabaster"] .wave-svg .wave-glow {
+  stroke: var(--lc-lume-amber, var(--cs-accent)) !important;
+  stroke-width: 12 !important;
+  opacity: 0.44 !important;
+}
+[data-theme="alabaster"] .wave-svg .wave-core {
+  stroke: #FFFFFF;
+  stroke-width: 1.3;
+  opacity: 0.96;
+}
+[data-rim-trace="off"] .wave-glow,
+[data-rim-trace="off"] .wave-core,
+.wave-svg[data-rim-trace="off"] .wave-glow { display: none !important; }
+.sw-panel-stack, .sw-subview, .report-bars, .settings-grid, .ledger-detail-grid { min-width: 0; }
 .ledger-panel { padding: 0; min-width: 0; }
 .ledger-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 16px 20px; box-shadow: inset 0 -1px 0 var(--cs-line); }
 .ledger-head h3 { font: 600 18px/1.3 var(--cs-font-display); color: var(--cs-text); }
+
+/* View 03: stacked sub-views, recessed ledger detail drawer, horological metric bars, inventory qty, settings */
+.sw-panel-stack { display: grid; gap: 18px; min-width: 0; }
+.sw-subview { display: grid; gap: 16px; min-width: 0; }
+.ledger-detail {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 18px 20px;
+  background-color: var(--cs-recess);
+  border-radius: var(--cs-radius-sm);
+  box-shadow: var(--cs-elev-recess);
+}
+.ledger-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+  font: 500 12px/1.4 var(--cs-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.ledger-detail-grid dt { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cs-text-3); }
+.ledger-detail-grid dd { margin: 0; color: var(--cs-text); }
+.ledger-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 12px;
+  box-shadow: inset 0 1px 0 var(--cs-line);
+}
+.report-bars { display: grid; gap: 14px; min-width: 0; }
+.report-bar { display: grid; gap: 6px; min-width: 0; }
+.report-bar-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font: 500 12px/1.2 var(--cs-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--cs-text-2);
+}
+.report-bar-meta b { color: var(--cs-text); font-weight: 600; }
+.report-bar-track {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: var(--cs-recess);
+  box-shadow: var(--cs-elev-recess);
+}
+.report-bar-track::after {
+  /* Horological graduations every 10% */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--cs-substrate) calc(10% - 1px) 10%);
+  opacity: 0.8;
+}
+.report-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: var(--pct, 0%);
+  background-color: var(--cs-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: width var(--cs-dur-slow) var(--cs-ease-detent);
+}
+.inv-qty {
+  display: inline-grid;
+  grid-template-columns: auto minmax(40px, auto) auto;
+  align-items: center;
+  gap: 8px;
+  font: 600 13px/1 var(--cs-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--cs-text);
+}
+.inv-qty output {
+  min-width: 40px;
+  padding: 7px 8px;
+  text-align: center;
+  background-color: var(--cs-recess);
+  border-radius: var(--cs-radius-xs);
+  box-shadow: var(--cs-elev-recess);
+}
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+  align-items: start;
+  min-width: 0;
+}
+.settings-grid > * { min-width: 0; }
 
 /* ---------- View 04: Web Editorial ---------- */
 .web-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; align-items: center; padding: 40px 0 44px; min-width: 0; }
@@ -304,7 +471,11 @@
   padding: 24px;
 }
 .sculpture svg { width: 100%; height: auto; position: relative; z-index: 1; }
-.bento { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: dense; /* desktop: explicit 3-col grid, holes filled, zero empty slots */
+}
 .bento > .cs-slab-cell { padding: 26px; display: grid; gap: 12px; align-content: start; }
 .bento > .cs-slab-cell.is-wide { grid-column: span 2; }
 .bento h3 { font: 600 21px/1.25 var(--cs-font-display); color: var(--cs-text); }
@@ -362,6 +533,7 @@
   .nav a[aria-current="page"] { box-shadow: var(--cs-elev-recess), inset 0 -2px 0 var(--lc-lume-amber, var(--cs-accent)); }
   .nav a:last-child { grid-column: 1 / -1; }
   .chamber-head { grid-template-columns: minmax(0, 1fr); }
+  .settings-grid, .ledger-detail-grid { grid-template-columns: minmax(0, 1fr); }
   .compare-sync-bar { grid-template-columns: minmax(0, 1fr); }
   .sync-engine-meta { padding-left: 0; padding-top: 12px; box-shadow: inset 0 1px 0 var(--cs-line-strong); }
   .chamber-optical-plate, .chamber-status-cell, .chamber-depth-cell, .etch-specimen { min-height: auto; }

@@ -12,10 +12,10 @@
 [data-theme="obsidian"],
 [data-system="carved-silk"],
 [data-system="carved-silk"][data-theme="obsidian"] {
-  --cs-substrate: #0D0E11;
-  --cs-recess: #08090C;
-  --cs-plinth: #15171C;
-  --cs-plinth-high: #1B1E25;
+  --cs-substrate: #0E0C10;
+  --cs-recess: #060508;
+  --cs-plinth: #18151B;
+  --cs-plinth-high: #221E27;
 
   --cs-text: #EDE9E1;
   --cs-text-2: #B9B5AD;
@@ -23,21 +23,15 @@
   --cs-line: rgba(237, 233, 225, 0.09);
   --cs-line-strong: rgba(237, 233, 225, 0.20);
 
-  --cs-rim-hi: rgba(255, 244, 222, 0.34);
+  --cs-rim-hi: rgba(236, 202, 142, 0.44);
   --cs-rim-lo: rgba(0, 0, 0, 0.72);
   --cs-silk: rgba(255, 255, 255, 0.045);
   --cs-glint: rgba(255, 244, 222, 0.10);
   --cs-recess-shadow: rgba(0, 0, 0, 0.82);
   --cs-recess-catch: rgba(255, 255, 255, 0.07);
 
-  --cs-elev-recess:
-    inset 0 1px 0 var(--cs-recess-shadow),
-    inset 0 3px 6px -2px var(--cs-recess-shadow),
-    inset 0 -1px 0 var(--cs-recess-catch);
-  --cs-elev-plinth:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 0 0 1px rgba(0, 0, 0, 0.58),
-    0 2px 0 rgba(0, 0, 0, 0.45);
+  --cs-elev-recess: inset 2px 3px 0 rgba(0, 0, 0, 0.90), inset 5px 8px 10px -4px rgba(0, 0, 0, 0.72), inset -1px -1px 0 rgba(236, 202, 142, 0.10);
+  --cs-elev-plinth: inset 0 1px 0 rgba(255, 240, 212, 0.11), 0 0 0 1px rgba(0, 0, 0, 0.62), 0 3px 0 rgba(0, 0, 0, 0.52), 0 10px 18px -8px rgba(0, 0, 0, 0.68);
   --cs-elev-float:
     0 0 0 1px rgba(0, 0, 0, 0.78),
     0 4px 10px -2px rgba(0, 0, 0, 0.82);
@@ -81,10 +75,10 @@
    -------------------------------------------------------------------------- */
 [data-theme="alabaster"],
 [data-system="carved-silk"][data-theme="alabaster"] {
-  --cs-substrate: #F1EDE6;
-  --cs-recess: #E4DDD3;
-  --cs-plinth: #FAF8F4;
-  --cs-plinth-high: #FFFFFF;
+  --cs-substrate: #EAE2D5;
+  --cs-recess: #D6CBB8;
+  --cs-plinth: #F9F5ED;
+  --cs-plinth-high: #FFFDFA;
 
   --cs-text: #1B1A18;
   --cs-text-2: #4A463F;
@@ -92,21 +86,15 @@
   --cs-line: rgba(40, 30, 15, 0.12);
   --cs-line-strong: rgba(40, 30, 15, 0.22);
 
-  --cs-rim-hi: rgba(255, 255, 255, 0.96);
-  --cs-rim-lo: rgba(110, 92, 66, 0.32);
+  --cs-rim-hi: rgba(255, 253, 248, 0.98);
+  --cs-rim-lo: rgba(112, 88, 52, 0.34);
   --cs-silk: rgba(120, 100, 70, 0.045);
   --cs-glint: rgba(255, 255, 255, 0.55);
   --cs-recess-shadow: rgba(86, 68, 42, 0.32);
   --cs-recess-catch: rgba(255, 255, 255, 0.92);
 
-  --cs-elev-recess:
-    inset 1px 1px 0 rgba(78, 62, 38, 0.22),
-    inset 2px 2px 0 rgba(78, 62, 38, 0.08),
-    inset -0.5px -0.5px 0 rgba(255, 255, 255, 0.94);
-  --cs-elev-plinth:
-    inset 0.5px 0.5px 0 #FFFFFF,
-    0 0 0 1px rgba(68, 54, 34, 0.14),
-    1px 1.5px 0 rgba(68, 54, 34, 0.10);
+  --cs-elev-recess: inset 2px 3px 0 rgba(74, 54, 28, 0.28), inset 5px 7px 9px -4px rgba(74, 54, 28, 0.22), inset -1px -1px 0 rgba(255, 252, 246, 0.96);
+  --cs-elev-plinth: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 rgba(128, 98, 54, 0.16), 0 2px 0 rgba(74, 54, 28, 0.16), 0 8px 16px -6px rgba(74, 54, 28, 0.20);
   --cs-elev-float:
     inset 0.5px 0.5px 0 #FFFFFF,
     0 0 0 1px rgba(68, 54, 34, 0.20),
@@ -134,8 +122,8 @@
 :root,
 [data-accent="brass"],
 [data-system="carved-silk"][data-accent="brass"] {
-  --cs-acc-obs: #C8A97E;
-  --cs-acc-alb: #8C6A3B;
+  --cs-acc-obs: #DDB979;
+  --cs-acc-alb: #8B5E20;
   --cs-acc-ink-obs: #171106;
   --cs-acc-ink-alb: #FFFFFF;
   --cs-acc-soft-obs: rgba(200, 169, 126, 0.16);

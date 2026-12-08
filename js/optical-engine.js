@@ -107,7 +107,7 @@ void main() {
     float fineGrit = (g1 * 0.62 + g2 * 0.38 + pore * 0.28) * u_grainOn;
 
     // Layer 2: Organic low-frequency kiln-fired density mottling (1.5-2% subtle mineral variation)
-    float kilnCloud = (fbm2(uv * aspect * 3.6 + 2.1) - 0.5);
+    float kilnCloud = (fbm2(uv * aspect * 3.6 + 2.1) - 0.5) * u_grainOn;
 
     // Subtle micro-normal perturbation for physical Oren-Nayar dry diffuse scatter
     float nx = (hash21(px + vec2(1.0, 0.0)) - hash21(px - vec2(1.0, 0.0))) * 0.28 * u_grainOn;
@@ -119,7 +119,7 @@ void main() {
       float track = (hash21(vec2(floor(uv.y * u_res.y * 0.7), 13.7)) - 0.5) * 0.55
                   + sin(uv.y * u_res.y * 1.15) * 0.22;
       ny += track * 0.32 * u_grainOn;
-      cncGroove = track * (u_lightMode == 1 ? 0.018 : 0.022);
+      cncGroove = track * (u_lightMode == 1 ? 0.018 : 0.022) * u_grainOn;
     }
 
     vec3 N = normalize(vec3(nx + kilnCloud * 0.06, ny + kilnCloud * 0.06, 1.0));
@@ -129,13 +129,13 @@ void main() {
 
     if (u_lightMode == 1) {
       // Unglazed Chalk Alumina Porcelain: dry tactile stoneware grit + delicate kiln mottling
-      col += fineGrit * 0.036;
-      col += kilnCloud * 0.018;
+      col += fineGrit * 0.064;
+      col += kilnCloud * 0.024;
       col += broadSlope + cncGroove;
     } else {
       // Sintered Silicon Carbide (SiC Dark): unmistakably tactile matte charcoal mineral
-      col += fineGrit * 0.048;
-      col += kilnCloud * 0.022;
+      col += fineGrit * 0.085;
+      col += kilnCloud * 0.028;
       col += broadSlope + cncGroove;
     }
   } else if (u_mode == 1) {
@@ -214,19 +214,26 @@ void main() {
     float velvetGraze = pow(1.0 - NdotV, 2.2) * (0.45 + 0.55 * NdotL) * 0.95;
     // Soft flowing cloth fold shadow (gives plush depth without any grid)
     float foldDepth = (wave1 * 0.5 + wave2 * 0.5) * 0.024;
+    // Drape trough mask: smooth valleys between fabric folds (0 at crests, 1 deep in troughs)
+    float silkWave = wave1 * 0.5 + wave2 * 0.5;
+    float valley = smoothstep(0.05, 0.9, -silkWave);
 
     if (u_lightMode == 1) {
-      // Alabaster Silk: luminous ivory-pearl satin flow on warm cream silk cloth
-      vec3 pearlTint = mix(vec3(1.0, 0.992, 0.975), vec3(0.98, 0.95, 0.89), 0.35);
-      col += foldDepth * 0.65 + microThread * 0.6;
-      col = mix(col, pearlTint, clamp((satinFlow * 0.52 + velvetGraze * 0.30) * u_intensity, 0.0, 0.68));
-      // Delicate shadow in gentle folds
-      col -= vec3(max(0.0, -foldDepth) * 1.15);
+      // Alabaster Silk: luminous ivory-pearl satin flow over warm champagne-sand silk folds
+      col += foldDepth * 0.95 + microThread * 0.6;
+      // Warm champagne-sand shadow troughs in the drape (unmistakably distinct from Matte Ceramic)
+      col -= vec3(0.112, 0.124, 0.148) * clamp(valley, 0.0, 1.0) * (0.72 + 0.28 * u_intensity);
+      // Flowing luminous ivory-pearl satin crests + subtle warm gold sheen kiss
+      vec3 pearlCrest = mix(vec3(1.0, 0.996, 0.986), vec3(0.99, 0.96, 0.89), 0.22);
+      col = mix(col, pearlCrest, clamp((satinFlow * 0.88 + velvetGraze * 0.42) * u_intensity, 0.0, 0.92));
     } else {
       // Obsidian Silk: deep jet-black couture silk charmeuse with warm champagne-pearl liquid sheen
       vec3 silkSheen = mix(vec3(0.84, 0.78, 0.69), u_accentColor, 0.42);
       col += foldDepth * 0.55 + microThread;
-      col += silkSheen * (satinFlow * 0.145 + velvetGraze * 0.12) * u_intensity;
+      // Deeper velvet troughs
+      col *= 1.0 - clamp(0.42 * valley * u_intensity, 0.0, 0.7);
+      // Wider, richer liquid champagne-gold / pearl satin flow
+      col += silkSheen * (satinFlow * 0.23 + velvetGraze * 0.16) * u_intensity;
       // Soft plush vignette so fabric feels draped and deep
       float plushVig = 1.0 - dot(pNorm, pNorm) * 0.14;
       col *= clamp(plushVig, 0.88, 1.02);
@@ -473,12 +480,51 @@ class OpticalSurface {
       }
       ctx.restore();
     } else if (info.modeName === 'silk') {
-      // Smooth fluid satin sheen (zero grid!)
+      // Fluid satin drape: smooth horizontal folds only (zero diagonal / zero grid).
+      // Troughs = champagne-sand (light) / velvet black (dark); crests = ivory-pearl (light) / champagne-gold (dark).
+      const bands = 10;
+      const step = Math.max(3, Math.round(w / 90));
+      const bandH = h / bands;
+      const troughRGB = info.isLight ? '150, 116, 70' : '0, 0, 0';
+      const crestRGB = info.isLight ? '255, 252, 246' : '236, 202, 142';
+      const troughA = Math.min(0.5, (info.isLight ? 0.2 : 0.42) * globalState.intensity);
+      const crestA = Math.min(0.8, (info.isLight ? 0.5 : 0.16) * globalState.intensity);
+      const phase = az * 0.6 + (this.pointer.x - 0.5) * 1.6;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let i = 0; i < bands; i++) {
+        const baseY = (i + 0.5) * bandH;
+        const amp = bandH * (0.9 + 0.25 * Math.sin(i * 1.3));
+        const yAt = (x, off) => {
+          const t = x / w;
+          return baseY + off + Math.sin(t * Math.PI * 2.1 + i * 0.9 + phase) * amp
+                 + Math.sin(t * 5.3 - phase * 0.7 + i) * amp * 0.25;
+        };
+        // Trough: broad soft shadow along the fold
+        ctx.beginPath();
+        for (let x = 0; x <= w + step; x += step) {
+          x === 0 ? ctx.moveTo(x, yAt(x, 0)) : ctx.lineTo(x, yAt(x, 0));
+        }
+        ctx.lineWidth = bandH * 0.9;
+        ctx.strokeStyle = `rgba(${troughRGB}, ${troughA})`;
+        ctx.stroke();
+        // Crest: narrow luminous satin highlight riding just above the fold
+        ctx.beginPath();
+        for (let x = 0; x <= w + step; x += step) {
+          x === 0 ? ctx.moveTo(x, yAt(x, -bandH * 0.22)) : ctx.lineTo(x, yAt(x, -bandH * 0.22));
+        }
+        ctx.lineWidth = bandH * 0.3;
+        ctx.strokeStyle = `rgba(${crestRGB}, ${crestA})`;
+        ctx.stroke();
+      }
+      ctx.restore();
+      // Pointer-driven satin sheen glide
       const gx = w * (0.25 + this.pointer.x * 0.5);
       const gy = h * (0.25 + this.pointer.y * 0.5);
-      const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(w, h) * 0.78);
-      grad.addColorStop(0, info.isLight ? 'rgba(255,252,245,0.42)' : 'rgba(218,200,170,0.12)');
-      grad.addColorStop(0.55, info.isLight ? 'rgba(255,250,240,0.12)' : 'rgba(218,200,170,0.03)');
+      const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(w, h) * 0.6);
+      grad.addColorStop(0, info.isLight ? 'rgba(255,252,245,0.22)' : 'rgba(236,202,142,0.09)');
+      grad.addColorStop(0.55, info.isLight ? 'rgba(255,250,240,0.06)' : 'rgba(236,202,142,0.02)');
       grad.addColorStop(1, 'transparent');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);

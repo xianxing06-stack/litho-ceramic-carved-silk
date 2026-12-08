@@ -16,9 +16,9 @@
 [data-system="litho-ceramic"][data-theme="obsidian"] {
   /* Dense, velvety, neutral-charcoal Silicon Carbide steps (subtle tonal hierarchy) */
   --cs-substrate: #0A0B0D;
-  --cs-recess: #060708;
-  --cs-plinth: #111215;
-  --cs-plinth-high: #17191D;
+  --cs-recess: #030406;
+  --cs-plinth: #14161B;
+  --cs-plinth-high: #1D2027;
 
   --cs-text: #ECECEF;
   --cs-text-2: #9C9FA6;
@@ -28,9 +28,9 @@
   --cs-line-strong: rgba(255, 255, 255, 0.095);
 
   /* Dry ceramic cut-edge chamfer (low-contrast matte mineral section, zero metallic glare) */
-  --lc-chamfer-top: rgba(228, 226, 222, 0.105);
-  --lc-chamfer-mid: rgba(228, 226, 222, 0.032);
-  --lc-chamfer-dark: rgba(0, 0, 0, 0.68);
+  --lc-chamfer-top: rgba(240, 236, 228, 0.19);
+  --lc-chamfer-mid: rgba(240, 236, 228, 0.055);
+  --lc-chamfer-dark: rgba(0, 0, 0, 0.82);
   --lc-seam: #07080A;
 
   --cs-rim-hi: rgba(255, 255, 255, 0.15);
@@ -41,14 +41,10 @@
   /* Level -1 Milled Recess: quiet carved cavity (NO bright white bottom border) */
   --cs-recess-shadow: rgba(0, 0, 0, 0.84);
   --cs-recess-catch: rgba(255, 255, 255, 0.055);
-  --cs-elev-recess:
-    inset 1px 1.5px 0 rgba(0, 0, 0, 0.80),
-    inset 2.5px 3px 0 rgba(0, 0, 0, 0.34),
-    inset -0.5px -0.5px 0 rgba(255, 255, 255, 0.055);
+  --cs-elev-recess: inset 2px 3px 0 rgba(0, 0, 0, 0.94), inset 5px 8px 10px -4px rgba(0, 0, 0, 0.78), inset -1px -1px 0 rgba(240, 236, 228, 0.09);
 
   /* Level +1 Inlaid Plate: tonal step + subtle directional undercut (NO 1px outline) */
-  --cs-elev-plinth:
-    1px 1.5px 0 rgba(0, 0, 0, 0.48);
+  --cs-elev-plinth: inset 0.5px 0.5px 0 rgba(242, 238, 230, 0.12), inset -1px -1px 0 rgba(0, 0, 0, 0.72), 0 2px 0 rgba(0, 0, 0, 0.68), 0 8px 16px -8px rgba(0, 0, 0, 0.74);
 
   /* Level +2 Floating Monolith: dense tight ambient occlusion */
   --cs-elev-float:
@@ -62,14 +58,14 @@
 
   /* Quiet Swiss Horological Micro-Lume (desaturated precision instrument tones) */
   --lc-lume-cavity: #030405;
-  --lc-lume-amber-core: #ECE0CA;
-  --lc-lume-amber: #AD8D58;
-  --lc-lume-emerald-core: #D3E9DF;
-  --lc-lume-emerald: #5C9C80;
-  --lc-lume-crimson-core: #EED0CE;
-  --lc-lume-crimson: #B85650;
-  --lc-lume-ice-core: #D5E3EE;
-  --lc-lume-ice: #6B89A1;
+  --lc-lume-amber-core: #FFF4D6;
+  --lc-lume-amber: #E5A94C;
+  --lc-lume-emerald-core: #DFFFF0;
+  --lc-lume-emerald: #44C28A;
+  --lc-lume-crimson-core: #FFE2E0;
+  --lc-lume-crimson: #E05650;
+  --lc-lume-ice-core: #E2F4FF;
+  --lc-lume-ice: #59B2EB;
 
   --lc-etch-shadow: 0 -0.75px 0 rgba(0, 0, 0, 0.92), 0 0.5px 0 rgba(255, 255, 255, 0.11);
 
@@ -87,7 +83,7 @@
   --cs-radius-sm: 3px;
   --cs-radius-md: 4px;
   --cs-radius-lg: 5px;
-  --cs-grain-opacity: 0.068;
+  --cs-grain-opacity: 0.095;
 
   --cs-accent: var(--cs-acc-obs);
   --cs-accent-ink: var(--cs-acc-ink-obs);
@@ -101,10 +97,10 @@
    -------------------------------------------------------------------------- */
 [data-system="litho-ceramic"][data-theme="alabaster"] {
   /* Pure chalk-mineral porcelain steps (R≈G≈B neutral white, zero blue aluminum tint) */
-  --cs-substrate: #EEEDE9;
-  --cs-recess: #E4E2DD;
-  --cs-plinth: #F6F5F2;
-  --cs-plinth-high: #FCFBF9;
+  --cs-substrate: #E8E6E1;
+  --cs-recess: #D5D2CA;
+  --cs-plinth: #F6F5F1;
+  --cs-plinth-high: #FDFCFA;
 
   --cs-text: #1A1A19;
   --cs-text-2: #4E4D4A;
@@ -114,10 +110,10 @@
   --cs-line-strong: rgba(26, 25, 23, 0.13);
 
   /* Dry chalk-porcelain cut-edge chamfer */
-  --lc-chamfer-top: rgba(255, 255, 255, 0.78);
-  --lc-chamfer-mid: rgba(255, 255, 255, 0.34);
-  --lc-chamfer-dark: rgba(28, 27, 24, 0.15);
-  --lc-seam: #DFDDD8;
+  --lc-chamfer-top: rgba(255, 255, 255, 0.94);
+  --lc-chamfer-mid: rgba(255, 255, 255, 0.45);
+  --lc-chamfer-dark: rgba(26, 24, 20, 0.24);
+  --lc-seam: #CFCBC3;
 
   --cs-rim-hi: rgba(255, 255, 255, 0.92);
   --cs-rim-lo: rgba(28, 27, 24, 0.16);
@@ -127,14 +123,10 @@
   /* Level -1 Milled Recess: crisp chalk-cut shadow */
   --cs-recess-shadow: rgba(28, 27, 24, 0.16);
   --cs-recess-catch: rgba(255, 255, 255, 0.86);
-  --cs-elev-recess:
-    inset 1px 1.5px 0 rgba(28, 27, 24, 0.15),
-    inset 2.5px 3px 0 rgba(28, 27, 24, 0.055),
-    inset -0.5px -0.5px 0 rgba(255, 255, 255, 0.86);
+  --cs-elev-recess: inset 2px 3px 0 rgba(24, 22, 18, 0.26), inset 5px 7px 8px -4px rgba(24, 22, 18, 0.20), inset -1px -1px 0 rgba(255, 255, 255, 0.94);
 
   /* Level +1 Inlaid Porcelain Plate: tonal contrast + quiet directional step (ZERO blur, ZERO border) */
-  --cs-elev-plinth:
-    1px 1.5px 0 rgba(28, 27, 24, 0.09);
+  --cs-elev-plinth: inset 0.5px 0.5px 0 rgba(255, 255, 255, 0.96), inset -1px -1px 0 rgba(28, 25, 20, 0.16), 0 2px 0 rgba(28, 25, 20, 0.15), 0 6px 14px -6px rgba(28, 25, 20, 0.18);
 
   /* Level +2 Floating Monolith */
   --cs-elev-float:
@@ -148,17 +140,17 @@
 
   /* Quiet instrument Micro-Lume inside dark sapphire slit cavity */
   --lc-lume-cavity: #212120;
-  --lc-lume-amber-core: #F2E6D2;
-  --lc-lume-amber: #A68348;
-  --lc-lume-emerald-core: #D9EDE3;
-  --lc-lume-emerald: #4B8A6E;
-  --lc-lume-crimson-core: #F2D6D4;
-  --lc-lume-crimson: #AD4A44;
-  --lc-lume-ice-core: #DCE7F0;
-  --lc-lume-ice: #5A768E;
+  --lc-lume-amber-core: #FFF4D6;
+  --lc-lume-amber: #C98B2A;
+  --lc-lume-emerald-core: #DFFFF0;
+  --lc-lume-emerald: #2D9E6B;
+  --lc-lume-crimson-core: #FFE2E0;
+  --lc-lume-crimson: #C9403A;
+  --lc-lume-ice-core: #E2F4FF;
+  --lc-lume-ice: #3288C2;
 
   --lc-etch-shadow: 0 0.75px 0 rgba(255, 255, 255, 0.92), 0 -0.5px 0 rgba(28, 27, 24, 0.10);
-  --cs-grain-opacity: 0.044;
+  --cs-grain-opacity: 0.068;
 
   --cs-accent: var(--cs-acc-alb);
   --cs-accent-ink: var(--cs-acc-ink-alb);
@@ -173,33 +165,33 @@
 [data-system="litho-ceramic"],
 [data-system="litho-ceramic"][data-accent="titanium-gold"],
 [data-system="litho-ceramic"][data-accent="brass"] {
-  --cs-acc-obs: #B3ADA2;
-  --cs-acc-alb: #4A4741;
-  --cs-acc-ink-obs: #0C0D0F;
-  --cs-acc-ink-alb: #F8F7F4;
-  --cs-acc-soft-obs: rgba(179, 173, 162, 0.12);
-  --cs-acc-soft-alb: rgba(74, 71, 65, 0.10);
+  --cs-acc-obs: #D6B574;
+  --cs-acc-alb: #8B6420;
+  --cs-acc-ink-obs: #120E05;
+  --cs-acc-ink-alb: #FDFBF7;
+  --cs-acc-soft-obs: rgba(214, 181, 116, 0.15);
+  --cs-acc-soft-alb: rgba(139, 100, 32, 0.13);
 }
 
 [data-system="litho-ceramic"][data-accent="brushed-bronze"],
 [data-system="litho-ceramic"][data-accent="copper"] {
-  --cs-acc-obs: #9E8A7C;
-  --cs-acc-alb: #59493E;
-  --cs-acc-ink-obs: #0D0B0A;
-  --cs-acc-ink-alb: #F8F7F4;
-  --cs-acc-soft-obs: rgba(158, 138, 124, 0.13);
-  --cs-acc-soft-alb: rgba(89, 73, 62, 0.10);
+  --cs-acc-obs: #CC8F68;
+  --cs-acc-alb: #8B4E2B;
+  --cs-acc-ink-obs: #140B06;
+  --cs-acc-ink-alb: #FDFBF7;
+  --cs-acc-soft-obs: rgba(204, 143, 104, 0.15);
+  --cs-acc-soft-alb: rgba(139, 78, 43, 0.13);
 }
 
 [data-system="litho-ceramic"][data-accent="gunmetal-blue"],
 [data-system="litho-ceramic"][data-accent="titanium"],
 [data-system="litho-ceramic"][data-accent="jade"] {
-  --cs-acc-obs: #8496A6;
-  --cs-acc-alb: #3C4D5C;
-  --cs-acc-ink-obs: #090C10;
-  --cs-acc-ink-alb: #F8F7F4;
-  --cs-acc-soft-obs: rgba(132, 150, 166, 0.13);
-  --cs-acc-soft-alb: rgba(60, 77, 92, 0.10);
+  --cs-acc-obs: #7FA7C9;
+  --cs-acc-alb: #2B5278;
+  --cs-acc-ink-obs: #081018;
+  --cs-acc-ink-alb: #FDFBF7;
+  --cs-acc-soft-obs: rgba(127, 167, 201, 0.15);
+  --cs-acc-soft-alb: rgba(43, 82, 120, 0.13);
 }
 
 /* ==========================================================================
@@ -352,13 +344,20 @@
     box-shadow: none;
   }
   .cs-lume-slit--vertical::after { inset: 2.5px 1.5px; }
+  /* Tritium / Super-LumiNova instrument slit: lume bar sits in the dark cavity with crisp sidewall reflections */
   .cs-lume-slit[data-active="true"]::after {
     background: linear-gradient(180deg, var(--lume-edge) 0%, var(--lume-core) 50%, var(--lume-edge) 100%);
-    box-shadow: 0 -1px 1.5px color-mix(in srgb, var(--lume-edge) 38%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+      0 -1px 1px color-mix(in srgb, var(--lume-edge) 34%, transparent);
   }
   .cs-lume-slit--vertical[data-active="true"]::after {
     background: linear-gradient(90deg, var(--lume-edge) 0%, var(--lume-core) 50%, var(--lume-edge) 100%);
-    box-shadow: 1px 0 1.5px color-mix(in srgb, var(--lume-edge) 38%, transparent);
+    box-shadow:
+      inset 1px 0 0 rgba(255, 255, 255, 0.38),
+      inset -1px 0 0 rgba(0, 0, 0, 0.55),
+      1px 0 1px color-mix(in srgb, var(--lume-edge) 34%, transparent);
   }
   .cs-lume-slit--emerald { --lume-core: var(--lc-lume-emerald-core); --lume-edge: var(--lc-lume-emerald); }
   .cs-lume-slit--crimson { --lume-core: var(--lc-lume-crimson-core); --lume-edge: var(--lc-lume-crimson); }
@@ -500,6 +499,22 @@
 
   /* High-contrast table headers in both SiC Dark & Chalk Porcelain */
   .cs-table th { color: var(--cs-text-2); }
+
+  /* Horological PVD inlay bar: crisp top index on chamber headers (no outline, no border) */
+  .chamber-head {
+    box-shadow: inset 0 -1px 0 var(--cs-line-strong), inset 0 -1px 0 0 transparent;
+  }
+  /* Precision index bar: 14px x 2px PVD accent rule before eyebrow labels */
+  .eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+    margin-right: 10px;
+    vertical-align: middle;
+    background: var(--cs-accent);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.32);
+  }
 
   /* Active nav, sidebar, and edition cards use quiet PVD hairline */
   .nav a[aria-current="page"] {
