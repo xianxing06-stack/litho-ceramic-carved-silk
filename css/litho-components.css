@@ -528,7 +528,7 @@
   box-shadow: var(--lc-recess-shadow), inset 0 -1.5px 0 var(--lc-lume);
 }
 
-/* Ceramic Toggle Switch — Intuitive Left=OFF / Right=ON with illuminated track & carriage */
+/* Ceramic Toggle Switch — Calm pure-ceramic knob (Left=OFF / Right=ON reveals quiet left Micro-Lume bar) */
 .lc-switch {
   position: relative;
   width: 54px;
@@ -538,9 +538,7 @@
   background-color: var(--lc-recess);
   box-shadow: var(--lc-recess-shadow);
   cursor: pointer;
-  transition: box-shadow var(--lc-dur-mid) var(--lc-ease);
 }
-/* Engraved ON/OFF track cue + glowing left active channel when switched ON */
 .lc-switch::before {
   content: "";
   position: absolute;
@@ -561,14 +559,9 @@
   width: 22px;
   height: 20px;
   border-radius: var(--lc-r-pill);
-  background:
-    radial-gradient(circle at 50% 50%, var(--lc-slit-off-bg) 0 2.5px, transparent 3px),
-    var(--lc-thumb-grad);
+  background: var(--lc-thumb-grad);
   box-shadow: var(--lc-thumb-shadow);
-  transition:
-    transform var(--lc-dur-mid) var(--lc-ease),
-    background var(--lc-dur-fast) var(--lc-ease),
-    box-shadow var(--lc-dur-fast) var(--lc-ease);
+  transition: transform var(--lc-dur-mid) var(--lc-ease);
 }
 .lc-switch[aria-checked="true"]::before {
   background: linear-gradient(90deg, var(--lc-lume-deep), var(--lc-lume-core));
@@ -576,12 +569,6 @@
 }
 .lc-switch[aria-checked="true"]::after {
   transform: translateX(24px);
-  background:
-    radial-gradient(circle at 50% 50%, var(--lc-lume-core) 0 2.2px, var(--lc-lume) 3.4px, transparent 4px),
-    var(--lc-thumb-grad);
-  box-shadow:
-    var(--lc-thumb-shadow),
-    0 0 0 1px color-mix(in srgb, var(--lc-lume) 45%, transparent);
 }
 
 /* Status Pill Badge — Shape + Color Separation (never ambiguous even under Emerald accent!) */
