@@ -11,23 +11,19 @@
 @property --lc-lume-glow { syntax: '<color>'; inherits: true; initial-value: rgba(102, 202, 255, 0.58); }
 @property --lc-lume-glow-soft { syntax: '<color>'; inherits: true; initial-value: rgba(102, 202, 255, 0.24); }
 @property --lc-lume-text { syntax: '<color>'; inherits: true; initial-value: #7CD2FF; }
-@property --lc-studio { syntax: '<color>'; inherits: true; initial-value: #0B0C0E; }
-@property --lc-studio-2 { syntax: '<color>'; inherits: true; initial-value: #121316; }
-@property --lc-slab { syntax: '<color>'; inherits: true; initial-value: #202124; }
-@property --lc-recess { syntax: '<color>'; inherits: true; initial-value: #141517; }
-@property --lc-text { syntax: '<color>'; inherits: true; initial-value: #EFF0F2; }
-@property --lc-text-2 { syntax: '<color>'; inherits: true; initial-value: #AEB2BA; }
 
 :root {
   --lc-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --lc-spec-angle: 132deg;
+}
+html.is-lume-fade {
   transition:
-    --lc-lume-core 420ms var(--lc-ease-smooth),
-    --lc-lume 420ms var(--lc-ease-smooth),
-    --lc-lume-deep 420ms var(--lc-ease-smooth),
-    --lc-lume-glow 420ms var(--lc-ease-smooth),
-    --lc-lume-glow-soft 420ms var(--lc-ease-smooth),
-    --lc-lume-text 420ms var(--lc-ease-smooth);
+    --lc-lume-core 320ms var(--lc-ease-smooth),
+    --lc-lume 320ms var(--lc-ease-smooth),
+    --lc-lume-deep 320ms var(--lc-ease-smooth),
+    --lc-lume-glow 320ms var(--lc-ease-smooth),
+    --lc-lume-glow-soft 320ms var(--lc-ease-smooth),
+    --lc-lume-text 320ms var(--lc-ease-smooth);
 }
 
 ::view-transition-old(root),
@@ -39,21 +35,10 @@
 html.is-theme-fade,
 html.is-theme-fade body,
 html.is-theme-fade .studio-bar,
-html.is-theme-fade .lc-slab,
-html.is-theme-fade .lc-plate,
-html.is-theme-fade .lc-recess,
-html.is-theme-fade .lc-tile,
-html.is-theme-fade .lc-btn {
+html.is-theme-fade .lc-slab {
   transition:
-    --lc-studio 340ms var(--lc-ease-smooth),
-    --lc-studio-2 340ms var(--lc-ease-smooth),
-    --lc-slab 340ms var(--lc-ease-smooth),
-    --lc-recess 340ms var(--lc-ease-smooth),
-    --lc-text 340ms var(--lc-ease-smooth),
-    --lc-text-2 340ms var(--lc-ease-smooth),
-    background-color 340ms var(--lc-ease-smooth),
-    color 340ms var(--lc-ease-smooth),
-    box-shadow 340ms var(--lc-ease-smooth);
+    background-color 220ms var(--lc-ease-smooth),
+    color 220ms var(--lc-ease-smooth);
 }
 
 /* ==========================================================================
@@ -70,8 +55,8 @@ html.is-theme-fade .lc-btn {
   --lc-slab-hi: #232529;
   --lc-slab-lo: #191A1D;
   --lc-slab-grad: linear-gradient(150deg, #222327 0%, #1E1F22 50%, #191A1D 100%);
-  /* Subtle low-frequency kiln-fired stoneware mineral clouding */
-  --lc-mineral-cloud: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='c'><feTurbulence type='fractalNoise' baseFrequency='0.022' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.042 0'/></filter><rect width='100%' height='100%' filter='url(%23c)'/></svg>");
+  /* Pre-baked kiln-fired stoneware mineral clouding (0ms runtime SVG filter cost!) */
+  --lc-mineral-cloud: url('../assets/ceramic-cloud-dark.webp');
 
   /* Level -1: Seamless Concave Ceramic Cove — smooth ball-milled curve from Level 0 */
   --lc-recess: #18191C;
@@ -176,9 +161,9 @@ html.is-theme-fade .lc-btn {
   --lc-icon: #D2D5DC;
   --lc-icon-muted: #8A8F99;
 
-  /* Tactile Sintered Ceramic Micro-Grain (clearly perceptible stoneware density) */
+  /* Pre-baked sintered ceramic micro-grain (GPU-cached static WebP, zero SVG turbulence) */
   --lc-grain-opacity: 0.082;
-  --lc-grain-svg: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.18' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  --lc-grain-svg: url('../assets/ceramic-grain-dark.webp');
 
   /* Device Chassis Bezel */
   --lc-bezel-outer: linear-gradient(145deg, #3E4148 0%, #16171A 50%, #2C2F35 100%);
@@ -220,7 +205,7 @@ html.is-theme-fade .lc-btn {
   --lc-slab-hi: #F4F1EB;
   --lc-slab-lo: #E8E4DC;
   --lc-slab-grad: linear-gradient(150deg, #F3F0EA 0%, #EFECE5 50%, #E9E5DC 100%);
-  --lc-mineral-cloud: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='c'><feTurbulence type='fractalNoise' baseFrequency='0.022' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.22  0 0 0 0 0.18  0 0 0 0.038 0'/></filter><rect width='100%' height='100%' filter='url(%23c)'/></svg>");
+  --lc-mineral-cloud: url('../assets/ceramic-cloud-light.webp');
 
   /* Level -1: Seamless Concave Porcelain Cove */
   --lc-recess: #E7E3DA;
@@ -321,9 +306,9 @@ html.is-theme-fade .lc-btn {
   --lc-icon: #2C2D30;
   --lc-icon-muted: #656159;
 
-  /* Tactile Unglazed Porcelain Micro-Grain */
+  /* Pre-baked unglazed porcelain micro-grain (GPU-cached static WebP) */
   --lc-grain-opacity: 0.052;
-  --lc-grain-svg: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.18' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  --lc-grain-svg: url('../assets/ceramic-grain-light.webp');
 
   --lc-bezel-outer: linear-gradient(145deg, #D9D5CC 0%, #A6A195 48%, #E4E1D8 100%);
   --lc-bezel-inner: #1A1B1D;
@@ -362,13 +347,6 @@ html.is-theme-fade .lc-btn {
   --lc-lume-glow: rgba(33, 150, 243, 0.42);
   --lc-lume-glow-soft: rgba(33, 150, 243, 0.16);
   --lc-lume-text: #167FD6;
-  transition:
-    --lc-lume-core 420ms var(--lc-ease-smooth),
-    --lc-lume 420ms var(--lc-ease-smooth),
-    --lc-lume-deep 420ms var(--lc-ease-smooth),
-    --lc-lume-glow 420ms var(--lc-ease-smooth),
-    --lc-lume-glow-soft 420ms var(--lc-ease-smooth),
-    --lc-lume-text 420ms var(--lc-ease-smooth);
 }
 
 [data-lume="amber"],

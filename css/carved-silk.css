@@ -138,8 +138,8 @@
   --lc-icon: #DDD5C7;
   --lc-icon-muted: #928A7C;
 
-  /* Natural Displaced Geological Nero Marquina / Obsidian Marble Veining */
-  --cs-vein-svg: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='720' height='720' viewBox='0 0 720 720'><defs><filter id='c'><feTurbulence type='fractalNoise' baseFrequency='0.0055' numOctaves='4' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.84 0 0 0 0 0.78 0 0 0 0 0.68 0 0 0 0.045 0'/></filter><filter id='m' x='-15%' y='-15%' width='130%' height='130%'><feTurbulence type='fractalNoise' baseFrequency='0.015' numOctaves='4' seed='29' result='n'/><feDisplacementMap in='SourceGraphic' in2='n' scale='64' xChannelSelector='R' yChannelSelector='G'/></filter></defs><rect width='720' height='720' filter='url(%23c)'/><g filter='url(%23m)' fill='none' stroke-linecap='round'><path d='M-40 160 L210 95 L430 215 L760 110 M-30 560 L250 450 L500 540 L760 390' stroke='rgba(210,196,172,0.032)' stroke-width='7'/><path d='M-38 162 L212 97 L432 217 L762 112 M-28 562 L252 452 L502 542 L762 392 M122 -28 L242 212 L172 462 L342 752' stroke='rgba(0,0,0,0.42)' stroke-width='2.1'/><path d='M-40 160 L210 95 L430 215 L760 110 M-30 560 L250 450 L500 540 L760 390 M120 -30 L240 210 L170 460 L340 750' stroke='rgba(222,208,184,0.095)' stroke-width='1.25'/><path d='M210 95 L310 -20 M430 215 L570 330 L750 285 M250 450 L140 610 L60 740 M500 540 L620 680 M540 -30 L640 165 L590 360' stroke='rgba(218,200,168,0.068)' stroke-width='0.85'/></g></svg>");
+  /* Pre-baked Geological Nero Marquina / Obsidian Marble Veining (0ms runtime SVG filter cost!) */
+  --cs-vein-svg: url('../assets/marble-obsidian.webp');
   --lc-grain-opacity: 0.064;
 
   --lc-bezel-outer: linear-gradient(145deg, #524B3E 0%, #1B1916 50%, #3A342B 100%);
@@ -286,8 +286,8 @@
   --lc-icon: #322C24;
   --lc-icon-muted: #6C6356;
 
-  /* Natural Displaced Geological Italian Alabaster / Calacatta Marble Veining */
-  --cs-vein-svg: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='720' height='720' viewBox='0 0 720 720'><defs><filter id='c'><feTurbulence type='fractalNoise' baseFrequency='0.0055' numOctaves='4' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.58 0 0 0 0 0.48 0 0 0 0 0.34 0 0 0 0.052 0'/></filter><filter id='m' x='-15%' y='-15%' width='130%' height='130%'><feTurbulence type='fractalNoise' baseFrequency='0.015' numOctaves='4' seed='29' result='n'/><feDisplacementMap in='SourceGraphic' in2='n' scale='64' xChannelSelector='R' yChannelSelector='G'/></filter></defs><rect width='720' height='720' filter='url(%23c)'/><g filter='url(%23m)' fill='none' stroke-linecap='round'><path d='M-40 160 L210 95 L430 215 L760 110 M-30 560 L250 450 L500 540 L760 390' stroke='rgba(156,134,102,0.048)' stroke-width='8'/><path d='M-40 160 L210 95 L430 215 L760 110 M-30 560 L250 450 L500 540 L760 390 M120 -30 L240 210 L170 460 L340 750' stroke='rgba(148,124,90,0.165)' stroke-width='1.45'/><path d='M210 95 L310 -20 M430 215 L570 330 L750 285 M250 450 L140 610 L60 740 M500 540 L620 680 M540 -30 L640 165 L590 360' stroke='rgba(162,138,104,0.115)' stroke-width='0.9'/></g></svg>");
+  /* Pre-baked Geological Italian Alabaster / Calacatta Marble Veining (0ms runtime SVG filter cost!) */
+  --cs-vein-svg: url('../assets/marble-alabaster.webp');
   --lc-grain-opacity: 0.044;
 
   --lc-bezel-outer: linear-gradient(145deg, #E2D9C8 0%, #A99C86 48%, #EAE2D1 100%);

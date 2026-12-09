@@ -1,5 +1,5 @@
 import {
-  initLithoEngine, refreshAllSegmented, setDialValue, syncSlider,
+  initLithoEngine, refreshAllSegmented, refreshAllSliders, setDialValue, syncSlider,
   setHapticsEnabled, isHapticsEnabled, triggerDetent, showToast, closeModal
 } from './litho-engine.js';
 
@@ -63,14 +63,15 @@ let themeFadeTimer = 0;
 
 function runSmoothTransition(fn, animate) {
   if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    if (typeof document.startViewTransition === 'function') {
+    const isDesktopFine = window.innerWidth > 900 && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (isDesktopFine && typeof document.startViewTransition === 'function') {
       document.startViewTransition(fn);
       return;
     }
     document.documentElement.classList.add('is-theme-fade');
     fn();
     window.clearTimeout(themeFadeTimer);
-    themeFadeTimer = window.setTimeout(() => document.documentElement.classList.remove('is-theme-fade'), 360);
+    themeFadeTimer = window.setTimeout(() => document.documentElement.classList.remove('is-theme-fade'), 240);
     return;
   }
   fn();
@@ -208,7 +209,7 @@ function applyTheme(theme, animate = false) {
       seg.querySelectorAll('button').forEach((b) => {
         b.setAttribute('aria-checked', String(b.dataset.value === appState.theme));
       });
-      refreshAllSegmented(seg.parentElement);
+      requestAnimationFrame(() => refreshAllSegmented(seg.parentElement));
     }
     updateLiveSpec();
   };
@@ -216,8 +217,16 @@ function applyTheme(theme, animate = false) {
   runSmoothTransition(commit, animate && changed);
 }
 
-function applyLume(lume) {
-  appState.lume = ['ice', 'amber', 'emerald'].includes(lume) ? lume : 'ice';
+let lumeFadeTimer = 0;
+function applyLume(lume, animate = false) {
+  const next = ['ice', 'amber', 'emerald'].includes(lume) ? lume : 'ice';
+  const changed = appState.lume !== next;
+  if (animate && changed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('is-lume-fade');
+    window.clearTimeout(lumeFadeTimer);
+    lumeFadeTimer = window.setTimeout(() => document.documentElement.classList.remove('is-lume-fade'), 360);
+  }
+  appState.lume = next;
   document.documentElement.dataset.lume = appState.lume;
   $$('[data-set-lume]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLume === appState.lume)));
   updateLiveSpec();
@@ -233,10 +242,39 @@ function applyLayout(mode) {
   requestAnimationFrame(() => refreshAllSegmented(document));
 }
 
+let compareCloned = false;
+let deferredSyncDirty = false;
+
+function ensureCompareCloned() {
+  if (compareCloned) return;
+  compareCloned = true;
+  cloneHandsetInto('#compare-lc-slot', 'compare-lc', 'litho-ceramic', appState.theme);
+  cloneHandsetInto('#compare-cs-slot', 'compare-cs', 'carved-silk', appState.theme);
+  syncHandsetMetadata();
+  renderHandsetTab(appState.tab);
+  renderHandsetDock(appState.dock);
+}
+
+function flushDeferredSync() {
+  if (!deferredSyncDirty) return;
+  deferredSyncDirty = false;
+  const preset = TAB_PRESETS[appState.tab];
+  allHandsets().forEach((root) => {
+    const d = root.querySelector('[data-role="main-dial"]');
+    if (d) setDialValue(d, preset.dialVal, false);
+    const s1 = root.querySelector('[data-role="slider-1"]');
+    if (s1) { s1.value = String(preset.s1Val); syncSlider(s1); }
+    const s2 = root.querySelector('[data-role="slider-2"]');
+    if (s2) { s2.value = String(preset.s2Val); syncSlider(s2); }
+  });
+  updateLiveSpec();
+}
+
 function showStudioView(id, updateHash = false) {
   const norm = id === 'kit' ? 'components' : id;
   const valid = ['control', 'compare', 'components', 'desktop'];
   appState.view = valid.includes(norm) ? norm : 'control';
+  if (appState.view === 'compare') ensureCompareCloned();
   $$('[data-studio-view]').forEach((el) => {
     el.hidden = el.dataset.studioView !== appState.view;
   });
@@ -246,10 +284,15 @@ function showStudioView(id, updateHash = false) {
   if (updateHash && location.hash.slice(1) !== appState.view) {
     history.replaceState(null, '', '#' + appState.view);
   }
-  requestAnimationFrame(() => refreshAllSegmented(document));
+  flushDeferredSync();
+  const activeViewEl = $(`[data-studio-view="${appState.view}"]`) || document;
+  requestAnimationFrame(() => {
+    refreshAllSegmented(activeViewEl);
+    refreshAllSliders(activeViewEl);
+  });
 }
 
-/* ---------- Clone Primary Handset into Dual Twin & Head-to-Head Compare Slots ---------- */
+/* ---------- Clone Primary Handset into Dual Twin (Compare Cloned Lazily on First Visit) ---------- */
 function cloneHandsetInto(slotSelector, id, system, theme) {
   const primary = $('#handset-primary');
   const slot = $(slotSelector);
@@ -264,8 +307,14 @@ function cloneHandsetInto(slotSelector, id, system, theme) {
   return clone;
 }
 cloneHandsetInto('#handset-twin-slot', 'handset-secondary', 'carved-silk', 'dark');
-cloneHandsetInto('#compare-lc-slot', 'compare-lc', 'litho-ceramic', 'light');
-cloneHandsetInto('#compare-cs-slot', 'compare-cs', 'carved-silk', 'light');
+
+function visibleHandsetsForLiveDrag(sourceRoot) {
+  // On single-column smartphones (<= 960px), only update the actively touched handset during live drag
+  if (window.innerWidth <= 960) return sourceRoot ? [sourceRoot] : [];
+  const activeView = $(`[data-studio-view="${appState.view}"]`);
+  if (!activeView) return [];
+  return $$('.handset-root', activeView);
+}
 
 /* ---------- Synchronized Handset Rendering & Events ---------- */
 const allHandsets = () => $$('.handset-root');
@@ -385,8 +434,9 @@ function refreshDeskRowDetail() {
 
 function updateLiveSpec() {
   const preset = TAB_PRESETS[appState.tab];
+  const specs = $('#stage-specs');
   const live = $('#stage-live-readout');
-  if (live) {
+  if (live && (!specs || !specs.hidden)) {
     live.innerHTML =
       `<div>MODE: <strong>${appState.theme === 'dark' ? 'SiC DARK' : 'ALUMINA PORCELAIN'}</strong> · LUME: <strong>${appState.lume.toUpperCase()}</strong></div>` +
       `<div>SCREEN: <strong>${appState.dock.toUpperCase()}</strong> · TAB: <strong>${appState.tab.toUpperCase()}</strong></div>` +
@@ -401,7 +451,9 @@ function updateLiveSpec() {
     const hm = root.querySelector('[data-home-level]');
     if (hm) hm.textContent = `${preset.dialVal}%`;
   });
-  syncDesktopFromGeneral();
+  if (appState.view === 'desktop' || !$('#view-desktop')?.hidden) {
+    syncDesktopFromGeneral();
+  }
 }
 
 // Wire synchronized interactions across ALL handsets (Dual & Compare)
@@ -440,11 +492,17 @@ document.addEventListener('lc:dial', (e) => {
   const dial = e.target;
   if (dial.dataset.role === 'main-dial') {
     TAB_PRESETS[appState.tab].dialVal = e.detail.value;
-    allHandsets().forEach((root) => {
+    const srcRoot = dial.closest('.handset-root');
+    const targets = e.detail.dragging ? visibleHandsetsForLiveDrag(srcRoot) : allHandsets();
+    targets.forEach((root) => {
       const peer = root.querySelector('[data-role="main-dial"]');
       if (peer && peer !== dial) setDialValue(peer, e.detail.value, false);
     });
-    scheduleSpecSync();
+    if (e.detail.dragging) {
+      deferredSyncDirty = true;
+    } else {
+      scheduleSpecSync();
+    }
     return;
   }
   if (dial.id === 'kit-dial') {
@@ -453,16 +511,14 @@ document.addEventListener('lc:dial', (e) => {
   }
   if (dial.id === 'desk-dial') {
     TAB_PRESETS.General.dialVal = e.detail.value;
-    if (appState.tab === 'General') {
-      allHandsets().forEach((root) => {
-        const peer = root.querySelector('[data-role="main-dial"]');
-        if (peer) setDialValue(peer, e.detail.value, false);
-      });
-    }
+    deferredSyncDirty = true;
     syncDesktopFromGeneral(dial);
-    scheduleSpecSync();
+    if (!e.detail.dragging) flushDeferredSync();
   }
 });
+
+document.addEventListener('lc:dial-end', () => flushDeferredSync());
+document.addEventListener('lc:slider-end', () => flushDeferredSync());
 
 document.addEventListener('input', (e) => {
   const inp = e.target;
@@ -470,36 +526,34 @@ document.addEventListener('input', (e) => {
   const preset = TAB_PRESETS[appState.tab];
   if (inp.dataset.role === 'slider-1') {
     preset.s1Val = Number(inp.value);
-    allHandsets().forEach((root) => {
+    const srcRoot = inp.closest('.handset-root');
+    const targets = inp._scrubbing ? visibleHandsetsForLiveDrag(srcRoot) : allHandsets();
+    targets.forEach((root) => {
       const peer = root.querySelector('[data-role="slider-1"]');
       if (peer && peer !== inp) { peer.value = inp.value; syncSlider(peer); }
     });
-    scheduleSpecSync();
+    if (inp._scrubbing) deferredSyncDirty = true;
+    else scheduleSpecSync();
   } else if (inp.dataset.role === 'slider-2') {
     preset.s2Val = Number(inp.value);
-    allHandsets().forEach((root) => {
+    const srcRoot = inp.closest('.handset-root');
+    const targets = inp._scrubbing ? visibleHandsetsForLiveDrag(srcRoot) : allHandsets();
+    targets.forEach((root) => {
       const peer = root.querySelector('[data-role="slider-2"]');
       if (peer && peer !== inp) { peer.value = inp.value; syncSlider(peer); }
     });
-    scheduleSpecSync();
+    if (inp._scrubbing) deferredSyncDirty = true;
+    else scheduleSpecSync();
   } else if (inp.dataset.deskSync === 'slider-1') {
     TAB_PRESETS.General.s1Val = Number(inp.value);
-    if (appState.tab === 'General') {
-      allHandsets().forEach((root) => {
-        const peer = root.querySelector('[data-role="slider-1"]');
-        if (peer) { peer.value = inp.value; syncSlider(peer); }
-      });
-    }
+    deferredSyncDirty = true;
     syncDesktopFromGeneral(inp);
+    if (!inp._scrubbing) flushDeferredSync();
   } else if (inp.dataset.deskSync === 'slider-2') {
     TAB_PRESETS.General.s2Val = Number(inp.value);
-    if (appState.tab === 'General') {
-      allHandsets().forEach((root) => {
-        const peer = root.querySelector('[data-role="slider-2"]');
-        if (peer) { peer.value = inp.value; syncSlider(peer); }
-      });
-    }
+    deferredSyncDirty = true;
     syncDesktopFromGeneral(inp);
+    if (!inp._scrubbing) flushDeferredSync();
   } else if (inp.id === 'kit-slider') {
     logKit(`${appState.system === 'carved-silk' ? 'Silk Channel Slider' : 'Ceramic Slider'} → ${inp.value}%`);
   }
@@ -536,7 +590,7 @@ document.addEventListener('click', (e) => {
   const lumeBtn = e.target.closest('[data-set-lume]');
   if (lumeBtn) {
     triggerDetent('normal');
-    applyLume(lumeBtn.dataset.setLume);
+    applyLume(lumeBtn.dataset.setLume, true);
     return;
   }
 

@@ -151,7 +151,7 @@ function buildDialTicks(svg) {
   const cy = 100;
   const ticks = [];
   const halos = [];
-  const gEtch = document.createElementNS(NS, 'g');
+  const etchParts = [];
   const gHalo = document.createElementNS(NS, 'g');
   const gTick = document.createElementNS(NS, 'g');
 
@@ -167,14 +167,8 @@ function buildDialTicks(svg) {
     const x2 = cx + Math.cos(rad) * rOuter;
     const y2 = cy + Math.sin(rad) * rOuter;
 
-    // 1px directional engraved / pin-relief shadow offset behind every tick
-    const etch = document.createElementNS(NS, 'line');
-    etch.setAttribute('x1', (x1 + 0.75).toFixed(2));
-    etch.setAttribute('y1', (y1 + 0.85).toFixed(2));
-    etch.setAttribute('x2', (x2 + 0.75).toFixed(2));
-    etch.setAttribute('y2', (y2 + 0.85).toFixed(2));
-    etch.classList.add('tick-etch');
-    gEtch.appendChild(etch);
+    // Single combined <path> for all 41 static engraved relief offsets (-40 SVG DOM nodes/dial!)
+    etchParts.push(`M${(x1 + 0.75).toFixed(2)} ${(y1 + 0.85).toFixed(2)}L${(x2 + 0.75).toFixed(2)} ${(y2 + 0.85).toFixed(2)}`);
 
     const halo = document.createElementNS(NS, 'line');
     halo.setAttribute('x1', x1.toFixed(2));
@@ -195,8 +189,19 @@ function buildDialTicks(svg) {
     gTick.appendChild(line);
     ticks.push(line);
   }
-  svg.append(gEtch, gHalo, gTick);
+  const etchPath = document.createElementNS(NS, 'path');
+  etchPath.setAttribute('d', etchParts.join(''));
+  etchPath.setAttribute('fill', 'none');
+  etchPath.classList.add('tick-etch');
+  svg.append(etchPath, gHalo, gTick);
   return { ticks, halos };
+}
+
+function syncDialOptics(dial, ratio) {
+  const specAngle = 112 + ratio * 64;
+  dial.style.setProperty('--lc-spec-angle', `${specAngle.toFixed(1)}deg`);
+  dial.style.setProperty('--cs-shimmer-angle', `${(118 + ratio * 24).toFixed(1)}deg`);
+  dial.style.setProperty('--cs-shimmer-pos', `${(32 + ratio * 36).toFixed(1)}% ${(30 + ratio * 22).toFixed(1)}%`);
 }
 
 export function setDialValue(dial, nextVal, emit = false) {
@@ -221,11 +226,10 @@ export function setDialValue(dial, nextVal, emit = false) {
   if (dial._rotor) dial._rotor.style.setProperty('--lc-rot-deg', `${deg.toFixed(1)}deg`);
   if (dial._valEl) dial._valEl.textContent = `${snapped}${unit}`;
 
-  // Dynamic optical response: bezel metallic highlight & silk shimmer glide subtly with dial rotation!
-  const specAngle = 112 + ratio * 64;
-  dial.style.setProperty('--lc-spec-angle', `${specAngle.toFixed(1)}deg`);
-  dial.style.setProperty('--cs-shimmer-angle', `${(118 + ratio * 24).toFixed(1)}deg`);
-  dial.style.setProperty('--cs-shimmer-pos', `${(32 + ratio * 36).toFixed(1)}% ${(30 + ratio * 22).toFixed(1)}%`);
+  // Skip per-frame conic/mask gradient re-rasterization during touch drag; flush on release
+  if (!dial._touchDragging) {
+    syncDialOptics(dial, ratio);
+  }
 
   const ticks = dial._ticks || [];
   const halos = dial._halos || [];
@@ -254,7 +258,7 @@ export function setDialValue(dial, nextVal, emit = false) {
     triggerDetent('normal');
     dial.dispatchEvent(new CustomEvent('lc:dial', {
       bubbles: true,
-      detail: { value: snapped, ratio, deg }
+      detail: { value: snapped, ratio, deg, dragging: Boolean(dial._dragging) }
     }));
   }
 }
@@ -289,6 +293,8 @@ export function initDials(scope = document) {
     let cachedCy = 0;
     let startY = 0;
     let startVal = Number(dial.dataset.value ?? 72);
+    let moveRaf = 0;
+    let pendingPt = null;
 
     const applyPointer = (clientX, clientY) => {
       const dx = clientX - cachedCx;
@@ -308,6 +314,8 @@ export function initDials(scope = document) {
       if (e.button && e.button !== 0) return;
       e.preventDefault();
       dragging = true;
+      dial._dragging = true;
+      dial._touchDragging = e.pointerType === 'touch' || window.matchMedia('(pointer: coarse)').matches;
       const rect = dial.getBoundingClientRect();
       cachedCx = rect.left + rect.width / 2;
       cachedCy = rect.top + rect.height / 2;
@@ -323,13 +331,35 @@ export function initDials(scope = document) {
 
     dial.addEventListener('pointermove', (e) => {
       if (!dragging) return;
-      applyPointer(e.clientX, e.clientY);
+      pendingPt = { x: e.clientX, y: e.clientY };
+      if (moveRaf) return;
+      moveRaf = requestAnimationFrame(() => {
+        moveRaf = 0;
+        if (!dragging || !pendingPt) return;
+        const pt = pendingPt;
+        pendingPt = null;
+        applyPointer(pt.x, pt.y);
+      });
     });
 
     const endDrag = () => {
       if (!dragging) return;
+      if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+      if (pendingPt) {
+        const pt = pendingPt;
+        pendingPt = null;
+        applyPointer(pt.x, pt.y);
+      }
+      const wasTouch = dial._touchDragging;
       dragging = false;
+      dial._dragging = false;
+      dial._touchDragging = false;
       dial.classList.remove('is-dragging');
+      const curVal = Number(dial.dataset.value ?? 72);
+      if (wasTouch) {
+        syncDialOptics(dial, (curVal - min) / Math.max(1, max - min));
+      }
+      dial.dispatchEvent(new CustomEvent('lc:dial-end', { bubbles: true, detail: { value: curVal } }));
     };
     dial.addEventListener('pointerup', endDrag);
     dial.addEventListener('pointercancel', endDrag);
@@ -353,27 +383,63 @@ export function initDials(scope = document) {
   });
 }
 
-/* ---------- Milled Ceramic Track Sliders (120fps Direct Pointer Scrubbing) ---------- */
-export function syncSlider(input) {
-  const wrap = input?.closest('.lc-slider-wrap');
+/* ---------- Milled Ceramic Track Sliders (120fps GPU Transform Scrubbing) ---------- */
+export function syncSlider(input, widthOverride = 0) {
+  const wrap = input?._wrap || input?.closest('.lc-slider-wrap');
   if (!wrap) return;
+  input._wrap = wrap;
   const min = Number(input.min || 0);
   const max = Number(input.max || 100);
   const val = Number(input.value || 0);
   const ratio = clamp((val - min) / Math.max(1, max - min), 0, 1);
-  wrap.style.setProperty('--lc-ratio', ratio.toFixed(4));
-  wrap.style.setProperty('--lc-pct', `${(ratio * 100).toFixed(2)}%`);
-  const out = input.closest('.lc-slider-group')?.querySelector('.lc-slider-val');
-  if (out) out.textContent = `${Math.round(val)}${input.dataset.unit ?? '%'}`;
+  const w = widthOverride || wrap._width || wrap.clientWidth;
+  if (w > 44) {
+    wrap._width = w;
+    const travel = w - 44;
+    const railW = Math.max(1, w - 22);
+    const fillScale = clamp((11 + ratio * travel) / railW, 0, 1);
+    wrap.style.setProperty('--lc-thumb-x', `${(ratio * travel).toFixed(2)}px`);
+    wrap.style.setProperty('--lc-fill-scale', fillScale.toFixed(4));
+  } else {
+    wrap.style.setProperty('--lc-fill-scale', ratio.toFixed(4));
+  }
+  if (!input._outEl) input._outEl = input.closest('.lc-slider-group')?.querySelector('.lc-slider-val') || null;
+  if (input._outEl) input._outEl.textContent = `${Math.round(val)}${input.dataset.unit ?? '%'}`;
 }
 
+export function refreshAllSliders(scope = document) {
+  scope.querySelectorAll('.lc-slider-input').forEach((inp) => {
+    const wrap = inp._wrap || inp.closest('.lc-slider-wrap');
+    if (wrap && wrap.clientWidth > 44) {
+      wrap._width = wrap.clientWidth;
+      syncSlider(inp, wrap._width);
+    }
+  });
+}
+
+let sliderObserver = null;
+
 export function initSliders(scope = document) {
+  if (typeof ResizeObserver === 'function' && !sliderObserver) {
+    sliderObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const w = entry.contentRect.width;
+        if (w > 44) {
+          entry.target._width = w;
+          const inp = entry.target.querySelector('.lc-slider-input');
+          if (inp) syncSlider(inp, w);
+        }
+      }
+    });
+  }
+
   scope.querySelectorAll('.lc-slider-input').forEach((input) => {
     if (input._wired) return;
     input._wired = true;
+    const wrap = input.closest('.lc-slider-wrap');
+    input._wrap = wrap;
     syncSlider(input);
 
-    const wrap = input.closest('.lc-slider-wrap');
     const min = Number(input.min || 0);
     const max = Number(input.max || 100);
     const step = Number(input.step || 1);
@@ -383,9 +449,13 @@ export function initSliders(scope = document) {
     });
 
     if (!wrap) return;
+    sliderObserver?.observe(wrap);
+
     let scrubbing = false;
     let cachedRect = null;
     let lastVal = Number(input.value || 0);
+    let moveRaf = 0;
+    let pendingX = null;
 
     const updateFromClientX = (clientX) => {
       if (!cachedRect || cachedRect.width <= 44) return;
@@ -395,7 +465,7 @@ export function initSliders(scope = document) {
       if (snapped === lastVal) return;
       lastVal = snapped;
       input.value = String(snapped);
-      syncSlider(input);
+      syncSlider(input, cachedRect.width);
       triggerDetent('normal');
       input.dispatchEvent(new Event('input', { bubbles: true }));
     };
@@ -404,7 +474,9 @@ export function initSliders(scope = document) {
       if (e.button && e.button !== 0) return;
       e.preventDefault();
       scrubbing = true;
+      input._scrubbing = true;
       cachedRect = wrap.getBoundingClientRect();
+      wrap._width = cachedRect.width;
       lastVal = Number(input.value || 0);
       wrap.classList.add('is-dragging');
       wrap.setPointerCapture?.(e.pointerId);
@@ -413,28 +485,51 @@ export function initSliders(scope = document) {
 
     wrap.addEventListener('pointermove', (e) => {
       if (!scrubbing) return;
-      updateFromClientX(e.clientX);
+      pendingX = e.clientX;
+      if (moveRaf) return;
+      moveRaf = requestAnimationFrame(() => {
+        moveRaf = 0;
+        if (!scrubbing || pendingX === null) return;
+        const x = pendingX;
+        pendingX = null;
+        updateFromClientX(x);
+      });
     });
 
     const endScrub = () => {
       if (!scrubbing) return;
+      if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+      if (pendingX !== null) {
+        const x = pendingX;
+        pendingX = null;
+        updateFromClientX(x);
+      }
       scrubbing = false;
+      input._scrubbing = false;
       cachedRect = null;
       wrap.classList.remove('is-dragging');
+      input.dispatchEvent(new CustomEvent('lc:slider-end', { bubbles: true, detail: { value: Number(input.value || 0) } }));
     };
     wrap.addEventListener('pointerup', endScrub);
     wrap.addEventListener('pointercancel', endScrub);
   });
 }
 
-/* ---------- Unified Dynamic Optical Sheen Tracker (Bezel, Chamfer, Satin, Gemstone Glint) ---------- */
+/* ---------- Unified Dynamic Optical Sheen Tracker (Desktop Fine-Pointer Only, Zero :root Thrash) ---------- */
 function wireDynamicOptics() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  if (!fineHover.matches) return;
   let rafId = 0;
   let pending = null;
+  let lastX = -999;
+  let lastY = -999;
 
   document.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch' || reduced.matches) return;
+    if (e.pointerType === 'touch' || reduced.matches || !fineHover.matches) return;
+    if (Math.abs(e.clientX - lastX) < 3 && Math.abs(e.clientY - lastY) < 3) return;
+    lastX = e.clientX;
+    lastY = e.clientY;
     pending = { target: e.target, x: e.clientX, y: e.clientY };
     if (rafId) return;
     rafId = requestAnimationFrame(() => {
@@ -443,14 +538,8 @@ function wireDynamicOptics() {
       const { target, x, y } = pending;
       pending = null;
 
-      // Global subtle ambient light tilt across the viewport for cohesive gold & chamfer highlights
-      const gx = x / Math.max(1, window.innerWidth);
-      const gy = y / Math.max(1, window.innerHeight);
-      const globalAngle = 95 + gx * 76 + (gy - 0.5) * 28;
-      document.documentElement.style.setProperty('--lc-spec-angle', `${globalAngle.toFixed(1)}deg`);
-
-      // Local optical surface (dial, ON tile, active plate, primary button)
-      const local = target?.closest?.('.lc-dial, .lc-tile[aria-pressed="true"], .lc-btn-lume, .lc-plate');
+      // Local optical surface ONLY (never mutate documentElement on pointermove!)
+      const local = target?.closest?.('.lc-dial, .lc-tile[aria-pressed="true"], .lc-btn-lume');
       if (!local) return;
       const r = local.getBoundingClientRect();
       if (!r.width || !r.height) return;
@@ -463,7 +552,6 @@ function wireDynamicOptics() {
       local.style.setProperty('--cs-shimmer-y', `${(ry * 100).toFixed(1)}%`);
       local.style.setProperty('--cs-shimmer-angle', `${(104 + rx * 48).toFixed(1)}deg`);
       local.style.setProperty('--cs-shimmer-pos', `${(22 + rx * 56).toFixed(1)}% ${(22 + ry * 56).toFixed(1)}%`);
-      // Gemstone internal glint micro-shift
       local.style.setProperty('--cs-gem-gx', `${((rx - 0.5) * 2.4).toFixed(2)}px`);
       local.style.setProperty('--cs-gem-gy', `${((ry - 0.5) * 2.0).toFixed(2)}px`);
     });
@@ -522,7 +610,11 @@ export function initLithoEngine(scope = document) {
   refreshAllSegmented(scope);
 
   if (typeof ResizeObserver === 'function') {
-    if (!segObserver) segObserver = new ResizeObserver(() => refreshAllSegmented(document));
+    if (!segObserver) {
+      segObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) updateSegmented(entry.target);
+      });
+    }
     scope.querySelectorAll('.lc-segmented').forEach((s) => segObserver.observe(s));
   }
 

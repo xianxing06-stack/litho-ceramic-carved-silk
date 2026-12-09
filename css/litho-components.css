@@ -133,6 +133,7 @@
   user-select: none;
   touch-action: none;
   outline: none;
+  contain: layout style;
 }
 .lc-dial:active { cursor: grabbing; }
 @media (hover: hover) and (pointer: fine) {
@@ -216,6 +217,8 @@
   transform: rotate3d(0, 0, 1, var(--lc-rot-deg, 59deg));
   transition: transform 90ms var(--lc-ease);
   will-change: transform;
+  backface-visibility: hidden;
+  isolation: isolate;
   z-index: 3;
 }
 .lc-dial.is-dragging .lc-dial-rotor {
@@ -244,7 +247,9 @@
   display: grid;
   justify-items: center;
   gap: 4px;
+  min-width: 96px;
   text-align: center;
+  contain: layout style;
   z-index: 1;
 }
 .lc-dial-value {
@@ -280,6 +285,9 @@
   font: 400 13px/1.2 var(--lc-font-ui);
   font-variant-numeric: tabular-nums;
   color: var(--lc-text-2);
+  min-width: 3.4ch;
+  text-align: right;
+  contain: layout style;
 }
 .lc-slider-wrap {
   position: relative;
@@ -291,6 +299,7 @@
   -webkit-user-select: none;
   user-select: none;
   cursor: pointer;
+  contain: layout style;
 }
 /* Inner slim milled rail seated deep on the trough floor */
 .lc-slider-rail {
@@ -310,14 +319,13 @@
 }
 .lc-slider-fill {
   position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: calc(11px + (100% - 22px) * var(--lc-ratio, 0.5));
+  inset: 0;
   border-radius: var(--lc-r-pill);
   background: var(--lc-slider-fill);
   box-shadow: var(--lc-slider-fill-shadow);
-  will-change: width;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--lc-fill-scale, 0.5));
+  will-change: transform;
 }
 .lc-slider-input {
   position: absolute;
@@ -346,20 +354,20 @@
   height: 20px;
   border: 0;
 }
-/* Smooth Pillowy Matte Ceramic Dome Carriage + Subtle Matte Micro-Milled Grip Grooves */
+/* Smooth Pillowy Matte Ceramic Dome Carriage + Subtle Matte Micro-Milled Grip Grooves (100% GPU Transform) */
 .lc-slider-thumb {
   position: absolute;
   top: 50%;
-  left: calc(22px + (100% - 44px) * var(--lc-ratio, 0.5));
+  left: 3px;
   width: 38px;
   height: 20px;
-  transform: translate3d(-50%, -50%, 0);
+  transform: translate3d(var(--lc-thumb-x, 0px), -50%, 0);
   border-radius: var(--lc-r-pill);
   background: var(--lc-thumb-grad);
   box-shadow: var(--lc-thumb-shadow);
   pointer-events: none;
   z-index: 2;
-  will-change: left, transform;
+  will-change: transform;
 }
 /* Ultra-fine matte sintered ceramic tactile grooves (non-glossy, balances Carved Silk gold inlay) */
 .lc-slider-thumb::after {
@@ -380,7 +388,7 @@
   opacity: 0.88;
 }
 .lc-slider-wrap.is-dragging .lc-slider-thumb {
-  transform: translate3d(-50%, -50%, 0) scale(0.96);
+  transform: translate3d(var(--lc-thumb-x, 0px), -50%, 0) scale(0.96);
 }
 @media (hover: hover) and (pointer: fine) {
   .lc-slider-input:focus-visible + .lc-slider-thumb {
