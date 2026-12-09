@@ -76,6 +76,9 @@ function buildDialTicks(svg) {
   const cx = 100;
   const cy = 100;
   const ticks = [];
+  const halos = [];
+  const gHalo = document.createElementNS(NS, 'g');
+  const gTick = document.createElementNS(NS, 'g');
   for (let i = 0; i < TICK_COUNT; i++) {
     const ratio = i / (TICK_COUNT - 1);
     const deg = -135 + ratio * 270;
@@ -83,17 +86,32 @@ function buildDialTicks(svg) {
     const isMajor = i % 5 === 0;
     const rOuter = 94.5;
     const rInner = isMajor ? 83.5 : 86.5;
+    const x1 = (cx + Math.cos(rad) * rInner).toFixed(2);
+    const y1 = (cy + Math.sin(rad) * rInner).toFixed(2);
+    const x2 = (cx + Math.cos(rad) * rOuter).toFixed(2);
+    const y2 = (cy + Math.sin(rad) * rOuter).toFixed(2);
+
+    const halo = document.createElementNS(NS, 'line');
+    halo.setAttribute('x1', x1);
+    halo.setAttribute('y1', y1);
+    halo.setAttribute('x2', x2);
+    halo.setAttribute('y2', y2);
+    halo.classList.add('tick-halo');
+    gHalo.appendChild(halo);
+    halos.push(halo);
+
     const line = document.createElementNS(NS, 'line');
-    line.setAttribute('x1', (cx + Math.cos(rad) * rInner).toFixed(2));
-    line.setAttribute('y1', (cy + Math.sin(rad) * rInner).toFixed(2));
-    line.setAttribute('x2', (cx + Math.cos(rad) * rOuter).toFixed(2));
-    line.setAttribute('y2', (cy + Math.sin(rad) * rOuter).toFixed(2));
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
     line.classList.add('tick');
     if (isMajor) line.classList.add('is-major');
-    svg.appendChild(line);
+    gTick.appendChild(line);
     ticks.push(line);
   }
-  return ticks;
+  svg.append(gHalo, gTick);
+  return { ticks, halos };
 }
 
 export function setDialValue(dial, nextVal, emit = false) {
@@ -104,23 +122,42 @@ export function setDialValue(dial, nextVal, emit = false) {
   const unit = dial.dataset.unit ?? '%';
   const prev = Number(dial.dataset.value ?? 72);
   const snapped = clamp(Math.round(nextVal / step) * step, min, max);
+  if (dial._initialized && snapped === prev && !dial._forceSync) return;
+  dial._initialized = true;
+
   const ratio = (snapped - min) / Math.max(1, max - min);
   const deg = -135 + ratio * 270;
 
   dial.dataset.value = String(snapped);
   dial.setAttribute('aria-valuenow', String(snapped));
 
-  const rotor = dial.querySelector('.lc-dial-rotor');
-  if (rotor) rotor.style.setProperty('--lc-rot-deg', `${deg.toFixed(1)}deg`);
-
-  const valEl = dial.querySelector('.lc-dial-value');
-  if (valEl) valEl.textContent = `${snapped}${unit}`;
+  if (!dial._rotor) dial._rotor = dial.querySelector('.lc-dial-rotor');
+  if (!dial._valEl) dial._valEl = dial.querySelector('.lc-dial-value');
+  if (dial._rotor) dial._rotor.style.setProperty('--lc-rot-deg', `${deg.toFixed(1)}deg`);
+  if (dial._valEl) dial._valEl.textContent = `${snapped}${unit}`;
 
   const ticks = dial._ticks || [];
-  const litCount = Math.round(ratio * (ticks.length - 1));
-  ticks.forEach((line, idx) => {
-    line.classList.toggle('is-lit', ratio > 0 && idx <= litCount);
-  });
+  const halos = dial._halos || [];
+  const litCount = ratio > 0 ? Math.round(ratio * (ticks.length - 1)) : -1;
+  const prevLit = dial._lastLitCount ?? -2;
+  if (litCount !== prevLit) {
+    if (prevLit === -2) {
+      for (let i = 0; i < ticks.length; i++) {
+        const on = i <= litCount;
+        ticks[i].classList.toggle('is-lit', on);
+        if (halos[i]) halos[i].classList.toggle('is-lit', on);
+      }
+    } else {
+      const lo = Math.max(0, Math.min(prevLit, litCount));
+      const hi = Math.min(ticks.length - 1, Math.max(prevLit, litCount));
+      for (let i = lo; i <= hi; i++) {
+        const on = i <= litCount;
+        ticks[i].classList.toggle('is-lit', on);
+        if (halos[i]) halos[i].classList.toggle('is-lit', on);
+      }
+    }
+    dial._lastLitCount = litCount;
+  }
 
   if (emit && snapped !== prev) {
     triggerDetent('normal');
@@ -138,7 +175,14 @@ export function initDials(scope = document) {
     if (!dial.hasAttribute('tabindex')) dial.setAttribute('tabindex', '0');
 
     const svg = dial.querySelector('.lc-dial-ticks');
-    if (svg) dial._ticks = buildDialTicks(svg);
+    if (svg) {
+      const built = buildDialTicks(svg);
+      dial._ticks = built.ticks;
+      dial._halos = built.halos;
+      dial._lastLitCount = -2;
+    }
+    dial._rotor = dial.querySelector('.lc-dial-rotor');
+    dial._valEl = dial.querySelector('.lc-dial-value');
 
     const min = Number(dial.dataset.min ?? 0);
     const max = Number(dial.dataset.max ?? 100);
@@ -146,37 +190,52 @@ export function initDials(scope = document) {
     setDialValue(dial, Number(dial.dataset.value ?? 72), false);
 
     let dragging = false;
+    let cachedCx = 0;
+    let cachedCy = 0;
     let startY = 0;
     let startVal = Number(dial.dataset.value ?? 72);
 
-    dial.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      dragging = true;
-      startY = e.clientY;
-      startVal = Number(dial.dataset.value ?? 72);
-      dial.setPointerCapture?.(e.pointerId);
-      if (e.pointerType !== 'touch') dial.focus({ preventScroll: true });
-    });
-
-    dial.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const rect = dial.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = e.clientX - cx;
-      const dy = e.clientY - cy;
-      if (Math.hypot(dx, dy) > 24) {
+    const applyPointer = (clientX, clientY) => {
+      const dx = clientX - cachedCx;
+      const dy = clientY - cachedCy;
+      if (Math.hypot(dx, dy) > 22) {
         const ang = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
         const norm = ((ang + 540) % 360) - 180;
         const ratio = clamp((norm + 135) / 270, 0, 1);
         setDialValue(dial, min + ratio * (max - min), true);
       } else {
-        const delta = Math.round((startY - e.clientY) / 3) * step;
+        const delta = Math.round((startY - clientY) / 2.5) * step;
         setDialValue(dial, startVal + delta, true);
+      }
+    };
+
+    dial.addEventListener('pointerdown', (e) => {
+      if (e.button && e.button !== 0) return;
+      e.preventDefault();
+      dragging = true;
+      const rect = dial.getBoundingClientRect();
+      cachedCx = rect.left + rect.width / 2;
+      cachedCy = rect.top + rect.height / 2;
+      startY = e.clientY;
+      startVal = Number(dial.dataset.value ?? 72);
+      dial.classList.add('is-dragging');
+      dial.setPointerCapture?.(e.pointerId);
+      if (e.pointerType !== 'touch') dial.focus({ preventScroll: true });
+      if (Math.hypot(e.clientX - cachedCx, e.clientY - cachedCy) > 36) {
+        applyPointer(e.clientX, e.clientY);
       }
     });
 
-    const endDrag = () => { dragging = false; };
+    dial.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      applyPointer(e.clientX, e.clientY);
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      dial.classList.remove('is-dragging');
+    };
     dial.addEventListener('pointerup', endDrag);
     dial.addEventListener('pointercancel', endDrag);
 

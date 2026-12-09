@@ -263,6 +263,15 @@ document.addEventListener('lc:select', (e) => {
   }
 });
 
+let specRaf = 0;
+function scheduleSpecSync() {
+  if (specRaf) return;
+  specRaf = requestAnimationFrame(() => {
+    specRaf = 0;
+    updateLiveSpec();
+  });
+}
+
 document.addEventListener('lc:dial', (e) => {
   const dial = e.target;
   if (dial.dataset.role === 'main-dial') {
@@ -271,7 +280,7 @@ document.addEventListener('lc:dial', (e) => {
       const peer = root.querySelector('[data-role="main-dial"]');
       if (peer && peer !== dial) setDialValue(peer, e.detail.value, false);
     });
-    updateLiveSpec();
+    scheduleSpecSync();
     return;
   }
   if (dial.id === 'kit-dial') {
@@ -294,14 +303,14 @@ document.addEventListener('input', (e) => {
       const peer = root.querySelector('[data-role="slider-1"]');
       if (peer && peer !== inp) { peer.value = inp.value; syncSlider(peer); }
     });
-    updateLiveSpec();
+    scheduleSpecSync();
   } else if (inp.dataset.role === 'slider-2') {
     preset.s2Val = Number(inp.value);
     allHandsets().forEach((root) => {
       const peer = root.querySelector('[data-role="slider-2"]');
       if (peer && peer !== inp) { peer.value = inp.value; syncSlider(peer); }
     });
-    updateLiveSpec();
+    scheduleSpecSync();
   } else if (inp.id === 'kit-slider') {
     logKit(`Ceramic Slider → ${inp.value}%`);
   }

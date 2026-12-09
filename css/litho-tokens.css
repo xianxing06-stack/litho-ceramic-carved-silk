@@ -34,7 +34,7 @@
 /* Unified silky cross-fade when switching SiC Dark <-> Alumina Porcelain via View Transitions */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 380ms;
+  animation-duration: 280ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 

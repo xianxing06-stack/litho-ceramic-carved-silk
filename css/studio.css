@@ -606,9 +606,62 @@
   .desk-side { flex-direction: row; flex-wrap: wrap; }
   .desk-side-title { width: 100%; }
 }
+@media (max-width: 720px) {
+  .studio-bar { position: static; }
+  .studio-bar-inner {
+    width: calc(100% - 24px);
+    padding: 12px 0;
+    gap: 10px;
+  }
+  .studio-nav {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .studio-nav button {
+    min-height: 34px;
+    padding: 0 6px;
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .studio-nav .num { display: none; }
+  .studio-controls {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .studio-seg { min-width: 0; flex: 1 1 140px; }
+  .studio-seg > button { padding: 0 8px; font-size: 11.5px; }
+  .haptic-btn { padding: 0 10px; font-size: 10.5px; }
+  .studio-main {
+    width: calc(100% - 24px);
+    padding: 18px 0 48px;
+  }
+  .view-head { margin-bottom: 18px; gap: 12px; }
+  .view-head h1 { font-size: 22px; }
+  .view-head p { font-size: 12.5px; }
+  .lc-toast-stack {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+}
 @media (max-width: 440px) {
   .studio-main { width: calc(100% - 20px); }
   .handset { width: 100%; padding: 8px; border-radius: 36px; }
   .handset-bezel { border-radius: 30px; }
-  .handset-screen { border-radius: 27px; }
+  .handset-screen { border-radius: 27px; height: 706px; }
+  .app-header { padding: 8px 14px 10px; }
+  .app-body { padding: 2px 16px 14px; gap: 14px; }
+  .app-screen { gap: 14px; }
+  .lc-dial { --lc-dial-size: 204px; }
+  .lc-dial-value { font-size: 36px; }
+  .lc-tile { min-height: 58px; padding: 10px 11px; }
+  .kit-card { padding: 18px; }
+  .desk-shell { padding: 14px; border-radius: 20px; }
+  .desk-panel { padding: 16px; }
 }
