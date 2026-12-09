@@ -1,10 +1,63 @@
 /* ==========================================================================
-   LITHO-CERAMIC — Pure Sintered Ceramic UI Design Tokens (v6.0)
+   LITHO-CERAMIC — Pure Sintered Ceramic UI Design Tokens (v6.3)
    Two physical material worlds modeled directly on architectural ceramics:
      1. SiC Dark         — Sintered Silicon Carbide matte charcoal ceramic
      2. Alumina Porcelain — Warm unglazed bone-white porcelain ceramic
    Zero glassmorphism, zero backdrop-filter, zero neon bloom.
    ========================================================================== */
+
+/* Registered color tokens for silky, locked-step Micro-Lume & surface transitions */
+@property --lc-lume-core { syntax: '<color>'; inherits: true; initial-value: #EFFAFF; }
+@property --lc-lume { syntax: '<color>'; inherits: true; initial-value: #6CCBFF; }
+@property --lc-lume-deep { syntax: '<color>'; inherits: true; initial-value: #3DA6EB; }
+@property --lc-lume-glow { syntax: '<color>'; inherits: true; initial-value: rgba(102, 202, 255, 0.58); }
+@property --lc-lume-glow-soft { syntax: '<color>'; inherits: true; initial-value: rgba(102, 202, 255, 0.24); }
+@property --lc-lume-text { syntax: '<color>'; inherits: true; initial-value: #7CD2FF; }
+@property --lc-studio { syntax: '<color>'; inherits: true; initial-value: #0B0C0E; }
+@property --lc-studio-2 { syntax: '<color>'; inherits: true; initial-value: #121316; }
+@property --lc-slab { syntax: '<color>'; inherits: true; initial-value: #202124; }
+@property --lc-recess { syntax: '<color>'; inherits: true; initial-value: #141517; }
+@property --lc-text { syntax: '<color>'; inherits: true; initial-value: #EDEEF0; }
+@property --lc-text-2 { syntax: '<color>'; inherits: true; initial-value: #9C9FA6; }
+
+:root {
+  --lc-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    --lc-lume-core 420ms var(--lc-ease-smooth),
+    --lc-lume 420ms var(--lc-ease-smooth),
+    --lc-lume-deep 420ms var(--lc-ease-smooth),
+    --lc-lume-glow 420ms var(--lc-ease-smooth),
+    --lc-lume-glow-soft 420ms var(--lc-ease-smooth),
+    --lc-lume-text 420ms var(--lc-ease-smooth);
+}
+
+/* Unified silky cross-fade when switching SiC Dark <-> Alumina Porcelain via View Transitions */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Fallback smooth transition for browsers without View Transitions API */
+html.is-theme-fade,
+html.is-theme-fade body,
+html.is-theme-fade .studio-bar,
+html.is-theme-fade .lc-slab,
+html.is-theme-fade .lc-plate,
+html.is-theme-fade .lc-recess,
+html.is-theme-fade .lc-tile,
+html.is-theme-fade .lc-btn {
+  transition:
+    --lc-studio 360ms var(--lc-ease-smooth),
+    --lc-studio-2 360ms var(--lc-ease-smooth),
+    --lc-slab 360ms var(--lc-ease-smooth),
+    --lc-recess 360ms var(--lc-ease-smooth),
+    --lc-text 360ms var(--lc-ease-smooth),
+    --lc-text-2 360ms var(--lc-ease-smooth),
+    background-color 360ms var(--lc-ease-smooth),
+    color 360ms var(--lc-ease-smooth),
+    box-shadow 360ms var(--lc-ease-smooth);
+}
 
 :root,
 [data-theme="dark"] {
@@ -293,7 +346,6 @@
   --lc-lume-glow-soft: rgba(102, 202, 255, 0.24);
   --lc-lume-text: #7CD2FF;
 }
-[data-theme="light"][data-lume="ice"],
 [data-theme="light"] {
   --lc-lume-core: #6EC6FF;
   --lc-lume: #2196F3;
@@ -301,6 +353,13 @@
   --lc-lume-glow: rgba(33, 150, 243, 0.42);
   --lc-lume-glow-soft: rgba(33, 150, 243, 0.16);
   --lc-lume-text: #167FD6;
+  transition:
+    --lc-lume-core 420ms var(--lc-ease-smooth),
+    --lc-lume 420ms var(--lc-ease-smooth),
+    --lc-lume-deep 420ms var(--lc-ease-smooth),
+    --lc-lume-glow 420ms var(--lc-ease-smooth),
+    --lc-lume-glow-soft 420ms var(--lc-ease-smooth),
+    --lc-lume-text 420ms var(--lc-ease-smooth);
 }
 
 [data-lume="amber"] {
@@ -311,12 +370,13 @@
   --lc-lume-glow-soft: rgba(242, 181, 92, 0.22);
   --lc-lume-text: #F2BC6B;
 }
-[data-theme="light"][data-lume="amber"] {
-  --lc-lume-core: #FFECC2;
+[data-theme="light"][data-lume="amber"],
+[data-lume="amber"] [data-theme="light"] {
+  --lc-lume-core: #F5B95B;
   --lc-lume: #D48A1E;
   --lc-lume-deep: #A6670C;
-  --lc-lume-glow: rgba(212, 138, 30, 0.34);
-  --lc-lume-glow-soft: rgba(212, 138, 30, 0.14);
+  --lc-lume-glow: rgba(212, 138, 30, 0.38);
+  --lc-lume-glow-soft: rgba(212, 138, 30, 0.16);
   --lc-lume-text: #B06D0D;
 }
 
@@ -328,12 +388,13 @@
   --lc-lume-glow-soft: rgba(84, 214, 155, 0.22);
   --lc-lume-text: #65DDA6;
 }
-[data-theme="light"][data-lume="emerald"] {
-  --lc-lume-core: #C8F7E0;
+[data-theme="light"][data-lume="emerald"],
+[data-lume="emerald"] [data-theme="light"] {
+  --lc-lume-core: #56D198;
   --lc-lume: #1E9E66;
   --lc-lume-deep: #13784C;
-  --lc-lume-glow: rgba(30, 158, 102, 0.32);
-  --lc-lume-glow-soft: rgba(30, 158, 102, 0.14);
+  --lc-lume-glow: rgba(30, 158, 102, 0.36);
+  --lc-lume-glow-soft: rgba(30, 158, 102, 0.16);
   --lc-lume-text: #168253;
 }
 
@@ -342,11 +403,15 @@
    -------------------------------------------------------------------------- */
 *,
 *::before,
-*::after { box-sizing: border-box; }
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
 
 html {
   -webkit-text-size-adjust: 100%;
   background-color: var(--lc-studio);
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -357,17 +422,28 @@ body {
   font: 400 14px/1.55 var(--lc-font-ui);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color var(--lc-dur-mid) var(--lc-ease), color var(--lc-dur-mid) var(--lc-ease);
 }
 
 h1, h2, h3, h4, p, dl, dt, dd { margin: 0; }
 button, input, select { font: inherit; color: inherit; }
-button { background: none; border: 0; padding: 0; }
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 [hidden] { display: none !important; }
 
-:where(a, button, input, [tabindex]):focus-visible {
-  outline: 2px solid var(--lc-lume);
-  outline-offset: 2px;
+/* Prevent blue tap/focus rings on touchscreens; show subtle ring ONLY for keyboard Tab navigation */
+:focus { outline: none; }
+@media (hover: hover) and (pointer: fine) {
+  :where(a, button, input, [tabindex]):focus-visible {
+    outline: 1.5px solid color-mix(in srgb, var(--lc-text) 42%, transparent);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

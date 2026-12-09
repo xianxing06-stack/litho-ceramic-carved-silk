@@ -58,22 +58,41 @@ const appState = {
 initLithoEngine();
 
 /* ---------- Theme, Lume Accent, Haptics & Studio Views ---------- */
-function applyTheme(theme) {
-  appState.theme = theme === 'light' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = appState.theme;
-  // Sync primary handset theme when in single mode; keep dark+light paired in dual mode!
-  const primaryHandset = $('#handset-primary');
-  if (primaryHandset) {
-    primaryHandset.dataset.theme = appState.layout === 'dual' ? 'dark' : appState.theme;
+let themeFadeTimer = 0;
+
+function applyTheme(theme, animate = false) {
+  const next = theme === 'light' ? 'light' : 'dark';
+  const changed = appState.theme !== next;
+
+  const commit = () => {
+    appState.theme = next;
+    document.documentElement.dataset.theme = appState.theme;
+    const primaryHandset = $('#handset-primary');
+    if (primaryHandset) {
+      primaryHandset.dataset.theme = appState.layout === 'dual' ? 'dark' : appState.theme;
+    }
+    const seg = $('#studio-theme-seg');
+    if (seg) {
+      seg.querySelectorAll('button').forEach((b) => {
+        b.setAttribute('aria-checked', String(b.dataset.value === appState.theme));
+      });
+      refreshAllSegmented(seg.parentElement);
+    }
+    updateLiveSpec();
+  };
+
+  if (animate && changed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (typeof document.startViewTransition === 'function') {
+      document.startViewTransition(commit);
+      return;
+    }
+    document.documentElement.classList.add('is-theme-fade');
+    commit();
+    window.clearTimeout(themeFadeTimer);
+    themeFadeTimer = window.setTimeout(() => document.documentElement.classList.remove('is-theme-fade'), 400);
+    return;
   }
-  const seg = $('#studio-theme-seg');
-  if (seg) {
-    seg.querySelectorAll('button').forEach((b) => {
-      b.setAttribute('aria-checked', String(b.dataset.value === appState.theme));
-    });
-    refreshAllSegmented(seg.parentElement);
-  }
-  updateLiveSpec();
+  commit();
 }
 
 function applyLume(lume) {
@@ -228,7 +247,7 @@ function updateLiveSpec() {
 // Wire synchronized interactions across both Dark & Light handsets
 document.addEventListener('lc:select', (e) => {
   if (e.target.id === 'studio-theme-seg') {
-    applyTheme(e.detail.value);
+    applyTheme(e.detail.value, true);
     return;
   }
   if (e.target.id === 'stage-layout-seg') {

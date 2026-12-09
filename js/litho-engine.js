@@ -13,6 +13,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 let hapticsOn = false;
 let audioCtx = null;
+let lastDetentAt = 0;
 
 export function setHapticsEnabled(on) {
   hapticsOn = Boolean(on);
@@ -26,6 +27,9 @@ export function isHapticsEnabled() {
 
 export function triggerDetent(strength = 'normal') {
   if (!hapticsOn) return;
+  const now = performance.now();
+  if (strength !== 'heavy' && now - lastDetentAt < 45) return;
+  lastDetentAt = now;
   try {
     if (navigator.vibrate) navigator.vibrate(strength === 'heavy' ? 10 : 5);
   } catch { /* ignore */ }
@@ -151,7 +155,7 @@ export function initDials(scope = document) {
       startY = e.clientY;
       startVal = Number(dial.dataset.value ?? 72);
       dial.setPointerCapture?.(e.pointerId);
-      dial.focus({ preventScroll: true });
+      if (e.pointerType !== 'touch') dial.focus({ preventScroll: true });
     });
 
     dial.addEventListener('pointermove', (e) => {
@@ -195,7 +199,7 @@ export function initDials(scope = document) {
   });
 }
 
-/* ---------- Milled Ceramic Track Sliders ---------- */
+/* ---------- Milled Ceramic Track Sliders (60fps Direct Pointer Scrubbing) ---------- */
 export function syncSlider(input) {
   const wrap = input?.closest('.lc-slider-wrap');
   if (!wrap) return;
@@ -214,10 +218,58 @@ export function initSliders(scope = document) {
     if (input._wired) return;
     input._wired = true;
     syncSlider(input);
+
+    const wrap = input.closest('.lc-slider-wrap');
+    const min = Number(input.min || 0);
+    const max = Number(input.max || 100);
+    const step = Number(input.step || 1);
+
     input.addEventListener('input', () => {
       syncSlider(input);
-      triggerDetent('normal');
     });
+
+    if (!wrap) return;
+    let scrubbing = false;
+    let cachedRect = null;
+    let lastVal = Number(input.value || 0);
+
+    const updateFromClientX = (clientX) => {
+      if (!cachedRect || cachedRect.width <= 42) return;
+      const ratio = clamp((clientX - (cachedRect.left + 21)) / (cachedRect.width - 42), 0, 1);
+      const raw = min + ratio * (max - min);
+      const snapped = clamp(Math.round(raw / step) * step, min, max);
+      if (snapped === lastVal) return;
+      lastVal = snapped;
+      input.value = String(snapped);
+      syncSlider(input);
+      triggerDetent('normal');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
+    wrap.addEventListener('pointerdown', (e) => {
+      if (e.button && e.button !== 0) return;
+      e.preventDefault();
+      scrubbing = true;
+      cachedRect = wrap.getBoundingClientRect();
+      lastVal = Number(input.value || 0);
+      wrap.classList.add('is-dragging');
+      wrap.setPointerCapture?.(e.pointerId);
+      updateFromClientX(e.clientX);
+    });
+
+    wrap.addEventListener('pointermove', (e) => {
+      if (!scrubbing) return;
+      updateFromClientX(e.clientX);
+    });
+
+    const endScrub = () => {
+      if (!scrubbing) return;
+      scrubbing = false;
+      cachedRect = null;
+      wrap.classList.remove('is-dragging');
+    };
+    wrap.addEventListener('pointerup', endScrub);
+    wrap.addEventListener('pointercancel', endScrub);
   });
 }
 
