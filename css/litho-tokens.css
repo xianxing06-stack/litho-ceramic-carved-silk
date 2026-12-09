@@ -1,0 +1,378 @@
+/* ==========================================================================
+   LITHO-CERAMIC — Pure Sintered Ceramic UI Design Tokens (v6.0)
+   Two physical material worlds modeled directly on architectural ceramics:
+     1. SiC Dark         — Sintered Silicon Carbide matte charcoal ceramic
+     2. Alumina Porcelain — Warm unglazed bone-white porcelain ceramic
+   Zero glassmorphism, zero backdrop-filter, zero neon bloom.
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  /* Studio ambient surround (outside device/app frame) */
+  --lc-studio: #0B0C0E;
+  --lc-studio-2: #121316;
+  --lc-studio-line: rgba(255, 255, 255, 0.07);
+
+  /* Level 0: Base Slab — velvety matte Silicon Carbide */
+  --lc-slab: #202124;
+  --lc-slab-hi: #26282B;
+  --lc-slab-lo: #191A1D;
+  --lc-slab-grad: linear-gradient(155deg, #27282C 0%, #202124 46%, #191A1D 100%);
+
+  /* Level -1: Milled Recess — CNC-carved channels & wells */
+  --lc-recess: #141517;
+  --lc-recess-deep: #0F1012;
+  --lc-recess-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.84),
+    inset 0 1px 2px rgba(0, 0, 0, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.085);
+  --lc-recess-track-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.88),
+    inset 0 1px 1px rgba(0, 0, 0, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+
+  /* Level +1: Inlaid Ceramic Plate / Keycap / Raised Dial */
+  --lc-plate: #282A2E;
+  --lc-plate-grad: linear-gradient(158deg, #2E3035 0%, #232528 62%, #1E2023 100%);
+  --lc-plate-hover: linear-gradient(158deg, #33363C 0%, #27292D 62%, #222428 100%);
+  --lc-plate-active: linear-gradient(158deg, #222427 0%, #292B30 100%);
+  --lc-plate-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.52),
+    0 7px 16px -3px rgba(0, 0, 0, 0.58),
+    0 2px 4px rgba(0, 0, 0, 0.50);
+  --lc-plate-shadow-pressed:
+    inset 0 1px 2px rgba(0, 0, 0, 0.65),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+    0 2px 4px rgba(0, 0, 0, 0.45);
+
+  /* Segmented active pill (raised inside milled trough) */
+  --lc-pill-grad: linear-gradient(180deg, #35373C 0%, #25272B 100%);
+  --lc-pill-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 3px 8px rgba(0, 0, 0, 0.68),
+    0 1px 2px rgba(0, 0, 0, 0.72);
+
+  /* Level +2: Floating Monolith (opaque, crisp AO, zero blur) */
+  --lc-monolith-grad: linear-gradient(160deg, #2F3136 0%, #222428 100%);
+  --lc-monolith-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+    0 24px 48px -12px rgba(0, 0, 0, 0.85),
+    0 6px 14px rgba(0, 0, 0, 0.65);
+  --lc-scrim: rgba(6, 7, 9, 0.74);
+
+  /* Rotary Dial 3-Ring Geometry */
+  --lc-dial-outer-grad: linear-gradient(148deg, #34363B 0%, #24262A 46%, #18191C 100%);
+  --lc-dial-outer-shadow:
+    inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.22),
+    inset -1.5px -1.5px 2px rgba(0, 0, 0, 0.78),
+    10px 18px 34px rgba(0, 0, 0, 0.72),
+    -4px -6px 16px rgba(255, 255, 255, 0.035),
+    0 2px 6px rgba(0, 0, 0, 0.65);
+  --lc-dial-trench: #17181B;
+  --lc-dial-trench-shadow:
+    inset 3px 5px 10px rgba(0, 0, 0, 0.85),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.06);
+  --lc-dial-puck-grad: linear-gradient(150deg, #2D2F34 0%, #232528 52%, #1B1C1F 100%);
+  --lc-dial-puck-shadow:
+    inset 1px 1.5px 0 rgba(255, 255, 255, 0.20),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.68),
+    6px 10px 18px rgba(0, 0, 0, 0.75),
+    0 1px 3px rgba(0, 0, 0, 0.85);
+  --lc-dial-tick-off: rgba(255, 255, 255, 0.16);
+  --lc-dial-notch-bg: #111214;
+  --lc-dial-notch-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.95),
+    0 1px 0 rgba(255, 255, 255, 0.16);
+
+  /* Machined Slider Fill & Ceramic Thumb */
+  --lc-slider-fill: linear-gradient(180deg, #8E939B 0%, #6D727A 100%);
+  --lc-slider-fill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --lc-thumb-grad: linear-gradient(160deg, #3A3D43 0%, #232529 100%);
+  --lc-thumb-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+    0 4px 8px rgba(0, 0, 0, 0.72),
+    0 1px 2px rgba(0, 0, 0, 0.82);
+
+  /* Micro-Lume Slit Cavity (Unlit State) */
+  --lc-slit-off-bg: #111214;
+  --lc-slit-off-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.92),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.08);
+
+  /* Hairlines & Seams */
+  --lc-seam: rgba(0, 0, 0, 0.62);
+  --lc-seam-hi: rgba(255, 255, 255, 0.075);
+  --lc-line: rgba(255, 255, 255, 0.08);
+  --lc-line-strong: rgba(255, 255, 255, 0.15);
+
+  /* Typography — Laser-Etched High Contrast */
+  --lc-text: #EDEEF0;
+  --lc-text-2: #9C9FA6;
+  --lc-text-3: #6C7078;
+  --lc-icon: #C6C9CE;
+  --lc-icon-muted: #7C8088;
+
+  /* Micro-Grain (subtle matte sintered stoneware) */
+  --lc-grain-opacity: 0.048;
+  --lc-grain-svg: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+
+  /* Device Chassis Bezel */
+  --lc-bezel-outer: linear-gradient(145deg, #3A3C41 0%, #17181B 50%, #2A2C30 100%);
+  --lc-bezel-inner: #08090A;
+  --lc-bezel-shadow:
+    0 32px 72px -12px rgba(0, 0, 0, 0.85),
+    0 10px 24px rgba(0, 0, 0, 0.65),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22);
+
+  /* Semantic Status */
+  --lc-success: #5ED39B;
+  --lc-warn: #F0B85A;
+  --lc-danger: #F06E68;
+
+  /* Shared Fonts, Radii, Critical-Damping Motion */
+  --lc-font-ui: 'Inter', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+  --lc-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --lc-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --lc-ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --lc-dur-fast: 110ms;
+  --lc-dur-mid: 210ms;
+
+  --lc-r-sm: 10px;
+  --lc-r-md: 14px;
+  --lc-r-lg: 20px;
+  --lc-r-pill: 999px;
+
+  color-scheme: dark;
+}
+
+/* --------------------------------------------------------------------------
+   Alumina Porcelain (Light Mode) — Unglazed Warm Bone-White Ceramic
+   -------------------------------------------------------------------------- */
+[data-theme="light"] {
+  --lc-studio: #ECEAE3;
+  --lc-studio-2: #E2DFD6;
+  --lc-studio-line: rgba(54, 48, 38, 0.10);
+
+  /* Level 0: Base Slab — warm unglazed porcelain */
+  --lc-slab: #F3F1EB;
+  --lc-slab-hi: #F8F6F1;
+  --lc-slab-lo: #EAE7DF;
+  --lc-slab-grad: linear-gradient(155deg, #F8F6F1 0%, #F3F1EB 48%, #ECE9E0 100%);
+
+  /* Level -1: Milled Recess — carved porcelain channels */
+  --lc-recess: #E2DFD6;
+  --lc-recess-deep: #D9D5CB;
+  --lc-recess-shadow:
+    inset 0 2px 5px rgba(78, 72, 58, 0.24),
+    inset 0 1px 2px rgba(62, 56, 44, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.94);
+  --lc-recess-track-shadow:
+    inset 0 2px 4px rgba(78, 72, 58, 0.28),
+    inset 0 1px 1px rgba(62, 56, 44, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.92);
+
+  /* Level +1: Inlaid Ceramic Plate / Keycap */
+  --lc-plate: #F7F5F0;
+  --lc-plate-grad: linear-gradient(158deg, #FCFBF8 0%, #F5F3ED 62%, #EFECE4 100%);
+  --lc-plate-hover: linear-gradient(158deg, #FFFFFF 0%, #F8F6F1 62%, #F2EFE7 100%);
+  --lc-plate-active: linear-gradient(158deg, #EFECE4 0%, #F7F5F0 100%);
+  --lc-plate-shadow:
+    inset 0 1px 0 #FFFFFF,
+    inset 1px 0 0 rgba(255, 255, 255, 0.78),
+    inset 0 -1px 0 rgba(92, 84, 70, 0.14),
+    0 6px 14px -3px rgba(84, 77, 63, 0.16),
+    0 2px 4px rgba(84, 77, 63, 0.10);
+  --lc-plate-shadow-pressed:
+    inset 0 1px 2px rgba(84, 77, 63, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 3px rgba(84, 77, 63, 0.10);
+
+  /* Segmented active pill */
+  --lc-pill-grad: linear-gradient(180deg, #FFFFFF 0%, #F4F2EC 100%);
+  --lc-pill-shadow:
+    inset 0 1px 0 #FFFFFF,
+    inset 0 -1px 0 rgba(92, 84, 70, 0.12),
+    0 3px 7px rgba(82, 75, 62, 0.18),
+    0 1px 2px rgba(82, 75, 62, 0.12);
+
+  /* Level +2: Floating Monolith */
+  --lc-monolith-grad: linear-gradient(160deg, #FCFBF8 0%, #F2EFE8 100%);
+  --lc-monolith-shadow:
+    inset 0 1px 0 #FFFFFF,
+    inset 0 -1px 0 rgba(88, 80, 66, 0.16),
+    0 24px 48px -12px rgba(72, 66, 54, 0.28),
+    0 6px 14px rgba(72, 66, 54, 0.14);
+  --lc-scrim: rgba(34, 31, 26, 0.38);
+
+  /* Rotary Dial 3-Ring Geometry — Sculpted White Porcelain */
+  --lc-dial-outer-grad: linear-gradient(148deg, #FDFCF9 0%, #F3F0E9 48%, #E6E2D8 100%);
+  --lc-dial-outer-shadow:
+    inset 1.5px 1.5px 1px #FFFFFF,
+    inset -1.5px -1.5px 2px rgba(96, 88, 74, 0.18),
+    9px 16px 30px rgba(86, 78, 64, 0.22),
+    -4px -6px 14px rgba(255, 255, 255, 0.85),
+    0 2px 5px rgba(86, 78, 64, 0.12);
+  --lc-dial-trench: #ECE9E1;
+  --lc-dial-trench-shadow:
+    inset 2px 4px 8px rgba(86, 78, 64, 0.18),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.92);
+  --lc-dial-puck-grad: linear-gradient(150deg, #FCFBF8 0%, #F4F2EC 54%, #EAE7DE 100%);
+  --lc-dial-puck-shadow:
+    inset 1.5px 1.5px 0 #FFFFFF,
+    inset -1px -1px 0 rgba(96, 88, 74, 0.16),
+    5px 9px 16px rgba(86, 78, 64, 0.20),
+    0 1px 3px rgba(86, 78, 64, 0.14);
+  --lc-dial-tick-off: rgba(88, 82, 70, 0.34);
+  --lc-dial-notch-bg: var(--lc-lume);
+  --lc-dial-notch-shadow:
+    0 0 4px var(--lc-lume-glow),
+    inset 0 0 1px rgba(255, 255, 255, 0.55);
+
+  /* Machined Slider Fill & Ceramic Thumb */
+  --lc-slider-fill: linear-gradient(180deg, #BDB9AE 0%, #A9A498 100%);
+  --lc-slider-fill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  --lc-thumb-grad: linear-gradient(160deg, #FFFFFF 0%, #EEECE5 100%);
+  --lc-thumb-shadow:
+    inset 0 1px 0 #FFFFFF,
+    inset 0 -1px 0 rgba(96, 88, 74, 0.18),
+    0 3px 7px rgba(84, 77, 63, 0.24),
+    0 1px 2px rgba(84, 77, 63, 0.16);
+
+  /* Micro-Lume Slit Cavity (Unlit) */
+  --lc-slit-off-bg: #D6D3C9;
+  --lc-slit-off-shadow:
+    inset 0 1px 2px rgba(78, 72, 58, 0.35),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.90);
+
+  /* Hairlines & Seams */
+  --lc-seam: rgba(78, 72, 58, 0.14);
+  --lc-seam-hi: rgba(255, 255, 255, 0.92);
+  --lc-line: rgba(54, 48, 38, 0.09);
+  --lc-line-strong: rgba(54, 48, 38, 0.16);
+
+  /* Typography */
+  --lc-text: #222325;
+  --lc-text-2: #68655E;
+  --lc-text-3: #8D8980;
+  --lc-icon: #353639;
+  --lc-icon-muted: #7B7870;
+
+  /* Micro-Grain (delicate unglazed porcelain) */
+  --lc-grain-opacity: 0.030;
+  --lc-grain-svg: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+
+  /* Device Chassis Bezel — Brushed Titanium-Silver Ceramic Rim */
+  --lc-bezel-outer: linear-gradient(145deg, #D8D5CC 0%, #ABA79C 48%, #E4E1D9 100%);
+  --lc-bezel-inner: #1D1E20;
+  --lc-bezel-shadow:
+    0 30px 64px -14px rgba(74, 68, 56, 0.30),
+    0 10px 22px rgba(74, 68, 56, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.85);
+
+  --lc-success: #248F5E;
+  --lc-warn: #B87D1E;
+  --lc-danger: #C9453E;
+
+  color-scheme: light;
+}
+
+/* --------------------------------------------------------------------------
+   Micro-Lume Emission Palettes (Default: Ice Blue — exact match to reference)
+   -------------------------------------------------------------------------- */
+:root,
+[data-lume="ice"] {
+  --lc-lume-core: #EFFAFF;
+  --lc-lume: #6CCBFF;
+  --lc-lume-deep: #3DA6EB;
+  --lc-lume-glow: rgba(102, 202, 255, 0.58);
+  --lc-lume-glow-soft: rgba(102, 202, 255, 0.24);
+  --lc-lume-text: #7CD2FF;
+}
+[data-theme="light"][data-lume="ice"],
+[data-theme="light"] {
+  --lc-lume-core: #6EC6FF;
+  --lc-lume: #2196F3;
+  --lc-lume-deep: #1582DB;
+  --lc-lume-glow: rgba(33, 150, 243, 0.42);
+  --lc-lume-glow-soft: rgba(33, 150, 243, 0.16);
+  --lc-lume-text: #167FD6;
+}
+
+[data-lume="amber"] {
+  --lc-lume-core: #FFF7DF;
+  --lc-lume: #F2B55C;
+  --lc-lume-deep: #C9862A;
+  --lc-lume-glow: rgba(242, 181, 92, 0.56);
+  --lc-lume-glow-soft: rgba(242, 181, 92, 0.22);
+  --lc-lume-text: #F2BC6B;
+}
+[data-theme="light"][data-lume="amber"] {
+  --lc-lume-core: #FFECC2;
+  --lc-lume: #D48A1E;
+  --lc-lume-deep: #A6670C;
+  --lc-lume-glow: rgba(212, 138, 30, 0.34);
+  --lc-lume-glow-soft: rgba(212, 138, 30, 0.14);
+  --lc-lume-text: #B06D0D;
+}
+
+[data-lume="emerald"] {
+  --lc-lume-core: #E6FFF2;
+  --lc-lume: #54D69B;
+  --lc-lume-deep: #2DA36E;
+  --lc-lume-glow: rgba(84, 214, 155, 0.54);
+  --lc-lume-glow-soft: rgba(84, 214, 155, 0.22);
+  --lc-lume-text: #65DDA6;
+}
+[data-theme="light"][data-lume="emerald"] {
+  --lc-lume-core: #C8F7E0;
+  --lc-lume: #1E9E66;
+  --lc-lume-deep: #13784C;
+  --lc-lume-glow: rgba(30, 158, 102, 0.32);
+  --lc-lume-glow-soft: rgba(30, 158, 102, 0.14);
+  --lc-lume-text: #168253;
+}
+
+/* --------------------------------------------------------------------------
+   Base Reset
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--lc-studio);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--lc-studio);
+  color: var(--lc-text);
+  font: 400 14px/1.55 var(--lc-font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--lc-dur-mid) var(--lc-ease), color var(--lc-dur-mid) var(--lc-ease);
+}
+
+h1, h2, h3, h4, p, dl, dt, dd { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+:where(a, button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--lc-lume);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}

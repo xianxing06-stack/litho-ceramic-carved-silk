@@ -1,57 +1,21 @@
-# Litho-Ceramic & Carved Silk v2 — Design System Guide
+# LITHO-CERAMIC — Sintered Ceramic UI Design System (v6.0)
 
-透過・ぼかし（`backdrop-filter`）・ネオン滲みを完全に排除し、**高密度不透明素材・リアルタイム異方性光学シェーダー・精密面取りエッジ・機械的デテント物理**によって次世代の高級UIを構築するゼロ依存デザインシステムです。
+**Litho-Ceramic** は、ガラス透過・背景ぼかし（Blur）を完全に排除し、「高密度な不透明焼結セラミック」「CNCエンドミルによる減算切削の奥行き」「極細マイクロルミ（Micro-Lume）発光スリット」で構築した次世代ラグジュアリーUIデザインシステムです。
 
----
+## 1. 2つの物理サーフェス
+| モード | 物理素材 | Level 0 基準面 | Level -1 切削凹部 | Level +1 象嵌プレート | Micro-Lume 基準色 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **SiC Dark** (`data-theme="dark"`) | 焼結炭化ケイ素 | `#202124` | `#141517` | `#282A2E` | Ice Blue `#6CCBFF` (`#EFFAFF` core) |
+| **Alumina Porcelain** (`data-theme="light"`) | 無釉アルミナ白磁 | `#F3F1EB` | `#E2DFD6` | `#F7F5F0` | Precision Blue `#2196F3` (`#C7EAFF` core) |
 
-## 1. 2つのラグジュアリー体系の使い分け
+## 2. 4階層 減算深度モデル（Subtractive Depth）
+1. **Level -1 — Milled Recess**: セグメント制御の溝、スライダーのトラック、入力欄、ダイヤルの目盛り溝。深く硬い内壁シャドウと下辺の微細なキャッチライト。
+2. **Level 0 — Base Slab**: 均一な吸光マット面＋極微細な焼結マイクログレイン。
+3. **Level +1 — Inlaid Plate**: 2×2機能タイル、ロータリーダイヤルの外周ベゼル・中央パック、アクティブなピル型タブ。1px 45°マイクロ面取りハイライトと指向性シャドウ。
+4. **Level +2 — Floating Monolith**: 透過ゼロのディミング＋高密度アンビエントオクルージョンによるモーダル／トースト。
 
-| 項目 | **Litho-Ceramic（リソ・セラミック）** | **Carved Silk v2（カーヴド・シルク）** |
-| :--- | :--- | :--- |
-| **世界観** | 高級機械式時計・ライカ・焼結セラミック計器 | 美術館・建築石材・流動サテンシルク・エディトリアル |
-| **ベース素材** | 炭化ケイ素（`#090A0D`） / 無釉白磁（`#EAE6DF`） | 黒曜石（`#0D0E11`） / 石灰岩（`#F1EDE6`） |
-| **光学シェーダー** | CNC線形ヘアライン＆同心円サンレイ異方性 | 2軸織物シルク異方性＋温潤光沢 |
-| **エッジ規定** | 単色実線ボーダー禁止・0.5px 45°金属面取り | 45°マスク面取り＋精密ヘアライン |
-| **空間階層** | Level -1 Milled Recess（硬質壁面影）〜 Level +2 Floating Monolith | Substrate / Recess / Plinth / Inlay |
-| **状態表現** | 幅1.5–2px **Micro-Lume スリット**（側壁微反射のみ） | 貴金属象嵌＋ジュエル指標 |
-| **推奨用途** | プロ向けツール・音響/金融/CAD・ハードウェア連携UI | ブランドサイト・SaaSダッシュボード・エディトリアル |
-
----
-
-## 2. 禁止事項（Strict Anti-Patterns）
-- `backdrop-filter: blur(...)` や半透明ガラスカードを使わない。
-- `Litho-Ceramic` で単色の `border: 1px solid ...` を使わない（45°面取りハイライト＋暗部エッジで輪郭を立てる）。
-- ネオンのように周囲へ滲む大きな `box-shadow` グロー（Bloom）を使わない（Micro-Lume はスリット幅1.5–2px＋側壁微反射のみ）。
-- バウンス・オーバーシュートする弾性アニメーションを使わない（臨界減衰 `cubic-bezier(0.16, 1, 0.3, 1)`）。
-
----
-
-## 3. 今後のプロジェクトへの3ステップ導入
-
-### Step 1: コアファイルをコピー
-以下のファイルのみをプロジェクト（React / Vue / Next.js / Tauri / Electron / 静的HTML）へコピーします：
-- `tokens/litho-ceramic.tokens.json` / `tokens/carved-silk.tokens.json`
-- `css/tokens.css`, `css/materials.css`, `css/components.css`, `css/litho-ceramic.css`
-- `js/optical-engine.js`, `js/carved-silk-physics.js`
-
-### Step 2: `<html>` に体系・明暗・アクセント属性を付与
-```html
-<!-- Litho-Ceramic (Silicon Carbide + Titanium Gold PVD) -->
-<html data-system="litho-ceramic" data-theme="obsidian" data-accent="titanium-gold">
-
-<!-- または Carved Silk v2 (Alabaster + Champagne Brass) -->
-<html data-system="carved-silk" data-theme="alabaster" data-accent="brass">
-```
-
-### Step 3: 光学プレート・精密計器の初期化
-```html
-<div class="cs-plinth cs-optical-host" data-cs-sheen>
-  <canvas class="cs-optical-canvas" data-optical="hairline" aria-hidden="true"></canvas>
-  <h2 class="cs-etched">PRECISION INSTRUMENT</h2>
-  <span class="cs-lume-slit cs-lume-slit--emerald" data-active="true"></span>
-</div>
-<script type="module">
-  import { initCarvedSilk } from './js/carved-silk-physics.js';
-  initCarvedSilk();
-</script>
-```
+## 3. ファイル構成（そのまま流用可能）
+- `css/litho-tokens.css` — SiC Dark / Alumina Porcelain および Micro-Lume 発光パレット（Ice Blue / Amber / Emerald）
+- `css/litho-components.css` — セグメント、3リング・ロータリーダイヤル、スライダー、マイクロルミ・タイル、スイッチ、モーダル、トースト
+- `js/litho-engine.js` — ゼロ依存の物理操作エンジン（ドラッグ・ホイール・矢印キー対応ダイヤル、スライダー同期、臨界減衰デテント音）
+- `index.html` / `css/studio.css` / `js/app.js` — System Control リファレンス（Dark × Light 同期）、Component Kit、Desktop/Web 展開例
