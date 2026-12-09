@@ -2,6 +2,32 @@
    LITHO-CERAMIC — Studio Presentation, Handset Reference & Desktop Scaling
    ========================================================================== */
 
+/* ---------- Full-Canvas Tactile Backdrop (Zero Flat CSS Fill on 01-04) ---------- */
+body {
+  position: relative;
+  background-image: var(--lc-mineral-cloud);
+  background-size: 320px 320px;
+}
+[data-system="carved-silk"] body {
+  background-image: var(--cs-vein-svg);
+  background-size: 720px 720px;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: var(--lc-grain-svg);
+  background-size: 128px 128px;
+  opacity: calc(var(--lc-grain-opacity) * 0.65);
+}
+.studio-bar,
+.studio-main {
+  position: relative;
+  z-index: 1;
+}
+
 .studio-bar {
   position: sticky;
   top: 0;
@@ -520,11 +546,20 @@
 /* ---------- View 03: Desktop & Web Workstation Reference ---------- */
 .desk-shell {
   border-radius: 26px;
-  padding: 20px;
-  box-shadow: var(--lc-monolith-shadow);
+  padding: 22px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.16),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.45),
+    var(--lc-monolith-shadow);
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 224px minmax(0, 1fr);
   gap: 20px;
+}
+[data-theme="light"] .desk-shell {
+  box-shadow:
+    inset 1.5px 1.5px 0 #FFFFFF,
+    inset -1px -1px 0 rgba(78, 68, 52, 0.20),
+    var(--lc-monolith-shadow);
 }
 .desk-side {
   padding: 16px;

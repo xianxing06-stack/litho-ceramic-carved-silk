@@ -228,29 +228,6 @@ cloneHandsetInto('#handset-twin-slot', 'handset-secondary', 'carved-silk', 'dark
 cloneHandsetInto('#compare-lc-slot', 'compare-lc', 'litho-ceramic', 'light');
 cloneHandsetInto('#compare-cs-slot', 'compare-cs', 'carved-silk', 'light');
 
-/* ---------- Pointer-Reactive Taut Silk Charmeuse Shimmer (GPU-light, zero wrinkles) ---------- */
-let shimmerRaf = 0;
-let shimmerEvt = null;
-document.addEventListener('pointermove', (e) => {
-  if (e.pointerType === 'touch') return;
-  const host = e.target.closest?.('[data-system="carved-silk"] .lc-dial-puck, [data-system="carved-silk"] .lc-tile[aria-pressed="true"], [data-system="carved-silk"] .lc-segmented-thumb');
-  if (!host) return;
-  shimmerEvt = { host, x: e.clientX, y: e.clientY };
-  if (shimmerRaf) return;
-  shimmerRaf = requestAnimationFrame(() => {
-    shimmerRaf = 0;
-    if (!shimmerEvt) return;
-    const { host: el, x, y } = shimmerEvt;
-    const r = el.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    const rx = Math.max(0, Math.min(1, (x - r.left) / r.width));
-    const ry = Math.max(0, Math.min(1, (y - r.top) / r.height));
-    el.style.setProperty('--cs-shimmer-x', `${(rx * 100).toFixed(1)}%`);
-    el.style.setProperty('--cs-shimmer-y', `${(ry * 100).toFixed(1)}%`);
-    el.style.setProperty('--cs-shimmer-pos', `${(25 + rx * 50).toFixed(1)}% ${(25 + ry * 50).toFixed(1)}%`);
-  });
-}, { passive: true });
-
 /* ---------- Synchronized Handset Rendering & Events ---------- */
 const allHandsets = () => $$('.handset-root');
 

@@ -8,11 +8,13 @@
      - Ceramic Buttons, Milled Inputs, Switches, Floating Monolith Modal, Toasts
    ========================================================================== */
 
-/* ---------- Ceramic Slab Surface & Subtle Sintered Micro-Grain ---------- */
+/* ---------- Ceramic Slab Surface & 2-Layer Sintered Micro-Grain ---------- */
 .lc-slab {
   position: relative;
   isolation: isolate;
-  background: var(--lc-slab-grad);
+  background-image: var(--lc-mineral-cloud), var(--lc-slab-grad);
+  background-size: 320px 320px, 100% 100%;
+  background-repeat: repeat, no-repeat;
   color: var(--lc-text);
 }
 .lc-slab::before {
@@ -30,10 +32,41 @@
 
 .lc-plate {
   position: relative;
-  background: var(--lc-plate-grad);
+  isolation: isolate;
+  background-image: var(--lc-mineral-cloud), var(--lc-plate-grad);
+  background-size: 320px 320px, 100% 100%;
   border-radius: var(--lc-r-md);
   box-shadow: var(--lc-plate-shadow);
   color: var(--lc-text);
+}
+.lc-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    var(--lc-spec-angle, 132deg),
+    rgba(255, 255, 255, 0.24) 0%,
+    transparent 38%,
+    transparent 74%,
+    rgba(0, 0, 0, 0.22) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  z-index: 2;
+}
+[data-theme="light"] .lc-plate::after {
+  background: linear-gradient(
+    var(--lc-spec-angle, 132deg),
+    rgba(255, 255, 255, 0.96) 0%,
+    transparent 42%,
+    transparent 72%,
+    rgba(64, 58, 46, 0.16) 100%
+  );
 }
 
 .lc-recess {
@@ -109,7 +142,7 @@
   font-weight: 500;
 }
 
-/* ---------- 2. Hero 3-Ring Sculpted Ceramic Rotary Dial (72% SYSTEM LEVEL) ---------- */
+/* ---------- 2. Hero Multi-Step Machined Ceramic Rotary Dial ---------- */
 .lc-dial-stage {
   display: grid;
   place-items: center;
@@ -129,6 +162,38 @@
   touch-action: none;
   outline: none;
 }
+/* Outer 45° dynamic specular chamfer bezel ring */
+.lc-dial::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 2px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--lc-spec-angle, 132deg),
+    rgba(255, 255, 255, 0.34) 0deg,
+    transparent 65deg,
+    rgba(0, 0, 0, 0.42) 175deg,
+    transparent 245deg,
+    rgba(255, 255, 255, 0.34) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  z-index: 4;
+}
+[data-theme="light"] .lc-dial::before {
+  background: conic-gradient(
+    from var(--lc-spec-angle, 132deg),
+    #FFFFFF 0deg,
+    transparent 70deg,
+    rgba(68, 62, 50, 0.24) 175deg,
+    transparent 250deg,
+    #FFFFFF 360deg
+  );
+}
 .lc-dial:active { cursor: grabbing; }
 @media (hover: hover) and (pointer: fine) {
   .lc-dial:focus-visible {
@@ -138,25 +203,38 @@
   }
 }
 
-/* Middle sunken circular tick trench */
+/* Middle sunken circular CNC tick trench with inner step rim */
 .lc-dial-trench {
   position: absolute;
-  inset: 10px;
+  inset: 9px;
   border-radius: 50%;
   background-color: var(--lc-dial-trench);
-  box-shadow: var(--lc-dial-trench-shadow);
+  box-shadow:
+    var(--lc-dial-trench-shadow),
+    0 0 0 1px rgba(0, 0, 0, 0.32);
   pointer-events: none;
 }
+[data-theme="light"] .lc-dial-trench {
+  box-shadow:
+    var(--lc-dial-trench-shadow),
+    0 0 0 1px rgba(72, 66, 54, 0.14);
+}
 
-/* Precision SVG Radial Tick Ring — zero GPU filter blur, pure layered vector Micro-Lume (120fps mobile) */
+/* Precision SVG Radial Tick Ring — 3D laser-etched dual-stroke relief + zero-blur Micro-Lume */
 .lc-dial-ticks {
   position: absolute;
-  inset: 10px;
-  width: calc(100% - 20px);
-  height: calc(100% - 20px);
+  inset: 9px;
+  width: calc(100% - 18px);
+  height: calc(100% - 18px);
   pointer-events: none;
   overflow: visible;
   contain: layout style;
+}
+.lc-dial-ticks .tick-etch {
+  stroke: var(--lc-dial-tick-etch);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.72;
 }
 .lc-dial-ticks .tick-halo {
   stroke: var(--lc-lume-glow-soft);
@@ -169,11 +247,11 @@
 }
 .lc-dial-ticks .tick {
   stroke: var(--lc-dial-tick-off);
-  stroke-width: 1.5;
+  stroke-width: 1.45;
   stroke-linecap: round;
 }
 .lc-dial-ticks .tick.is-major {
-  stroke-width: 1.75;
+  stroke-width: 1.85;
 }
 .lc-dial-ticks .tick.is-lit {
   stroke: var(--lc-lume);
@@ -182,21 +260,66 @@
   stroke: var(--lc-lume-core);
 }
 
-/* Inner Raised Ceramic Puck */
+/* Inner Raised Ceramic Puck — Concentric Lathe + Dynamic Sunray Catchlight + Multi-Step Bevel */
 .lc-dial-puck {
   position: relative;
   z-index: 2;
   width: 67%;
   height: 67%;
   border-radius: 50%;
-  background: var(--lc-dial-puck-grad);
-  box-shadow: var(--lc-dial-puck-shadow);
+  background:
+    conic-gradient(
+      from var(--lc-spec-angle, 132deg),
+      var(--lc-dial-sunray-hi) 0deg,
+      transparent 44deg,
+      var(--lc-dial-sunray-lo) 92deg,
+      transparent 138deg,
+      var(--lc-dial-sunray-hi) 182deg,
+      transparent 224deg,
+      var(--lc-dial-sunray-lo) 272deg,
+      transparent 318deg,
+      var(--lc-dial-sunray-hi) 360deg
+    ),
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0px,
+      transparent 2.5px,
+      rgba(255, 255, 255, 0.018) 2.5px,
+      rgba(255, 255, 255, 0.018) 3.5px
+    ),
+    var(--lc-dial-puck-grad);
+  box-shadow:
+    var(--lc-dial-puck-shadow),
+    0 0 0 2px rgba(0, 0, 0, 0.38),
+    0 0 0 3px rgba(255, 255, 255, 0.07);
   display: grid;
   place-items: center;
   pointer-events: none;
 }
+[data-theme="light"] .lc-dial-puck {
+  box-shadow:
+    var(--lc-dial-puck-shadow),
+    0 0 0 1.5px rgba(72, 66, 54, 0.16),
+    0 0 0 3px rgba(255, 255, 255, 0.72);
+}
+/* Inner delicate machined chapter ring inside puck */
+.lc-dial-puck::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 0 rgba(0, 0, 0, 0.34),
+    0 1px 0 rgba(255, 255, 255, 0.09);
+}
+[data-theme="light"] .lc-dial-puck::before {
+  box-shadow:
+    inset 0 1px 0 rgba(72, 66, 54, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.92);
+}
 
-/* Rotating indicator groove / notch at outer rim of puck */
+/* Rotating Horological SVG Pointer Needle */
 .lc-dial-rotor {
   position: absolute;
   inset: 0;
@@ -204,21 +327,29 @@
   transform: rotate3d(0, 0, 1, var(--lc-rot-deg, 59deg));
   transition: transform 90ms var(--lc-ease);
   will-change: transform;
+  z-index: 3;
 }
 .lc-dial.is-dragging .lc-dial-rotor {
   transition: none;
 }
 .lc-dial-notch {
   position: absolute;
-  top: 7px;
+  top: -5px;
   left: 50%;
-  width: 3.5px;
-  height: 16px;
+  width: 16px;
+  height: 34px;
   transform: translateX(-50%);
-  border-radius: 99px;
-  background: var(--lc-dial-notch-bg);
-  box-shadow: var(--lc-dial-notch-shadow);
+  pointer-events: none;
+  overflow: visible;
 }
+.lc-needle-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lc-needle-cs { display: none; }
+.lc-needle-lc { display: block; }
 
 .lc-dial-readout {
   display: grid;
@@ -228,10 +359,11 @@
   z-index: 1;
 }
 .lc-dial-value {
-  font: 400 40px/1 var(--lc-font-ui);
+  font: 500 40px/1 var(--lc-font-ui);
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   color: var(--lc-text);
+  text-shadow: var(--lc-etch-shadow);
 }
 .lc-dial-label {
   font: 500 9.5px/1 var(--lc-font-ui);
@@ -262,26 +394,36 @@
 }
 .lc-slider-wrap {
   position: relative;
-  height: 26px;
+  height: 28px;
   border-radius: var(--lc-r-pill);
-  background-color: var(--lc-recess);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 17px,
+      var(--lc-track-tick) 17px,
+      var(--lc-track-tick) 18px
+    ),
+    var(--lc-recess);
   box-shadow: var(--lc-recess-track-shadow);
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
   cursor: pointer;
 }
-/* Inner slim milled rail centered cleanly inside the pill trough */
+/* Inner slim milled rail seated deep on the trough floor */
 .lc-slider-rail {
   position: absolute;
-  left: 10px;
-  right: 10px;
+  left: 11px;
+  right: 11px;
   top: 50%;
-  height: 4px;
+  height: 5px;
   transform: translateY(-50%);
   border-radius: var(--lc-r-pill);
   background-color: var(--lc-recess-deep);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    inset 0 1.5px 2px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.08);
   pointer-events: none;
   overflow: hidden;
 }
@@ -315,21 +457,21 @@
 .lc-slider-input::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 34px;
-  height: 18px;
+  width: 38px;
+  height: 20px;
 }
 .lc-slider-input::-moz-range-thumb {
-  width: 34px;
-  height: 18px;
+  width: 38px;
+  height: 20px;
   border: 0;
 }
-/* Visual machined ceramic oval pill thumb locked 1:1 to pointer scrub (4px inset each side) */
+/* Sculpted 3D Ceramic Dome Carriage with CNC Micro-Knurled Center Grip */
 .lc-slider-thumb {
   position: absolute;
   top: 50%;
-  left: calc(21px + (100% - 42px) * var(--lc-ratio, 0.5));
-  width: 34px;
-  height: 18px;
+  left: calc(22px + (100% - 44px) * var(--lc-ratio, 0.5));
+  width: 38px;
+  height: 20px;
   transform: translate3d(-50%, -50%, 0);
   border-radius: var(--lc-r-pill);
   background: var(--lc-thumb-grad);
@@ -337,6 +479,23 @@
   pointer-events: none;
   z-index: 2;
   will-change: left, transform;
+}
+/* Tactile 3-ridge CNC knurling in the center of the ceramic thumb */
+.lc-slider-thumb::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 9px;
+  transform: translate(-50%, -50%);
+  border-radius: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--lc-knurl-lo) 0 1px,
+    var(--lc-knurl-hi) 1px 2px,
+    transparent 2px 4px
+  );
 }
 .lc-slider-wrap.is-dragging .lc-slider-thumb {
   transform: translate3d(-50%, -50%, 0) scale(0.96);
@@ -415,35 +574,69 @@
   color: var(--lc-text-2);
 }
 
-/* Signature Vertical Recessed Micro-Lume Slit */
+/* Signature 3-Layer Recessed Optical Micro-Lume Slit (Deep Cavity + White-Hot Core + Sapphire Glass Glint) */
 .lc-slit {
   position: relative;
-  width: 5px;
-  height: 22px;
+  width: 7px;
+  height: 24px;
   flex: none;
   overflow: hidden;
   border-radius: 99px;
   background-color: var(--lc-slit-off-bg);
   box-shadow: var(--lc-slit-off-shadow);
-  transition:
-    background var(--lc-dur-fast) var(--lc-ease),
-    box-shadow var(--lc-dur-fast) var(--lc-ease);
+  transition: box-shadow var(--lc-dur-fast) var(--lc-ease);
+}
+/* Layer 2: Recessed high-luminance emitter core */
+.lc-slit::after {
+  content: "";
+  position: absolute;
+  inset: 2.5px 1.75px;
+  border-radius: 99px;
+  background: rgba(130, 136, 146, 0.16);
+  transition: background var(--lc-dur-fast) var(--lc-ease), box-shadow var(--lc-dur-fast) var(--lc-ease);
+}
+/* Layer 3: Subtle curved sapphire glass aperture catchlight */
+.lc-slit::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 1.5px;
+  right: 1.5px;
+  height: 32%;
+  border-radius: 99px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.45;
 }
 .lc-slit[data-active="true"],
 .lc-tile[aria-pressed="true"] .lc-slit {
+  box-shadow:
+    var(--lc-slit-off-shadow),
+    0 0 8px var(--lc-lume-glow-soft);
+}
+.lc-slit[data-active="true"]::after,
+.lc-tile[aria-pressed="true"] .lc-slit::after {
   background: linear-gradient(90deg, var(--lc-lume-deep) 0%, var(--lc-lume-core) 50%, var(--lc-lume-deep) 100%);
   box-shadow:
-    inset 0 0 1px rgba(255, 255, 255, 0.85),
-    0 0 7px var(--lc-lume-glow),
-    0 0 14px var(--lc-lume-glow-soft);
+    0 0 5px var(--lc-lume-glow),
+    0 0 10px var(--lc-lume-glow-soft);
+}
+.lc-slit[data-active="true"]::before,
+.lc-tile[aria-pressed="true"] .lc-slit::before {
+  opacity: 0.85;
 }
 .lc-slit--horiz {
-  width: 24px;
-  height: 4px;
+  width: 26px;
+  height: 6px;
 }
-.lc-slit--horiz[data-active="true"] {
+.lc-slit--horiz::after {
+  inset: 1.75px 2.5px;
+}
+.lc-slit--horiz[data-active="true"]::after {
   background: linear-gradient(180deg, var(--lc-lume-deep) 0%, var(--lc-lume-core) 50%, var(--lc-lume-deep) 100%);
 }
+.cs-gem-svg { display: none; }
 
 /* ---------- 5. Reusable Buttons, Switches, Inputs, Chips, Badges ---------- */
 .lc-btn {
