@@ -98,12 +98,11 @@ function buildNeedleSVG() {
       <polygon points="12,5.5 14.3,30.5 12,21" fill="rgba(255,220,228,0.42)"/>
       <line x1="12" y1="6.5" x2="12" y2="30" stroke="rgba(255,236,240,0.65)" stroke-width="0.7"/>
     </g>
-    <!-- Litho-Ceramic: CNC-Machined Tapered Pointer + High-Luminance Micro-Lume Core + Cast Shadow -->
+    <!-- Litho-Ceramic: Recessed Matte Ceramic Index Groove + Calm Micro-Lume Bar (zero metallic chrome!) -->
     <g class="lc-needle-lc">
-      <polygon points="13.8,6 16.5,31 13.8,35 11.1,31" fill="rgba(0,0,0,0.42)"/>
-      <polygon points="12,3 15.2,29 12,33 8.8,29" fill="url(#ng-metal-${id})" stroke="rgba(0,0,0,0.55)" stroke-width="0.6"/>
-      <rect x="10.6" y="7" width="2.8" height="20" rx="1.4" fill="var(--lc-lume)"/>
-      <rect x="11.45" y="8.2" width="1.1" height="17.6" rx="0.55" fill="var(--lc-lume-core)"/>
+      <rect x="9.3" y="4.5" width="5.4" height="23.5" rx="2.7" fill="var(--lc-recess-deep)" opacity="0.88"/>
+      <rect x="10.4" y="5.8" width="3.2" height="20.8" rx="1.6" fill="var(--lc-lume)"/>
+      <rect x="11.35" y="7.0" width="1.3" height="18.4" rx="0.65" fill="var(--lc-lume-core)"/>
     </g>
   </svg>`;
 }

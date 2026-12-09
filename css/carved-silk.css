@@ -17,6 +17,7 @@
   --lc-slab-grad: linear-gradient(154deg, #22201E 0%, #191817 50%, #121110 100%);
 
   --lc-recess: #0F0E0E;
+  --lc-recess-grad: #0F0E0E;
   --lc-recess-deep: #080707;
   --lc-recess-shadow:
     inset 1.5px 2.5px 4px rgba(0, 0, 0, 0.94),
@@ -163,6 +164,7 @@
   --lc-slab-grad: linear-gradient(154deg, #FAF6EE 0%, #F2ECE0 48%, #E6DEC9 100%);
 
   --lc-recess: #DDD4C2;
+  --lc-recess-grad: #DDD4C2;
   --lc-recess-deep: #CFC5B0;
   --lc-recess-shadow:
     inset 1.5px 2.5px 4px rgba(82, 68, 44, 0.36),
@@ -428,8 +430,12 @@
   }
   /* Multi-step metallic gold bezel ring with rotating specular highlight peaks */
   .lc-dial-puck::before {
+    content: "";
+    position: absolute;
     inset: -4.5px;
+    border-radius: 50%;
     padding: 4.5px;
+    pointer-events: none;
     background: var(--cs-gold-bezel-conic);
     box-shadow:
       inset 0 1px 0 rgba(255, 252, 240, 0.65),
@@ -460,6 +466,11 @@
   /* ---------- Sliders: Deeply Milled Stone Channel + Gold Rod + Gold-Inlaid Stone Carriage ---------- */
   .lc-slider-rail { height: 4.5px; }
   .lc-slider-thumb::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     width: 3px;
     height: 11px;
     border-radius: 99px;
