@@ -224,6 +224,43 @@ function renderHandsetDock(dockName) {
   updateLiveSpec();
 }
 
+function syncDesktopFromGeneral(skipSource = null) {
+  const gen = TAB_PRESETS.General;
+  const deskDial = $('#desk-dial');
+  if (deskDial && deskDial !== skipSource) setDialValue(deskDial, gen.dialVal, false);
+  const tel = $('#desk-dial-telemetry');
+  if (tel) tel.textContent = `${gen.dialVal}% · ${(gen.dialVal * 0.48).toFixed(1)} W`;
+
+  const ds1 = $('#desk-slider-1');
+  if (ds1 && ds1 !== skipSource) { ds1.value = String(gen.s1Val); syncSlider(ds1); }
+  const ds2 = $('#desk-slider-2');
+  if (ds2 && ds2 !== skipSource) { ds2.value = String(gen.s2Val); syncSlider(ds2); }
+
+  [0, 1].forEach((idx) => {
+    const t = gen.tiles[idx];
+    const btn = $(`[data-desk-tile="${idx}"]`);
+    if (!btn || !t) return;
+    btn.setAttribute('aria-pressed', String(t.on));
+    btn.querySelector('.lc-slit')?.setAttribute('data-active', String(t.on));
+    const sub = btn.querySelector('.lc-tile-sub');
+    if (sub) sub.textContent = t.on ? (btn.dataset.onText || t.onSub) : (btn.dataset.offText || t.offSub);
+  });
+
+  const lv1 = $('#desk-lv-01'), lv2 = $('#desk-lv-02'), lv3 = $('#desk-lv-03');
+  if (lv1) lv1.textContent = `${gen.dialVal}%`;
+  if (lv2) lv2.textContent = `${gen.s1Val}%`;
+  if (lv3) lv3.textContent = `${gen.s2Val}%`;
+  refreshDeskRowDetail();
+}
+
+function refreshDeskRowDetail() {
+  const row = $('[data-desk-row][aria-selected="true"]');
+  const info = $('#desk-row-detail');
+  if (!row || !info) return;
+  const lv = row.querySelector('td.num')?.textContent || '';
+  info.textContent = `SELECTED: ${row.dataset.deskRow} · ${row.dataset.deskName} · ${row.dataset.deskSurface} · ${lv}`;
+}
+
 function updateLiveSpec() {
   const preset = TAB_PRESETS[appState.tab];
   const live = $('#stage-live-readout');
@@ -242,6 +279,7 @@ function updateLiveSpec() {
     const hm = root.querySelector('[data-home-level]');
     if (hm) hm.textContent = `${preset.dialVal}%`;
   });
+  syncDesktopFromGeneral();
 }
 
 // Wire synchronized interactions across both Dark & Light handsets
@@ -288,8 +326,15 @@ document.addEventListener('lc:dial', (e) => {
     return;
   }
   if (dial.id === 'desk-dial') {
-    const out = $('#desk-dial-telemetry');
-    if (out) out.textContent = `${e.detail.value}% · ${(e.detail.value * 0.48).toFixed(1)} W`;
+    TAB_PRESETS.General.dialVal = e.detail.value;
+    if (appState.tab === 'General') {
+      allHandsets().forEach((root) => {
+        const peer = root.querySelector('[data-role="main-dial"]');
+        if (peer) setDialValue(peer, e.detail.value, false);
+      });
+    }
+    syncDesktopFromGeneral(dial);
+    scheduleSpecSync();
   }
 });
 
@@ -311,6 +356,24 @@ document.addEventListener('input', (e) => {
       if (peer && peer !== inp) { peer.value = inp.value; syncSlider(peer); }
     });
     scheduleSpecSync();
+  } else if (inp.dataset.deskSync === 'slider-1') {
+    TAB_PRESETS.General.s1Val = Number(inp.value);
+    if (appState.tab === 'General') {
+      allHandsets().forEach((root) => {
+        const peer = root.querySelector('[data-role="slider-1"]');
+        if (peer) { peer.value = inp.value; syncSlider(peer); }
+      });
+    }
+    syncDesktopFromGeneral(inp);
+  } else if (inp.dataset.deskSync === 'slider-2') {
+    TAB_PRESETS.General.s2Val = Number(inp.value);
+    if (appState.tab === 'General') {
+      allHandsets().forEach((root) => {
+        const peer = root.querySelector('[data-role="slider-2"]');
+        if (peer) { peer.value = inp.value; syncSlider(peer); }
+      });
+    }
+    syncDesktopFromGeneral(inp);
   } else if (inp.id === 'kit-slider') {
     logKit(`Ceramic Slider → ${inp.value}%`);
   }
@@ -434,14 +497,24 @@ document.addEventListener('click', (e) => {
     return;
   }
 
+  const deskTile = e.target.closest('[data-desk-tile]');
+  if (deskTile) {
+    const idx = Number(deskTile.dataset.deskTile);
+    const t = TAB_PRESETS.General.tiles[idx];
+    if (t) {
+      t.on = !t.on;
+      triggerDetent('normal');
+      if (appState.tab === 'General') renderHandsetTab('General');
+      else syncDesktopFromGeneral();
+    }
+    return;
+  }
+
   const deskRow = e.target.closest('[data-desk-row]');
   if (deskRow) {
     triggerDetent('normal');
     $$('[data-desk-row]').forEach((r) => r.setAttribute('aria-selected', String(r === deskRow)));
-    const info = $('#desk-row-detail');
-    if (info) {
-      info.textContent = `SELECTED: ${deskRow.dataset.deskRow} · ${deskRow.dataset.deskDesc}`;
-    }
+    refreshDeskRowDetail();
   }
 });
 

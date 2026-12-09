@@ -49,16 +49,17 @@
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   align-items: center;
-  padding: 4px;
+  padding: 5px;
   border-radius: var(--lc-r-pill);
   background-color: var(--lc-recess);
   box-shadow: var(--lc-recess-shadow);
+  overflow: hidden;
   user-select: none;
 }
 .lc-segmented-thumb {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
+  top: 5px;
+  bottom: 5px;
   left: 0;
   z-index: 0;
   width: var(--lc-thumb-w, 0px);
@@ -71,27 +72,27 @@
     transform var(--lc-dur-mid) var(--lc-ease),
     width var(--lc-dur-mid) var(--lc-ease);
 }
-/* Precision horizontal Micro-Lume bar tucked cleanly at the bottom lip of active pill */
+/* Precision horizontal Micro-Lume bar flush on bottom edge of active pill (zero trough overlap) */
 .lc-segmented-thumb::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -2px;
-  width: 34%;
-  min-width: 24px;
-  max-width: 44px;
-  height: 2.5px;
+  bottom: 2px;
+  width: 32%;
+  min-width: 22px;
+  max-width: 40px;
+  height: 2.25px;
   transform: translateX(-50%);
   border-radius: 99px;
   background: linear-gradient(90deg, var(--lc-lume-deep) 0%, var(--lc-lume-core) 50%, var(--lc-lume-deep) 100%);
   box-shadow:
-    0 1px 6px var(--lc-lume-glow),
-    0 0 10px var(--lc-lume-glow-soft);
+    0 0 5px var(--lc-lume-glow),
+    0 0 8px var(--lc-lume-glow-soft);
 }
 .lc-segmented > button {
   position: relative;
   z-index: 1;
-  min-height: 32px;
+  min-height: 30px;
   padding: 0 14px;
   border-radius: var(--lc-r-pill);
   font: 500 13px/1 var(--lc-font-ui);
@@ -212,10 +213,10 @@
   top: 7px;
   left: 50%;
   width: 3.5px;
-  height: 15px;
+  height: 16px;
   transform: translateX(-50%);
   border-radius: 99px;
-  background-color: var(--lc-dial-notch-bg);
+  background: var(--lc-dial-notch-bg);
   box-shadow: var(--lc-dial-notch-shadow);
 }
 
@@ -469,7 +470,13 @@
   transform: translateY(0.5px);
   box-shadow: var(--lc-plate-shadow-pressed);
 }
-.lc-btn:disabled { opacity: 0.44; cursor: not-allowed; }
+.lc-btn:disabled {
+  background: var(--lc-recess);
+  box-shadow: inset 0 0 0 1px var(--lc-line);
+  color: var(--lc-text-3);
+  opacity: 0.48;
+  cursor: not-allowed;
+}
 .lc-btn-sm { min-height: 32px; padding: 0 12px; font-size: 12px; }
 .lc-btn-lume {
   position: relative;
@@ -494,10 +501,14 @@
 .lc-btn-recess:hover:not(:disabled) { color: var(--lc-text); background: var(--lc-recess); }
 .lc-btn-ghost {
   background: transparent;
-  box-shadow: none;
-  color: var(--lc-text-2);
+  box-shadow: inset 0 0 0 1px var(--lc-line-strong);
+  color: var(--lc-text);
 }
-.lc-btn-ghost:hover:not(:disabled) { color: var(--lc-text); background: var(--lc-line); }
+.lc-btn-ghost:hover:not(:disabled) {
+  color: var(--lc-text);
+  background: var(--lc-line);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc-lume) 50%, var(--lc-line-strong));
+}
 
 .lc-input {
   width: 100%;
@@ -517,26 +528,29 @@
   box-shadow: var(--lc-recess-shadow), inset 0 -1.5px 0 var(--lc-lume);
 }
 
-/* Ceramic Toggle Switch (recessed pill + raised ceramic carriage + Micro-Lume slit) */
+/* Ceramic Toggle Switch — Intuitive Left=OFF / Right=ON with illuminated track & carriage */
 .lc-switch {
   position: relative;
-  width: 52px;
+  width: 54px;
   height: 28px;
   flex: none;
   border-radius: var(--lc-r-pill);
   background-color: var(--lc-recess);
   box-shadow: var(--lc-recess-shadow);
   cursor: pointer;
+  transition: box-shadow var(--lc-dur-mid) var(--lc-ease);
 }
+/* Engraved ON/OFF track cue + glowing left active channel when switched ON */
 .lc-switch::before {
   content: "";
   position: absolute;
-  top: 7px;
-  bottom: 7px;
-  left: 11px;
-  width: 3px;
+  top: 50%;
+  left: 9px;
+  width: 14px;
+  height: 3px;
+  transform: translateY(-50%);
   border-radius: 99px;
-  background: var(--lc-slit-off-bg);
+  background: transparent;
   transition: background var(--lc-dur-fast) var(--lc-ease), box-shadow var(--lc-dur-fast) var(--lc-ease);
 }
 .lc-switch::after {
@@ -547,19 +561,30 @@
   width: 22px;
   height: 20px;
   border-radius: var(--lc-r-pill);
-  background: var(--lc-thumb-grad);
+  background:
+    radial-gradient(circle at 50% 50%, var(--lc-slit-off-bg) 0 2.5px, transparent 3px),
+    var(--lc-thumb-grad);
   box-shadow: var(--lc-thumb-shadow);
-  transition: transform var(--lc-dur-mid) var(--lc-ease);
+  transition:
+    transform var(--lc-dur-mid) var(--lc-ease),
+    background var(--lc-dur-fast) var(--lc-ease),
+    box-shadow var(--lc-dur-fast) var(--lc-ease);
 }
 .lc-switch[aria-checked="true"]::before {
-  background: linear-gradient(90deg, var(--lc-lume-deep), var(--lc-lume-core), var(--lc-lume-deep));
+  background: linear-gradient(90deg, var(--lc-lume-deep), var(--lc-lume-core));
   box-shadow: 0 0 6px var(--lc-lume-glow);
 }
 .lc-switch[aria-checked="true"]::after {
-  transform: translateX(22px);
+  transform: translateX(24px);
+  background:
+    radial-gradient(circle at 50% 50%, var(--lc-lume-core) 0 2.2px, var(--lc-lume) 3.4px, transparent 4px),
+    var(--lc-thumb-grad);
+  box-shadow:
+    var(--lc-thumb-shadow),
+    0 0 0 1px color-mix(in srgb, var(--lc-lume) 45%, transparent);
 }
 
-/* Status Pill Badge with recessed Micro-Lume indicator */
+/* Status Pill Badge — Shape + Color Separation (never ambiguous even under Emerald accent!) */
 .lc-badge {
   display: inline-flex;
   align-items: center;
@@ -567,21 +592,69 @@
   padding: 5px 10px;
   border-radius: var(--lc-r-pill);
   background-color: var(--lc-recess);
-  box-shadow: var(--lc-recess-shadow);
+  box-shadow: var(--lc-recess-shadow), inset 0 0 0 1px color-mix(in srgb, var(--lc-lume) 36%, transparent);
   font: 500 11px/1 var(--lc-font-mono);
   letter-spacing: 0.06em;
-  color: var(--lc-text-2);
+  color: var(--lc-text);
 }
+/* Default ACTIVE badge: glowing vertical Micro-Lume slit */
 .lc-badge i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 4px;
-  height: 10px;
+  height: 11px;
   border-radius: 99px;
-  background: var(--lc-lume);
+  background: linear-gradient(180deg, var(--lc-lume-deep), var(--lc-lume-core), var(--lc-lume-deep));
   box-shadow: 0 0 5px var(--lc-lume-glow);
 }
-.lc-badge--off i { background: var(--lc-text-3); box-shadow: none; opacity: 0.4; }
-.lc-badge--ok i { background: var(--lc-success); box-shadow: 0 0 5px color-mix(in srgb, var(--lc-success) 55%, transparent); }
-.lc-badge--warn i { background: var(--lc-warn); box-shadow: 0 0 5px color-mix(in srgb, var(--lc-warn) 55%, transparent); }
+/* Semantic OK (NOMINAL / LOCKED / VERIFIED): distinct circular check glyph */
+.lc-badge--ok {
+  box-shadow: var(--lc-recess-shadow);
+  color: var(--lc-text-2);
+}
+.lc-badge--ok i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--lc-success) 20%, transparent);
+  box-shadow: inset 0 0 0 1.25px var(--lc-success);
+  position: relative;
+}
+.lc-badge--ok i::after {
+  content: "";
+  width: 5px;
+  height: 3px;
+  border-left: 1.5px solid var(--lc-success);
+  border-bottom: 1.5px solid var(--lc-success);
+  transform: rotate(-45deg) translate(0.5px, -0.5px);
+}
+/* Semantic WARN (HOLD): distinct rotated diamond */
+.lc-badge--warn {
+  box-shadow: var(--lc-recess-shadow);
+  color: var(--lc-text-2);
+}
+.lc-badge--warn i {
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  transform: rotate(45deg);
+  background: var(--lc-warn);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--lc-warn) 48%, transparent);
+}
+/* Semantic OFF (STANDBY): hollow unlit ring */
+.lc-badge--off {
+  box-shadow: var(--lc-recess-shadow);
+  color: var(--lc-text-3);
+}
+.lc-badge--off i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--lc-text-3);
+  opacity: 0.72;
+}
 
 /* ---------- 6. Level +2 Floating Monolith Modal & Toasts ---------- */
 .lc-modal-backdrop {

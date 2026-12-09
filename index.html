@@ -7,9 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/litho-tokens.css?v=6.4">
-  <link rel="stylesheet" href="css/litho-components.css?v=6.4">
-  <link rel="stylesheet" href="css/studio.css?v=6.4">
+  <link rel="stylesheet" href="css/litho-tokens.css?v=6.5">
+  <link rel="stylesheet" href="css/litho-components.css?v=6.5">
+  <link rel="stylesheet" href="css/studio.css?v=6.5">
 </head>
 <body>
 
@@ -439,7 +439,7 @@
       <div>
         <span class="view-eyebrow">03 · Desktop &amp; Web Scaling</span>
         <h1 id="v3-title">Litho-Ceramic Workstation Console</h1>
-        <p>System Control の焼結セラミック造形をデスクトップソフトウェア・Webアプリケーションへそのまま展開したコンソール実例です。</p>
+        <p>System Control の焼結セラミック造形をデスクトップソフトウェア・<span class="nowrap">Webアプリケーション</span>へそのまま展開したコンソール実例です。</p>
       </div>
     </div>
 
@@ -490,7 +490,7 @@
               <div class="lc-slider-head"><span class="lc-slider-name">Studio Monitor Brightness</span><output class="lc-slider-val">68%</output></div>
               <div class="lc-slider-wrap">
                 <div class="lc-slider-rail"><div class="lc-slider-fill"></div></div>
-                <input class="lc-slider-input" type="range" min="0" max="100" step="1" value="68" aria-label="Studio Monitor Brightness">
+                <input class="lc-slider-input" id="desk-slider-1" data-desk-sync="slider-1" type="range" min="0" max="100" step="1" value="68" aria-label="Studio Monitor Brightness">
                 <span class="lc-slider-thumb" aria-hidden="true"></span>
               </div>
             </div>
@@ -498,16 +498,16 @@
               <div class="lc-slider-head"><span class="lc-slider-name">Reference Output Trim</span><output class="lc-slider-val">45%</output></div>
               <div class="lc-slider-wrap">
                 <div class="lc-slider-rail"><div class="lc-slider-fill"></div></div>
-                <input class="lc-slider-input" type="range" min="0" max="100" step="1" value="45" aria-label="Reference Output Trim">
+                <input class="lc-slider-input" id="desk-slider-2" data-desk-sync="slider-2" type="range" min="0" max="100" step="1" value="45" aria-label="Reference Output Trim">
                 <span class="lc-slider-thumb" aria-hidden="true"></span>
               </div>
             </div>
             <div class="lc-tile-grid">
-              <button type="button" class="lc-tile" data-standalone-tile data-on-text="ACTIVE" data-off-text="OFF" aria-pressed="true">
+              <button type="button" class="lc-tile" id="desk-tile-focus" data-desk-tile="0" data-on-text="ACTIVE" data-off-text="OFF" aria-pressed="true">
                 <span class="lc-tile-left"><span class="lc-tile-meta"><span class="lc-tile-title">Focus Mode</span><span class="lc-tile-sub">ACTIVE</span></span></span>
                 <span class="lc-slit" data-active="true"></span>
               </button>
-              <button type="button" class="lc-tile" data-standalone-tile data-on-text="SYNCED" data-off-text="STANDBY" aria-pressed="false">
+              <button type="button" class="lc-tile" id="desk-tile-sync" data-desk-tile="1" data-on-text="SYNCED" data-off-text="STANDBY" aria-pressed="false">
                 <span class="lc-tile-left"><span class="lc-tile-meta"><span class="lc-tile-title">Cloud Sync</span><span class="lc-tile-sub">STANDBY</span></span></span>
                 <span class="lc-slit" data-active="false"></span>
               </button>
@@ -520,14 +520,14 @@
             <table class="desk-table">
               <thead><tr><th>Node ID</th><th>Hardware</th><th>Surface</th><th class="num">Level</th><th>Status</th></tr></thead>
               <tbody>
-                <tr data-desk-row="LC-01" data-desk-desc="Master Controller · SiC Dark · 72%" aria-selected="true"><td class="kit-note">LC-01</td><td>System Control Unit</td><td>SiC Dark</td><td class="num">72%</td><td><span class="lc-badge"><i></i>ACTIVE</span></td></tr>
-                <tr data-desk-row="LC-02" data-desk-desc="Reference Display · Alumina Porcelain · 68%" aria-selected="false"><td class="kit-note">LC-02</td><td>Monitor Array 5K</td><td>Porcelain</td><td class="num">68%</td><td><span class="lc-badge lc-badge--ok"><i></i>NOMINAL</span></td></tr>
-                <tr data-desk-row="LC-03" data-desk-desc="DAC Bridge · 96kHz PCM · 45%" aria-selected="false"><td class="kit-note">LC-03</td><td>Audio Interface</td><td>SiC Dark</td><td class="num">45%</td><td><span class="lc-badge lc-badge--ok"><i></i>LOCKED</span></td></tr>
-                <tr data-desk-row="LC-04" data-desk-desc="Eco Power Dock · Low Power Standby" aria-selected="false"><td class="kit-note">LC-04</td><td>Power Module</td><td>Porcelain</td><td class="num">18%</td><td><span class="lc-badge lc-badge--off"><i></i>STANDBY</span></td></tr>
+                <tr data-desk-row="LC-01" data-desk-name="System Control Unit" data-desk-surface="SiC Dark" aria-selected="true"><td class="kit-note">LC-01</td><td>System Control Unit</td><td>SiC Dark</td><td class="num" id="desk-lv-01">72%</td><td><span class="lc-badge"><i></i>ACTIVE</span></td></tr>
+                <tr data-desk-row="LC-02" data-desk-name="Monitor Array 5K" data-desk-surface="Alumina Porcelain" aria-selected="false"><td class="kit-note">LC-02</td><td>Monitor Array 5K</td><td>Porcelain</td><td class="num" id="desk-lv-02">68%</td><td><span class="lc-badge lc-badge--ok"><i></i>NOMINAL</span></td></tr>
+                <tr data-desk-row="LC-03" data-desk-name="Audio Interface" data-desk-surface="SiC Dark" aria-selected="false"><td class="kit-note">LC-03</td><td>Audio Interface</td><td>SiC Dark</td><td class="num" id="desk-lv-03">45%</td><td><span class="lc-badge lc-badge--ok"><i></i>LOCKED</span></td></tr>
+                <tr data-desk-row="LC-04" data-desk-name="Power Module" data-desk-surface="Alumina Porcelain" aria-selected="false"><td class="kit-note">LC-04</td><td>Power Module</td><td>Porcelain</td><td class="num" id="desk-lv-04">18%</td><td><span class="lc-badge lc-badge--off"><i></i>STANDBY</span></td></tr>
               </tbody>
             </table>
           </div>
-          <div class="lc-recess kit-log" id="desk-row-detail">SELECTED: LC-01 · Master Controller · SiC Dark · 72%</div>
+          <div class="lc-recess kit-log" id="desk-row-detail">SELECTED: LC-01 · System Control Unit · SiC Dark · 72%</div>
         </div>
 
         <div class="lc-plate desk-panel" data-desk-panel="Calibration" hidden>
@@ -564,6 +564,6 @@
   </div>
 </div>
 
-<script type="module" src="js/app.js?v=6.4"></script>
+<script type="module" src="js/app.js?v=6.5"></script>
 </body>
 </html>

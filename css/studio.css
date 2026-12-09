@@ -174,10 +174,13 @@
 }
 .view-head p {
   margin-top: 6px;
-  max-width: 62ch;
+  max-width: 68ch;
   font-size: 13.5px;
   color: var(--lc-text-2);
+  line-break: strict;
+  word-break: auto-phrase;
 }
+.nowrap { display: inline-block; }
 
 /* ---------- View 01: Reference Handset Stage ---------- */
 .stage-layout {
@@ -597,8 +600,13 @@
 .desk-table tbody tr { cursor: pointer; transition: background var(--lc-dur-fast) var(--lc-ease); }
 .desk-table tbody tr:hover { background: var(--lc-line); }
 .desk-table tbody tr[aria-selected="true"] {
-  background: color-mix(in srgb, var(--lc-lume) 12%, transparent);
+  background: color-mix(in srgb, var(--lc-lume) 14%, transparent);
 }
+.desk-table tbody tr[aria-selected="true"] .kit-note {
+  color: var(--lc-text);
+  font-weight: 600;
+}
+.desk-table th.num,
 .desk-table td.num { text-align: right; font-family: var(--lc-font-mono); }
 
 @media (max-width: 960px) {
