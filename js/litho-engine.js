@@ -142,18 +142,18 @@ export function initJewelSockets(scope = document) {
   });
 }
 
-/* ---------- 3-Ring Radial-Tick Rotary Dials (Laser-Etched 3D Ticks + SVG Needle) ---------- */
+/* ---------- 3-Ring Radial-Tick Rotary Dials (7-Node Masked Static Paths — 0 Style Recalcs!) ---------- */
 const TICK_COUNT = 41;
+const DIAL_ARC_LEN = 2 * Math.PI * 89 * 0.75; // 270° arc at r=89 -> 419.40px
 
 function buildDialTicks(svg) {
-  svg.innerHTML = '';
+  const maskId = `dm-${++uidSeq}`;
   const cx = 100;
   const cy = 100;
-  const ticks = [];
-  const halos = [];
   const etchParts = [];
-  const gHalo = document.createElementNS(NS, 'g');
-  const gTick = document.createElementNS(NS, 'g');
+  const minorParts = [];
+  const majorParts = [];
+  const allParts = [];
 
   for (let i = 0; i < TICK_COUNT; i++) {
     const ratio = i / (TICK_COUNT - 1);
@@ -166,35 +166,25 @@ function buildDialTicks(svg) {
     const y1 = cy + Math.sin(rad) * rInner;
     const x2 = cx + Math.cos(rad) * rOuter;
     const y2 = cy + Math.sin(rad) * rOuter;
-
-    // Single combined <path> for all 41 static engraved relief offsets (-40 SVG DOM nodes/dial!)
+    const seg = `M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`;
     etchParts.push(`M${(x1 + 0.75).toFixed(2)} ${(y1 + 0.85).toFixed(2)}L${(x2 + 0.75).toFixed(2)} ${(y2 + 0.85).toFixed(2)}`);
-
-    const halo = document.createElementNS(NS, 'line');
-    halo.setAttribute('x1', x1.toFixed(2));
-    halo.setAttribute('y1', y1.toFixed(2));
-    halo.setAttribute('x2', x2.toFixed(2));
-    halo.setAttribute('y2', y2.toFixed(2));
-    halo.classList.add('tick-halo');
-    gHalo.appendChild(halo);
-    halos.push(halo);
-
-    const line = document.createElementNS(NS, 'line');
-    line.setAttribute('x1', x1.toFixed(2));
-    line.setAttribute('y1', y1.toFixed(2));
-    line.setAttribute('x2', x2.toFixed(2));
-    line.setAttribute('y2', y2.toFixed(2));
-    line.classList.add('tick');
-    if (isMajor) line.classList.add('is-major');
-    gTick.appendChild(line);
-    ticks.push(line);
+    allParts.push(seg);
+    if (isMajor) majorParts.push(seg);
+    else minorParts.push(seg);
   }
-  const etchPath = document.createElementNS(NS, 'path');
-  etchPath.setAttribute('d', etchParts.join(''));
-  etchPath.setAttribute('fill', 'none');
-  etchPath.classList.add('tick-etch');
-  svg.append(etchPath, gHalo, gTick);
-  return { ticks, halos };
+
+  const dEtch = etchParts.join('');
+  const dMinor = minorParts.join('');
+  const dMajor = majorParts.join('');
+  const dAll = allParts.join('');
+
+  svg.innerHTML = `<defs><mask id="${maskId}"><circle class="tick-mask-arc" cx="100" cy="100" r="89" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="butt" stroke-dasharray="0 600" transform="rotate(135 100 100)"/></mask></defs>`
+    + `<path class="tick-etch" d="${dEtch}"/>`
+    + `<path class="tick-base-minor" d="${dMinor}"/>`
+    + `<path class="tick-base-major" d="${dMajor}"/>`
+    + `<g mask="url(#${maskId})"><path class="tick-halo-all" d="${dAll}"/><path class="tick-lit-minor" d="${dMinor}"/><path class="tick-lit-major" d="${dMajor}"/></g>`;
+
+  return { maskArc: svg.querySelector('.tick-mask-arc') };
 }
 
 function syncDialOptics(dial, ratio) {
@@ -204,54 +194,59 @@ function syncDialOptics(dial, ratio) {
   dial.style.setProperty('--cs-shimmer-pos', `${(32 + ratio * 36).toFixed(1)}% ${(30 + ratio * 22).toFixed(1)}%`);
 }
 
-export function setDialValue(dial, nextVal, emit = false) {
+function setTextFast(el, txt) {
+  if (!el) return;
+  const first = el.firstChild;
+  if (first && first.nodeType === 3) {
+    if (first.nodeValue !== txt) first.nodeValue = txt;
+  } else {
+    el.textContent = txt;
+  }
+}
+
+export function setDialValue(dial, nextVal, emit = false, forceFlush = false) {
   if (!dial) return;
   const min = Number(dial.dataset.min ?? 0);
   const max = Number(dial.dataset.max ?? 100);
   const step = Number(dial.dataset.step ?? 1);
   const unit = dial.dataset.unit ?? '%';
-  const prev = Number(dial.dataset.value ?? 72);
+  const prev = dial._val ?? Number(dial.dataset.value ?? 72);
   const snapped = clamp(Math.round(nextVal / step) * step, min, max);
-  if (dial._initialized && snapped === prev && !dial._forceSync) return;
+  if (dial._initialized && snapped === prev && !dial._forceSync && !forceFlush) return;
   dial._initialized = true;
+  dial._val = snapped;
 
   const ratio = (snapped - min) / Math.max(1, max - min);
   const deg = -135 + ratio * 270;
 
-  dial.dataset.value = String(snapped);
-  dial.setAttribute('aria-valuenow', String(snapped));
+  if (!dial._dragging) {
+    dial.dataset.value = String(snapped);
+    dial.setAttribute('aria-valuenow', String(snapped));
+  }
 
   if (!dial._rotor) dial._rotor = dial.querySelector('.lc-dial-rotor');
   if (!dial._valEl) dial._valEl = dial.querySelector('.lc-dial-value');
-  if (dial._rotor) dial._rotor.style.setProperty('--lc-rot-deg', `${deg.toFixed(1)}deg`);
-  if (dial._valEl) dial._valEl.textContent = `${snapped}${unit}`;
+  // 120Hz Zero-Layout Direct GPU Transform (runs every single drag event with 0 reflow!)
+  if (dial._rotor) dial._rotor.style.transform = `rotate3d(0, 0, 1, ${deg.toFixed(1)}deg)`;
 
-  // Skip per-frame conic/mask gradient re-rasterization during touch drag; flush on release
   if (!dial._touchDragging) {
     syncDialOptics(dial, ratio);
   }
 
-  const ticks = dial._ticks || [];
-  const halos = dial._halos || [];
-  const litCount = ratio > 0 ? Math.round(ratio * (ticks.length - 1)) : -1;
-  const prevLit = dial._lastLitCount ?? -2;
-  if (litCount !== prevLit) {
-    if (prevLit === -2) {
-      for (let i = 0; i < ticks.length; i++) {
-        const on = i <= litCount;
-        ticks[i].classList.toggle('is-lit', on);
-        if (halos[i]) halos[i].classList.toggle('is-lit', on);
-      }
-    } else {
-      const lo = Math.max(0, Math.min(prevLit, litCount));
-      const hi = Math.min(ticks.length - 1, Math.max(prevLit, litCount));
-      for (let i = lo; i <= hi; i++) {
-        const on = i <= litCount;
-        ticks[i].classList.toggle('is-lit', on);
-        if (halos[i]) halos[i].classList.toggle('is-lit', on);
+  // During active touch drag, throttle text layout + SVG mask repaint to ~25Hz (40ms) while needle tracks at 120Hz; flush 100% on release!
+  const now = performance.now();
+  const shouldPaintSecondary = forceFlush || !dial._touchDragging || (now - (dial._lastPaintAt || 0) >= 40);
+  if (shouldPaintSecondary) {
+    dial._lastPaintAt = now;
+    if (dial._valEl) setTextFast(dial._valEl, `${snapped}${unit}`);
+    const litCount = ratio > 0 ? Math.round(ratio * (TICK_COUNT - 1)) : -1;
+    if (litCount !== (dial._lastLitCount ?? -2)) {
+      dial._lastLitCount = litCount;
+      if (dial._maskArc) {
+        const litArc = litCount < 0 ? 0 : (litCount / (TICK_COUNT - 1)) * DIAL_ARC_LEN + 4.5;
+        dial._maskArc.setAttribute('stroke-dasharray', `${litArc.toFixed(1)} 600`);
       }
     }
-    dial._lastLitCount = litCount;
   }
 
   if (emit && snapped !== prev) {
@@ -272,8 +267,7 @@ export function initDials(scope = document) {
     const svg = dial.querySelector('.lc-dial-ticks');
     if (svg) {
       const built = buildDialTicks(svg);
-      dial._ticks = built.ticks;
-      dial._halos = built.halos;
+      dial._maskArc = built.maskArc;
       dial._lastLitCount = -2;
     }
     const notch = dial.querySelector('.lc-dial-notch');
@@ -292,7 +286,7 @@ export function initDials(scope = document) {
     let cachedCx = 0;
     let cachedCy = 0;
     let startY = 0;
-    let startVal = Number(dial.dataset.value ?? 72);
+    let startVal = dial._val ?? 72;
     let moveRaf = 0;
     let pendingPt = null;
 
@@ -320,8 +314,9 @@ export function initDials(scope = document) {
       cachedCx = rect.left + rect.width / 2;
       cachedCy = rect.top + rect.height / 2;
       startY = e.clientY;
-      startVal = Number(dial.dataset.value ?? 72);
-      dial.classList.add('is-dragging');
+      startVal = dial._val ?? Number(dial.dataset.value ?? 72);
+      // Direct inline transition disable — avoids .is-dragging class style recalc on subtree!
+      if (dial._rotor) dial._rotor.style.transition = 'none';
       dial.setPointerCapture?.(e.pointerId);
       if (e.pointerType !== 'touch') dial.focus({ preventScroll: true });
       if (Math.hypot(e.clientX - cachedCx, e.clientY - cachedCy) > 36) {
@@ -331,31 +326,19 @@ export function initDials(scope = document) {
 
     dial.addEventListener('pointermove', (e) => {
       if (!dragging) return;
-      pendingPt = { x: e.clientX, y: e.clientY };
-      if (moveRaf) return;
-      moveRaf = requestAnimationFrame(() => {
-        moveRaf = 0;
-        if (!dragging || !pendingPt) return;
-        const pt = pendingPt;
-        pendingPt = null;
-        applyPointer(pt.x, pt.y);
-      });
+      // Apply immediately inside Chrome's vsync-aligned pointermove (zero extra rAF frame latency!)
+      applyPointer(e.clientX, e.clientY);
     });
 
     const endDrag = () => {
       if (!dragging) return;
-      if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
-      if (pendingPt) {
-        const pt = pendingPt;
-        pendingPt = null;
-        applyPointer(pt.x, pt.y);
-      }
       const wasTouch = dial._touchDragging;
       dragging = false;
       dial._dragging = false;
       dial._touchDragging = false;
-      dial.classList.remove('is-dragging');
-      const curVal = Number(dial.dataset.value ?? 72);
+      if (dial._rotor) dial._rotor.style.transition = '';
+      const curVal = dial._val ?? Number(dial.dataset.value ?? 72);
+      setDialValue(dial, curVal, false, true);
       if (wasTouch) {
         syncDialOptics(dial, (curVal - min) / Math.max(1, max - min));
       }
@@ -367,12 +350,12 @@ export function initDials(scope = document) {
     dial.addEventListener('wheel', (e) => {
       e.preventDefault();
       dial.focus({ preventScroll: true });
-      const cur = Number(dial.dataset.value ?? 72);
+      const cur = dial._val ?? Number(dial.dataset.value ?? 72);
       setDialValue(dial, cur + (e.deltaY < 0 ? step * 2 : -step * 2), true);
     }, { passive: false });
 
     dial.addEventListener('keydown', (e) => {
-      const cur = Number(dial.dataset.value ?? 72);
+      const cur = dial._val ?? Number(dial.dataset.value ?? 72);
       if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setDialValue(dial, cur + step, true); }
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setDialValue(dial, cur - step, true); }
       else if (e.key === 'PageUp') { e.preventDefault(); setDialValue(dial, cur + step * 5, true); }
@@ -383,28 +366,50 @@ export function initDials(scope = document) {
   });
 }
 
-/* ---------- Milled Ceramic Track Sliders (120fps GPU Transform Scrubbing) ---------- */
-export function syncSlider(input, widthOverride = 0) {
+/* ---------- Milled Ceramic Track Sliders (Direct GPU Transform — Zero CSS-Var / Range Shadow-DOM Recalc!) ---------- */
+export function syncSlider(input, widthOverride = 0, valOverride = null, forceText = false) {
   const wrap = input?._wrap || input?.closest('.lc-slider-wrap');
   if (!wrap) return;
   input._wrap = wrap;
+  if (!wrap._thumb) wrap._thumb = wrap.querySelector('.lc-slider-thumb');
+  if (!wrap._fill) wrap._fill = wrap.querySelector('.lc-slider-fill');
+
   const min = Number(input.min || 0);
   const max = Number(input.max || 100);
-  const val = Number(input.value || 0);
+  const val = valOverride !== null ? valOverride : (input._scrubbing && input._liveVal !== undefined ? input._liveVal : Number(input.value || 0));
   const ratio = clamp((val - min) / Math.max(1, max - min), 0, 1);
   const w = widthOverride || wrap._width || wrap.clientWidth;
+
   if (w > 44) {
     wrap._width = w;
     const travel = w - 44;
     const railW = Math.max(1, w - 22);
-    const fillScale = clamp((11 + ratio * travel) / railW, 0, 1);
-    wrap.style.setProperty('--lc-thumb-x', `${(ratio * travel).toFixed(2)}px`);
-    wrap.style.setProperty('--lc-fill-scale', fillScale.toFixed(4));
-  } else {
-    wrap.style.setProperty('--lc-fill-scale', ratio.toFixed(4));
+    const thumbX = ratio * travel;
+    const fillScale = clamp((11 + thumbX) / railW, 0, 1);
+    if (wrap._thumb) {
+      wrap._thumb.style.transform = input._scrubbing
+        ? `translate3d(${thumbX.toFixed(1)}px, -50%, 0) scale(0.96)`
+        : `translate3d(${thumbX.toFixed(1)}px, -50%, 0)`;
+    }
+    if (wrap._fill) {
+      wrap._fill.style.transform = `scaleX(${fillScale.toFixed(4)})`;
+    }
+  } else if (wrap._fill) {
+    wrap._fill.style.transform = `scaleX(${ratio.toFixed(4)})`;
   }
+
   if (!input._outEl) input._outEl = input.closest('.lc-slider-group')?.querySelector('.lc-slider-val') || null;
-  if (input._outEl) input._outEl.textContent = `${Math.round(val)}${input.dataset.unit ?? '%'}`;
+  if (input._outEl) {
+    const now = performance.now();
+    if (forceText || !input._scrubbing || (now - (input._lastTextAt || 0) >= 40)) {
+      input._lastTextAt = now;
+      const txt = `${Math.round(val)}${input.dataset.unit ?? '%'}`;
+      if (input._lastTxt !== txt) {
+        input._lastTxt = txt;
+        setTextFast(input._outEl, txt);
+      }
+    }
+  }
 }
 
 export function refreshAllSliders(scope = document) {
@@ -426,7 +431,7 @@ export function initSliders(scope = document) {
         const w = entry.contentRect.width;
         if (w > 44) {
           entry.target._width = w;
-          const inp = entry.target.querySelector('.lc-slider-input');
+          const inp = entry.target._input || entry.target.querySelector('.lc-slider-input');
           if (inp) syncSlider(inp, w);
         }
       }
@@ -438,6 +443,7 @@ export function initSliders(scope = document) {
     input._wired = true;
     const wrap = input.closest('.lc-slider-wrap');
     input._wrap = wrap;
+    if (wrap) wrap._input = input;
     syncSlider(input);
 
     const min = Number(input.min || 0);
@@ -445,7 +451,7 @@ export function initSliders(scope = document) {
     const step = Number(input.step || 1);
 
     input.addEventListener('input', () => {
-      syncSlider(input);
+      if (!input._scrubbing) syncSlider(input);
     });
 
     if (!wrap) return;
@@ -464,10 +470,11 @@ export function initSliders(scope = document) {
       const snapped = clamp(Math.round(raw / step) * step, min, max);
       if (snapped === lastVal) return;
       lastVal = snapped;
-      input.value = String(snapped);
-      syncSlider(input, cachedRect.width);
+      input._liveVal = snapped;
+      // Direct GPU transform ONLY — skip <input type="range"> shadow-DOM layout during scrub!
+      syncSlider(input, cachedRect.width, snapped);
       triggerDetent('normal');
-      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new CustomEvent('lc:slider', { bubbles: true, detail: { value: snapped, scrubbing: true } }));
     };
 
     wrap.addEventListener('pointerdown', (e) => {
@@ -478,37 +485,27 @@ export function initSliders(scope = document) {
       cachedRect = wrap.getBoundingClientRect();
       wrap._width = cachedRect.width;
       lastVal = Number(input.value || 0);
-      wrap.classList.add('is-dragging');
+      input._liveVal = lastVal;
       wrap.setPointerCapture?.(e.pointerId);
+      syncSlider(input, cachedRect.width, lastVal);
       updateFromClientX(e.clientX);
     });
 
     wrap.addEventListener('pointermove', (e) => {
       if (!scrubbing) return;
-      pendingX = e.clientX;
-      if (moveRaf) return;
-      moveRaf = requestAnimationFrame(() => {
-        moveRaf = 0;
-        if (!scrubbing || pendingX === null) return;
-        const x = pendingX;
-        pendingX = null;
-        updateFromClientX(x);
-      });
+      // Direct immediate GPU transform inside vsync-aligned pointermove (zero extra frame delay!)
+      updateFromClientX(e.clientX);
     });
 
     const endScrub = () => {
       if (!scrubbing) return;
-      if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
-      if (pendingX !== null) {
-        const x = pendingX;
-        pendingX = null;
-        updateFromClientX(x);
-      }
       scrubbing = false;
       input._scrubbing = false;
+      const finalVal = input._liveVal ?? lastVal;
+      input.value = String(finalVal);
+      syncSlider(input, cachedRect?.width || wrap._width || 0, finalVal, true);
       cachedRect = null;
-      wrap.classList.remove('is-dragging');
-      input.dispatchEvent(new CustomEvent('lc:slider-end', { bubbles: true, detail: { value: Number(input.value || 0) } }));
+      input.dispatchEvent(new CustomEvent('lc:slider-end', { bubbles: true, detail: { value: finalVal } }));
     };
     wrap.addEventListener('pointerup', endScrub);
     wrap.addEventListener('pointercancel', endScrub);

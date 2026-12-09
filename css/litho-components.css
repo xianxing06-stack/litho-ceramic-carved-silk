@@ -154,7 +154,7 @@
   pointer-events: none;
 }
 
-/* Precision SVG Radial Tick Ring — 3D laser-etched dual-stroke relief + zero-blur Micro-Lume */
+/* Precision SVG Radial Tick Ring — 7-node static-path + single-arc mask (0 style recalcs on drag!) */
 .lc-dial-ticks {
   position: absolute;
   inset: 9px;
@@ -162,39 +162,49 @@
   height: calc(100% - 18px);
   pointer-events: none;
   overflow: visible;
-  contain: layout style;
+  contain: strict;
+  transform: translateZ(0);
+  will-change: contents;
 }
 .lc-dial-ticks .tick-etch {
   stroke: var(--lc-dial-tick-etch);
   stroke-width: 1.5;
   stroke-linecap: round;
+  fill: none;
   opacity: 0.72;
 }
-.lc-dial-ticks .tick-halo {
+.lc-dial-ticks .tick-halo-all {
   stroke: var(--lc-lume-glow-soft);
   stroke-width: 5.5;
   stroke-linecap: round;
-  opacity: 0;
+  fill: none;
 }
-.lc-dial-ticks .tick-halo.is-lit {
-  opacity: 1;
-}
-.lc-dial-ticks .tick {
+.lc-dial-ticks .tick-base-minor {
   stroke: var(--lc-dial-tick-off);
   stroke-width: 1.45;
   stroke-linecap: round;
+  fill: none;
 }
-.lc-dial-ticks .tick.is-major {
+.lc-dial-ticks .tick-base-major {
+  stroke: var(--lc-dial-tick-off);
   stroke-width: 1.85;
+  stroke-linecap: round;
+  fill: none;
 }
-.lc-dial-ticks .tick.is-lit {
+.lc-dial-ticks .tick-lit-minor {
   stroke: var(--lc-lume);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  fill: none;
 }
-.lc-dial-ticks .tick.is-lit.is-major {
+.lc-dial-ticks .tick-lit-major {
   stroke: var(--lc-lume-core);
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  fill: none;
 }
 
-/* Inner Seamless Molded Matte Ceramic Puck (pure calm sintered ceramic, ZERO metallic glare) */
+/* Inner Seamless Molded Matte Ceramic Puck (GPU-cached static layer — zero repaint on rotor spin!) */
 .lc-dial-puck {
   position: relative;
   z-index: 2;
@@ -207,22 +217,20 @@
   display: grid;
   place-items: center;
   pointer-events: none;
+  transform: translateZ(0);
 }
 
-/* Rotating Horological SVG Pointer Needle */
+/* Rotating Horological SVG Pointer Needle (100% GPU compositor layer) */
 .lc-dial-rotor {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  transform: rotate3d(0, 0, 1, var(--lc-rot-deg, 59deg));
+  transform: rotate3d(0, 0, 1, 59deg);
   transition: transform 90ms var(--lc-ease);
   will-change: transform;
   backface-visibility: hidden;
   isolation: isolate;
   z-index: 3;
-}
-.lc-dial.is-dragging .lc-dial-rotor {
-  transition: none;
 }
 .lc-dial-notch {
   position: absolute;
@@ -245,11 +253,14 @@
 
 .lc-dial-readout {
   display: grid;
+  place-content: center;
   justify-items: center;
   gap: 4px;
-  min-width: 96px;
+  width: 124px;
+  height: 64px;
   text-align: center;
-  contain: layout style;
+  contain: strict;
+  transform: translateZ(0);
   z-index: 1;
 }
 .lc-dial-value {
@@ -285,9 +296,11 @@
   font: 400 13px/1.2 var(--lc-font-ui);
   font-variant-numeric: tabular-nums;
   color: var(--lc-text-2);
-  min-width: 3.4ch;
+  width: 46px;
+  height: 18px;
   text-align: right;
-  contain: layout style;
+  contain: strict;
+  transform: translateZ(0);
 }
 .lc-slider-wrap {
   position: relative;
@@ -300,6 +313,7 @@
   user-select: none;
   cursor: pointer;
   contain: layout style;
+  transform: translateZ(0);
 }
 /* Inner slim milled rail seated deep on the trough floor */
 .lc-slider-rail {
@@ -322,10 +336,10 @@
   inset: 0;
   border-radius: var(--lc-r-pill);
   background: var(--lc-slider-fill);
-  box-shadow: var(--lc-slider-fill-shadow);
   transform-origin: 0 50%;
-  transform: scaleX(var(--lc-fill-scale, 0.5));
+  transform: scaleX(0.5);
   will-change: transform;
+  backface-visibility: hidden;
 }
 .lc-slider-input {
   position: absolute;
@@ -354,20 +368,21 @@
   height: 20px;
   border: 0;
 }
-/* Smooth Pillowy Matte Ceramic Dome Carriage + Subtle Matte Micro-Milled Grip Grooves (100% GPU Transform) */
+/* Smooth Pillowy Matte Ceramic Dome Carriage + Subtle Matte Micro-Milled Grip Grooves (Direct GPU Transform) */
 .lc-slider-thumb {
   position: absolute;
   top: 50%;
   left: 3px;
   width: 38px;
   height: 20px;
-  transform: translate3d(var(--lc-thumb-x, 0px), -50%, 0);
+  transform: translate3d(0px, -50%, 0);
   border-radius: var(--lc-r-pill);
   background: var(--lc-thumb-grad);
   box-shadow: var(--lc-thumb-shadow);
   pointer-events: none;
   z-index: 2;
   will-change: transform;
+  backface-visibility: hidden;
 }
 /* Ultra-fine matte sintered ceramic tactile grooves (non-glossy, balances Carved Silk gold inlay) */
 .lc-slider-thumb::after {
@@ -386,9 +401,6 @@
     transparent 2px 3.5px
   );
   opacity: 0.88;
-}
-.lc-slider-wrap.is-dragging .lc-slider-thumb {
-  transform: translate3d(var(--lc-thumb-x, 0px), -50%, 0) scale(0.96);
 }
 @media (hover: hover) and (pointer: fine) {
   .lc-slider-input:focus-visible + .lc-slider-thumb {

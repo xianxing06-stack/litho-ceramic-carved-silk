@@ -307,7 +307,7 @@
   /* Base Slab & Plates: Organic Mineral Veining + Fine Stone Micro-Grain across ALL views (including 04 Desktop!) */
   .lc-slab {
     background-image: var(--cs-vein-svg), var(--lc-slab-grad);
-    background-size: 720px 720px, 100% 100%;
+    background-size: 512px 512px, 100% 100%;
     background-repeat: repeat, no-repeat;
   }
   .lc-slab::before {
@@ -317,7 +317,7 @@
   }
   .lc-plate {
     background-image: var(--cs-vein-svg), var(--lc-plate-grad);
-    background-size: 720px 720px, 100% 100%;
+    background-size: 512px 512px, 100% 100%;
   }
 
   /* Editorial Serif Typography (with strict tabular-nums & crisp debossed shadow) */
@@ -413,11 +413,13 @@
   .lc-segmented > button { border-radius: 8px; }
 
   /* ---------- Hero Multi-Step Rotary Dial: Stone Ring + Conic Brushed Gold Bezel + Ruby SVG Needle ---------- */
-  .lc-dial-ticks .tick-halo { display: none; }
-  .lc-dial-ticks .tick { stroke-width: 1.3; }
-  .lc-dial-ticks .tick.is-major { stroke-width: 1.75; }
-  .lc-dial-ticks .tick.is-lit { stroke: var(--cs-gold); }
-  .lc-dial-ticks .tick.is-lit.is-major { stroke: var(--cs-gold-hi); }
+  .lc-dial-ticks .tick-halo-all { display: none; }
+  .lc-dial-ticks .tick-base-minor,
+  .lc-dial-ticks .tick-lit-minor { stroke-width: 1.3; }
+  .lc-dial-ticks .tick-base-major,
+  .lc-dial-ticks .tick-lit-major { stroke-width: 1.75; }
+  .lc-dial-ticks .tick-lit-minor { stroke: var(--cs-gold); }
+  .lc-dial-ticks .tick-lit-major { stroke: var(--cs-gold-hi); }
 
   /* Multi-step dynamic conic-lit brushed champagne-gold bezel framing the taut-silk dial face */
   .lc-dial-puck {
@@ -512,7 +514,7 @@
   /* OFF Tile: Pure matte unglazed stone (zero silk sheen, zero gold border!) */
   .lc-tile[aria-pressed="false"] {
     background-image: var(--cs-vein-svg), var(--lc-plate-grad);
-    background-size: 720px 720px, 100% 100%;
+    background-size: 512px 512px, 100% 100%;
     box-shadow: var(--lc-plate-shadow);
   }
 

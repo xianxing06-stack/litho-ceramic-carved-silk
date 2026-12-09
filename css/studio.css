@@ -10,7 +10,7 @@ body {
 }
 [data-system="carved-silk"] body {
   background-image: var(--cs-vein-svg);
-  background-size: 720px 720px;
+  background-size: 512px 512px;
 }
 .studio-bar,
 .studio-main {
@@ -33,6 +33,19 @@ body {
   .kit-card {
     content-visibility: auto;
     contain-intrinsic-size: 340px 260px;
+  }
+}
+@media (max-width: 760px) {
+  /* Trim 48px (144px physical @ DPR 3) bezel drop shadow on high-DPI OLED phones */
+  .handset-bezel {
+    box-shadow:
+      0 10px 20px -6px rgba(0, 0, 0, 0.55),
+      0 2px 6px rgba(0, 0, 0, 0.36);
+  }
+  [data-theme="light"] .handset-bezel {
+    box-shadow:
+      0 10px 20px -6px rgba(64, 58, 46, 0.24),
+      0 2px 6px rgba(64, 58, 46, 0.14);
   }
 }
 

@@ -520,43 +520,57 @@ document.addEventListener('lc:dial', (e) => {
 document.addEventListener('lc:dial-end', () => flushDeferredSync());
 document.addEventListener('lc:slider-end', () => flushDeferredSync());
 
-document.addEventListener('input', (e) => {
-  const inp = e.target;
-  if (!inp.classList?.contains('lc-slider-input')) return;
+function handleSliderUpdate(inp, val, scrubbing) {
   const preset = TAB_PRESETS[appState.tab];
   if (inp.dataset.role === 'slider-1') {
-    preset.s1Val = Number(inp.value);
+    preset.s1Val = val;
     const srcRoot = inp.closest('.handset-root');
-    const targets = inp._scrubbing ? visibleHandsetsForLiveDrag(srcRoot) : allHandsets();
+    const targets = scrubbing ? visibleHandsetsForLiveDrag(srcRoot) : allHandsets();
     targets.forEach((root) => {
       const peer = root.querySelector('[data-role="slider-1"]');
-      if (peer && peer !== inp) { peer.value = inp.value; syncSlider(peer); }
+      if (peer && peer !== inp) {
+        if (!scrubbing) peer.value = String(val);
+        syncSlider(peer, 0, val);
+      }
     });
-    if (inp._scrubbing) deferredSyncDirty = true;
+    if (scrubbing) deferredSyncDirty = true;
     else scheduleSpecSync();
   } else if (inp.dataset.role === 'slider-2') {
-    preset.s2Val = Number(inp.value);
+    preset.s2Val = val;
     const srcRoot = inp.closest('.handset-root');
-    const targets = inp._scrubbing ? visibleHandsetsForLiveDrag(srcRoot) : allHandsets();
+    const targets = scrubbing ? visibleHandsetsForLiveDrag(srcRoot) : allHandsets();
     targets.forEach((root) => {
       const peer = root.querySelector('[data-role="slider-2"]');
-      if (peer && peer !== inp) { peer.value = inp.value; syncSlider(peer); }
+      if (peer && peer !== inp) {
+        if (!scrubbing) peer.value = String(val);
+        syncSlider(peer, 0, val);
+      }
     });
-    if (inp._scrubbing) deferredSyncDirty = true;
+    if (scrubbing) deferredSyncDirty = true;
     else scheduleSpecSync();
   } else if (inp.dataset.deskSync === 'slider-1') {
-    TAB_PRESETS.General.s1Val = Number(inp.value);
+    TAB_PRESETS.General.s1Val = val;
     deferredSyncDirty = true;
     syncDesktopFromGeneral(inp);
-    if (!inp._scrubbing) flushDeferredSync();
+    if (!scrubbing) flushDeferredSync();
   } else if (inp.dataset.deskSync === 'slider-2') {
-    TAB_PRESETS.General.s2Val = Number(inp.value);
+    TAB_PRESETS.General.s2Val = val;
     deferredSyncDirty = true;
     syncDesktopFromGeneral(inp);
-    if (!inp._scrubbing) flushDeferredSync();
+    if (!scrubbing) flushDeferredSync();
   } else if (inp.id === 'kit-slider') {
-    logKit(`${appState.system === 'carved-silk' ? 'Silk Channel Slider' : 'Ceramic Slider'} → ${inp.value}%`);
+    logKit(`${appState.system === 'carved-silk' ? 'Silk Channel Slider' : 'Ceramic Slider'} → ${val}%`);
   }
+}
+
+document.addEventListener('lc:slider', (e) => {
+  handleSliderUpdate(e.target, e.detail.value, Boolean(e.detail.scrubbing));
+});
+
+document.addEventListener('input', (e) => {
+  const inp = e.target;
+  if (!inp.classList?.contains('lc-slider-input') || inp._scrubbing) return;
+  handleSliderUpdate(inp, Number(inp.value), false);
 });
 
 document.addEventListener('lc:toggle', (e) => {
