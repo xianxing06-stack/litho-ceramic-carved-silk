@@ -113,6 +113,46 @@ function syncHandsetMetadata() {
   if (cmpCsCap) cmpCsCap.textContent = appState.theme === 'light' ? 'System B · Carved Silk v2 (Alabaster)' : 'System B · Carved Silk v2 (Obsidian)';
 }
 
+function syncSystemCopy() {
+  const isSilk = appState.system === 'carved-silk';
+  const isLight = appState.theme === 'light';
+
+  const brandSub = $('#studio-brand-sub');
+  if (brandSub) {
+    brandSub.textContent = isSilk
+      ? (isLight ? 'ALABASTER · TAUT SATIN · JEWEL SOCKETS' : 'OBSIDIAN · TAUT SATIN · JEWEL SOCKETS')
+      : (isLight ? 'PORCELAIN · UNGLAZED CERAMIC · MICRO-LUME' : 'SIC DARK · SINTERED CERAMIC · MICRO-LUME');
+  }
+
+  const plateBtn = $('#kit-plate-btn');
+  if (plateBtn) {
+    const label = isSilk ? (isLight ? 'Alabaster Plinth' : 'Obsidian Plinth') : 'Ceramic Plate';
+    plateBtn.textContent = label;
+    plateBtn.dataset.kitAction = label;
+  }
+
+  const sliderLabel = $('#kit-slider-label');
+  if (sliderLabel) sliderLabel.textContent = isSilk ? 'Gold-Rail Channel Slider' : 'Milled Track Slider';
+
+  const tilesTitle = $('#kit-tiles-title');
+  if (tilesTitle) tilesTitle.textContent = isSilk ? 'Jewel Socket Tiles & Switches' : 'Micro-Lume Tiles & Switches';
+
+  const tilesNote = $('#kit-tiles-note');
+  if (tilesNote) tilesNote.textContent = isSilk ? '12-Facet Jewel Socket' : '5px Recessed Slit';
+
+  const inputTitle = $('#kit-input-title');
+  if (inputTitle) inputTitle.textContent = isSilk ? 'Recessed Input & Monolith' : 'Milled Input & Floating Monolith';
+
+  const kitInput = $('#kit-input');
+  if (kitInput) {
+    kitInput.placeholder = isSilk ? 'CS-ATELIER-04 / TOKYO' : 'LC-NODE-04 / TOKYO';
+    const cur = kitInput.value.trim();
+    if (!cur || cur === 'LC-9600 / MASTER' || cur === 'CS-9600 / ATELIER') {
+      kitInput.value = isSilk ? 'CS-9600 / ATELIER' : 'LC-9600 / MASTER';
+    }
+  }
+}
+
 function applySystem(sys, animate = false) {
   const next = sys === 'litho-ceramic' ? 'litho-ceramic' : 'carved-silk';
   const changed = appState.system !== next;
@@ -123,9 +163,6 @@ function applySystem(sys, animate = false) {
     document.documentElement.dataset.system = next;
 
     $('#studio-brand-name').textContent = isSilk ? 'CARVED SILK v2' : 'LITHO-CERAMIC';
-    $('#studio-brand-sub').textContent = isSilk
-      ? 'ALABASTER · TAUT SATIN · JEWEL SOCKETS'
-      : 'SINTERED CERAMIC · ZERO BLUR · MICRO-LUME';
     $('#theme-dark-btn').textContent = isSilk ? 'Obsidian' : 'SiC Dark';
     $('#theme-light-btn').textContent = isSilk ? 'Alabaster' : 'Porcelain';
     $('#studio-lume-dots').hidden = isSilk;
@@ -148,6 +185,7 @@ function applySystem(sys, animate = false) {
       });
     }
     syncHandsetMetadata();
+    syncSystemCopy();
     updateCodeSnippet();
     updateLiveSpec();
     requestAnimationFrame(() => refreshAllSegmented(document));
@@ -164,6 +202,7 @@ function applyTheme(theme, animate = false) {
     appState.theme = next;
     document.documentElement.dataset.theme = appState.theme;
     syncHandsetMetadata();
+    syncSystemCopy();
     const seg = $('#studio-theme-seg');
     if (seg) {
       seg.querySelectorAll('button').forEach((b) => {
@@ -462,7 +501,7 @@ document.addEventListener('input', (e) => {
     }
     syncDesktopFromGeneral(inp);
   } else if (inp.id === 'kit-slider') {
-    logKit(`Ceramic Slider → ${inp.value}%`);
+    logKit(`${appState.system === 'carved-silk' ? 'Silk Channel Slider' : 'Ceramic Slider'} → ${inp.value}%`);
   }
 });
 
@@ -564,7 +603,7 @@ document.addEventListener('click', (e) => {
   if (kitBtn) {
     triggerDetent('normal');
     logKit(`Button → ${kitBtn.dataset.kitAction}`);
-    showToast(kitBtn.dataset.kitAction, 'Litho-Ceramic デテント応答を確認しました。');
+    showToast(kitBtn.dataset.kitAction, `${appState.system === 'carved-silk' ? 'Carved Silk v2' : 'Litho-Ceramic'} デテント応答を確認しました。`);
     return;
   }
 

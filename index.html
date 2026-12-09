@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/litho-tokens.css?v=8.3">
-  <link rel="stylesheet" href="css/litho-components.css?v=8.3">
-  <link rel="stylesheet" href="css/studio.css?v=8.3">
-  <link rel="stylesheet" href="css/carved-silk.css?v=8.3">
+  <link rel="stylesheet" href="css/litho-tokens.css?v=8.4">
+  <link rel="stylesheet" href="css/litho-components.css?v=8.4">
+  <link rel="stylesheet" href="css/studio.css?v=8.4">
+  <link rel="stylesheet" href="css/carved-silk.css?v=8.4">
 </head>
 <body>
 
@@ -385,7 +385,7 @@
         </div>
         <div class="row">
           <button type="button" class="lc-btn lc-btn-lume" data-kit-action="Primary 実行">Primary 実行</button>
-          <button type="button" class="lc-btn" data-kit-action="Ceramic Plate">Ceramic Plate</button>
+          <button type="button" class="lc-btn" id="kit-plate-btn" data-kit-action="Alabaster Plinth">Alabaster Plinth</button>
           <button type="button" class="lc-btn lc-btn-recess" data-kit-action="Recessed Action">Recessed</button>
           <button type="button" class="lc-btn lc-btn-ghost" data-kit-action="Ghost">Ghost</button>
           <button type="button" class="lc-btn" disabled>Disabled</button>
@@ -397,7 +397,7 @@
           <button type="button" role="radio" aria-checked="false" data-value="Export">Export</button>
         </div>
         <div class="lc-slider-group">
-          <div class="lc-slider-head"><span class="lc-slider-name">Milled Track Slider</span><output class="lc-slider-val">64%</output></div>
+          <div class="lc-slider-head"><span class="lc-slider-name" id="kit-slider-label">Gold-Rail Channel Slider</span><output class="lc-slider-val">64%</output></div>
           <div class="lc-slider-wrap">
             <div class="lc-slider-rail"><div class="lc-slider-fill"></div></div>
             <input class="lc-slider-input" id="kit-slider" type="range" min="0" max="100" step="1" value="64" aria-label="Milled Track Slider">
@@ -409,8 +409,8 @@
 
       <section class="lc-slab lc-plate kit-card">
         <div class="kit-card-head">
-          <h3>Micro-Lume Tiles &amp; Switches</h3>
-          <span class="kit-note">5px Recessed Slit</span>
+          <h3 id="kit-tiles-title">Jewel Socket Tiles &amp; Switches</h3>
+          <span class="kit-note" id="kit-tiles-note">12-Facet Jewel Socket</span>
         </div>
         <div class="lc-tile-grid">
           <button type="button" class="lc-tile" data-standalone-tile data-gem="sapphire" data-on-text="ACTIVE" data-off-text="STANDBY" aria-pressed="true">
@@ -440,12 +440,12 @@
 
       <section class="lc-slab lc-plate kit-card">
         <div class="kit-card-head">
-          <h3>Milled Input &amp; Floating Monolith</h3>
+          <h3 id="kit-input-title">Recessed Input &amp; Monolith</h3>
           <span class="kit-note">Level -1 &amp; Level +2</span>
         </div>
         <div class="lc-slider-group">
           <label class="lc-slider-name" for="kit-input">Device Identifier</label>
-          <input class="lc-input" id="kit-input" type="text" placeholder="LC-NODE-04 / TOKYO" value="LC-9600 / MASTER">
+          <input class="lc-input" id="kit-input" type="text" placeholder="CS-ATELIER-04 / TOKYO" value="CS-9600 / ATELIER">
         </div>
         <div class="row">
           <button type="button" class="lc-btn lc-btn-lume" data-modal-open="monolith-modal">Level +2 モーダルを開く</button>
@@ -596,6 +596,6 @@
   </div>
 </div>
 
-<script type="module" src="js/app.js?v=8.3"></script>
+<script type="module" src="js/app.js?v=8.4"></script>
 </body>
 </html>

@@ -154,6 +154,8 @@ html.is-theme-fade .lc-btn {
     3px 4px 8px rgba(0, 0, 0, 0.68),
     inset 2px 2px 4px rgba(255, 255, 255, 0.085),
     inset -2px -2px 4px rgba(0, 0, 0, 0.42);
+  --lc-groove-lo: rgba(0, 0, 0, 0.56);
+  --lc-groove-hi: rgba(255, 255, 255, 0.09);
 
   /* 3-Layer Micro-Lume Slit Aperture */
   --lc-slit-off-bg: #0C0D0F;
@@ -299,6 +301,8 @@ html.is-theme-fade .lc-btn {
     3px 4px 8px rgba(120, 114, 102, 0.28),
     inset 2px 2px 4px rgba(255, 255, 255, 0.92),
     inset -2px -2px 4px rgba(144, 138, 126, 0.18);
+  --lc-groove-lo: rgba(118, 112, 100, 0.34);
+  --lc-groove-hi: rgba(255, 255, 255, 0.86);
 
   /* 3-Layer Micro-Lume Slit Cavity (Unlit) */
   --lc-slit-off-bg: #CEC9BE;
