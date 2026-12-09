@@ -252,8 +252,8 @@ export function showToast(title, message = '') {
   const toast = document.createElement('div');
   toast.className = 'lc-toast';
   toast.innerHTML = `<span class="lc-slit" data-active="true" aria-hidden="true"></span><div class="lc-toast-txt"><strong></strong><span></span></div>`;
-  toast.querySelector('strong').textContent = title;
-  toast.querySelector('span').textContent = message;
+  toast.querySelector('.lc-toast-txt strong').textContent = title;
+  toast.querySelector('.lc-toast-txt span').textContent = message;
   stack.appendChild(toast);
   while (stack.children.length > 3) stack.firstElementChild.remove();
   window.setTimeout(() => {
@@ -262,16 +262,23 @@ export function showToast(title, message = '') {
   }, 3200);
 }
 
-/* ---------- Global Event Wiring ---------- */
-export function initLithoEngine() {
-  initDials(document);
-  initSliders(document);
-  refreshAllSegmented(document);
+/* ---------- Global Event Wiring (Idempotent — never double-bind) ---------- */
+let globalWired = false;
+let segObserver = null;
+
+export function initLithoEngine(scope = document) {
+  initDials(scope);
+  initSliders(scope);
+  refreshAllSegmented(scope);
 
   if (typeof ResizeObserver === 'function') {
-    const ro = new ResizeObserver(() => refreshAllSegmented(document));
-    document.querySelectorAll('.lc-segmented').forEach((s) => ro.observe(s));
+    if (!segObserver) segObserver = new ResizeObserver(() => refreshAllSegmented(document));
+    scope.querySelectorAll('.lc-segmented').forEach((s) => segObserver.observe(s));
   }
+
+  if (globalWired) return;
+  globalWired = true;
+
   window.addEventListener('resize', () => refreshAllSegmented(document), { passive: true });
   document.fonts?.ready?.then(() => refreshAllSegmented(document)).catch(() => {});
 

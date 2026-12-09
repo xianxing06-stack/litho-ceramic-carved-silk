@@ -249,50 +249,67 @@
 .lc-slider-wrap {
   position: relative;
   height: 26px;
-  display: flex;
-  align-items: center;
-  padding: 0 5px;
   border-radius: var(--lc-r-pill);
   background-color: var(--lc-recess);
   box-shadow: var(--lc-recess-track-shadow);
 }
-/* Inner slim milled rail inside the recessed trough */
+/* Inner slim milled rail centered cleanly inside the pill trough */
 .lc-slider-rail {
-  position: relative;
-  width: 100%;
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 50%;
   height: 4px;
+  transform: translateY(-50%);
   border-radius: var(--lc-r-pill);
   background-color: var(--lc-recess-deep);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
   pointer-events: none;
+  overflow: hidden;
 }
 .lc-slider-fill {
   position: absolute;
   top: 0;
   left: 0;
   bottom: 0;
-  width: var(--lc-pct, 50%);
+  width: calc(11px + (100% - 22px) * var(--lc-ratio, 0.5));
   border-radius: var(--lc-r-pill);
   background: var(--lc-slider-fill);
   box-shadow: var(--lc-slider-fill-shadow);
 }
 .lc-slider-input {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  right: 4px;
+  width: calc(100% - 8px);
   height: 100%;
   margin: 0;
   opacity: 0;
+  -webkit-appearance: none;
+  appearance: none;
   cursor: pointer;
   z-index: 3;
 }
-/* Visual machined ceramic oval pill thumb synced to --lc-pct */
+.lc-slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 34px;
+  height: 18px;
+}
+.lc-slider-input::-moz-range-thumb {
+  width: 34px;
+  height: 18px;
+  border: 0;
+}
+/* Visual machined ceramic oval pill thumb locked 1:1 to input travel (4px inset each side) */
 .lc-slider-thumb {
   position: absolute;
   top: 50%;
-  left: calc(18px + (100% - 36px) * var(--lc-ratio, 0.5));
+  left: calc(21px + (100% - 42px) * var(--lc-ratio, 0.5));
   width: 34px;
-  height: 17px;
+  height: 18px;
   transform: translate(-50%, -50%);
   border-radius: var(--lc-r-pill);
   background: var(--lc-thumb-grad);
@@ -378,6 +395,7 @@
   width: 5px;
   height: 22px;
   flex: none;
+  overflow: hidden;
   border-radius: 99px;
   background-color: var(--lc-slit-off-bg);
   box-shadow: var(--lc-slit-off-shadow);
@@ -605,9 +623,9 @@
   transition: opacity 180ms var(--lc-ease), transform 180ms var(--lc-ease);
 }
 .lc-toast.is-leaving { opacity: 0; transform: translateY(6px); }
-.lc-toast-txt { display: grid; gap: 2px; }
-.lc-toast-txt strong { font: 500 13px/1.3 var(--lc-font-ui); color: var(--lc-text); }
-.lc-toast-txt span { font: 400 12px/1.4 var(--lc-font-ui); color: var(--lc-text-2); }
+.lc-toast-txt { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.lc-toast-txt strong { font: 500 13px/1.3 var(--lc-font-ui); color: var(--lc-text); overflow-wrap: anywhere; }
+.lc-toast-txt span { font: 400 12px/1.45 var(--lc-font-ui); color: var(--lc-text-2); overflow-wrap: anywhere; }
 
 @keyframes lc-pop {
   from { opacity: 0; transform: translateY(6px) scale(0.99); }

@@ -121,8 +121,8 @@ function mountPorcelainTwin() {
   // Remove duplicate IDs inside clone
   clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
   twinSlot.appendChild(clone);
-  // Re-init dials & sliders inside the cloned handset
-  initLithoEngine();
+  // Re-init dials & sliders inside the cloned handset only (without re-binding global events)
+  initLithoEngine(clone);
 }
 mountPorcelainTwin();
 
@@ -285,6 +285,26 @@ document.addEventListener('input', (e) => {
     updateLiveSpec();
   } else if (inp.id === 'kit-slider') {
     logKit(`Ceramic Slider → ${inp.value}%`);
+  }
+});
+
+document.addEventListener('lc:toggle', (e) => {
+  const sw = e.target;
+  const checked = Boolean(e.detail?.checked);
+  const label = sw.getAttribute('aria-label') || 'Switch';
+  const handset = sw.closest('.handset-root');
+  if (handset) {
+    allHandsets().forEach((root) => {
+      if (root === handset) return;
+      const peer = root.querySelector(`.lc-switch[aria-label="${CSS.escape(label)}"]`);
+      if (peer) peer.setAttribute('aria-checked', String(checked));
+    });
+  }
+  if (sw.closest('#view-kit')) {
+    logKit(`Switch ${label} → ${checked ? 'ON' : 'OFF'}`);
+  }
+  if (label === 'Micro-Grain Texture') {
+    document.documentElement.style.setProperty('--lc-grain-opacity', checked ? '' : '0');
   }
 });
 
