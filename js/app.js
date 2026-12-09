@@ -9,7 +9,7 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 /* ---------- Shared System Control State (Synced across Dual Handsets!) ---------- */
 const TAB_PRESETS = {
   General: {
-    dialLabel: 'SYSTEM LEVEL',
+    dialLabel: 'System Level',
     dialVal: 72,
     s1Name: 'Brightness', s1Val: 68,
     s2Name: 'Volume', s2Val: 45,
@@ -21,7 +21,7 @@ const TAB_PRESETS = {
     ]
   },
   Audio: {
-    dialLabel: 'MASTER GAIN',
+    dialLabel: 'Master Gain',
     dialVal: 64,
     s1Name: 'Spatial Depth', s1Val: 74,
     s2Name: 'Sub Balance', s2Val: 52,
@@ -33,7 +33,7 @@ const TAB_PRESETS = {
     ]
   },
   Display: {
-    dialLabel: 'LUMINANCE',
+    dialLabel: 'Luminance',
     dialVal: 80,
     s1Name: 'Contrast', s1Val: 86,
     s2Name: 'Warmth', s2Val: 38,
@@ -47,7 +47,8 @@ const TAB_PRESETS = {
 };
 
 const appState = {
-  theme: 'dark',
+  system: 'carved-silk',
+  theme: 'light',
   lume: 'ice',
   layout: 'dual',
   view: 'control',
@@ -57,8 +58,103 @@ const appState = {
 
 initLithoEngine();
 
-/* ---------- Theme, Lume Accent, Haptics & Studio Views ---------- */
+/* ---------- System, Theme, Lume Accent, Haptics & Studio Views ---------- */
 let themeFadeTimer = 0;
+
+function runSmoothTransition(fn, animate) {
+  if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (typeof document.startViewTransition === 'function') {
+      document.startViewTransition(fn);
+      return;
+    }
+    document.documentElement.classList.add('is-theme-fade');
+    fn();
+    window.clearTimeout(themeFadeTimer);
+    themeFadeTimer = window.setTimeout(() => document.documentElement.classList.remove('is-theme-fade'), 360);
+    return;
+  }
+  fn();
+}
+
+function syncHandsetMetadata() {
+  const isSilk = appState.system === 'carved-silk';
+  const p = $('#handset-primary');
+  const s = $('#handset-secondary');
+  if (p) {
+    p.dataset.system = appState.system;
+    p.dataset.theme = appState.layout === 'dual' ? (isSilk ? 'light' : 'dark') : appState.theme;
+  }
+  if (s) {
+    s.dataset.system = appState.system;
+    s.dataset.theme = isSilk ? 'dark' : 'light';
+  }
+  const cmpLc = $('#compare-lc');
+  const cmpCs = $('#compare-cs');
+  if (cmpLc) { cmpLc.dataset.system = 'litho-ceramic'; cmpLc.dataset.theme = appState.theme; }
+  if (cmpCs) { cmpCs.dataset.system = 'carved-silk'; cmpCs.dataset.theme = appState.theme; }
+
+  const cap1 = $('#handset-primary-cap');
+  const cap2 = $('#handset-secondary-cap');
+  if (cap1) {
+    if (isSilk) {
+      const t1 = p?.dataset.theme === 'dark' ? 'Obsidian · Volcanic Stone & Jet Satin' : 'Alabaster · Warm Limestone & Silk';
+      cap1.textContent = t1;
+    } else {
+      const t1 = p?.dataset.theme === 'light' ? 'Alumina Porcelain · Unglazed Light' : 'SiC Dark · Silicon Carbide';
+      cap1.textContent = t1;
+    }
+  }
+  if (cap2) {
+    cap2.textContent = isSilk ? 'Obsidian · Volcanic Stone & Jet Satin' : 'Alumina Porcelain · Unglazed Light';
+  }
+  const cmpLcCap = $('#compare-lc-cap');
+  const cmpCsCap = $('#compare-cs-cap');
+  if (cmpLcCap) cmpLcCap.textContent = appState.theme === 'light' ? 'System A · Litho-Ceramic (Porcelain)' : 'System A · Litho-Ceramic (SiC Dark)';
+  if (cmpCsCap) cmpCsCap.textContent = appState.theme === 'light' ? 'System B · Carved Silk v2 (Alabaster)' : 'System B · Carved Silk v2 (Obsidian)';
+}
+
+function applySystem(sys, animate = false) {
+  const next = sys === 'litho-ceramic' ? 'litho-ceramic' : 'carved-silk';
+  const changed = appState.system !== next;
+
+  const commit = () => {
+    appState.system = next;
+    const isSilk = next === 'carved-silk';
+    document.documentElement.dataset.system = next;
+
+    $('#studio-brand-name').textContent = isSilk ? 'CARVED SILK v2' : 'LITHO-CERAMIC';
+    $('#studio-brand-sub').textContent = isSilk
+      ? 'ALABASTER · TAUT SATIN · JEWEL SOCKETS'
+      : 'SINTERED CERAMIC · ZERO BLUR · MICRO-LUME';
+    $('#theme-dark-btn').textContent = isSilk ? 'Obsidian' : 'SiC Dark';
+    $('#theme-light-btn').textContent = isSilk ? 'Alabaster' : 'Porcelain';
+    $('#studio-lume-dots').hidden = isSilk;
+
+    $('#v1-eyebrow').textContent = isSilk ? '01 · Carved Silk v2 Mobile Reference' : '01 · Litho-Ceramic Mobile Reference';
+    $('#v1-title').textContent = isSilk ? 'System Control — Alabaster & Obsidian' : 'System Control — SiC Dark & Alumina Porcelain';
+    $('#v1-desc').textContent = isSilk
+      ? '温白石灰岩（Alabaster）と黒曜石（Obsidian）の緻密な石目に、ピンと張ったシルクシャルムーズの滑らかな真珠光沢とジュエルソケットを融合したモバイルリファレンスUIです。左右の端末はリアルタイム同期しています。'
+      : '焼結セラミックの不透明マットサーフェス、エンドミル切削による凹部チャネル、3層構造の精密ロータリーダイヤル、極細マイクロルミ・スリットを実機操作できるリファレンスUIです。左右の端末はリアルタイム同期しています。';
+    $('#v2-title').textContent = isSilk ? 'Carved Silk v2 プリミティブ集' : 'Litho-Ceramic プリミティブ集';
+    $('#spec-title').textContent = isSilk ? 'Carved Silk v2 Architecture' : 'Litho-Ceramic Architecture';
+    $('#spec-dl').innerHTML = isSilk
+      ? '<div><dt>Stone Slab</dt><dd>#F4EFE6 / #1B1A19</dd></div><div><dt>Active Silk</dt><dd>Taut Charmeuse (Zero Wrinkle)</dd></div><div><dt>ON / OFF State</dt><dd>Gemstone / Empty Socket</dd></div><div><dt>Hardware</dt><dd>Brushed Gold · Ruby Needle</dd></div><div><dt>Shadow Depth</dt><dd>Tight 45° Hard Edge</dd></div><div><dt>Backdrop Blur</dt><dd>0 px (Opaque)</dd></div>'
+      : '<div><dt>Level 0 Base Slab</dt><dd>#202124 / #F3F1EB</dd></div><div><dt>Level -1 Recess</dt><dd>#141517 / #E2DFD6</dd></div><div><dt>Level +1 Plate</dt><dd>1px 45° Chamfer</dd></div><div><dt>Micro-Lume</dt><dd>5px Recessed Slit</dd></div><div><dt>Backdrop Blur</dt><dd>0 px (Opaque)</dd></div><div><dt>Motion Curve</dt><dd>0.16, 1, 0.3, 1</dd></div>';
+
+    const sysSeg = $('#studio-sys-seg');
+    if (sysSeg) {
+      sysSeg.querySelectorAll('button').forEach((b) => {
+        b.setAttribute('aria-checked', String(b.dataset.value === next));
+      });
+    }
+    syncHandsetMetadata();
+    updateCodeSnippet();
+    updateLiveSpec();
+    requestAnimationFrame(() => refreshAllSegmented(document));
+  };
+
+  runSmoothTransition(commit, animate && changed);
+}
 
 function applyTheme(theme, animate = false) {
   const next = theme === 'light' ? 'light' : 'dark';
@@ -67,10 +163,7 @@ function applyTheme(theme, animate = false) {
   const commit = () => {
     appState.theme = next;
     document.documentElement.dataset.theme = appState.theme;
-    const primaryHandset = $('#handset-primary');
-    if (primaryHandset) {
-      primaryHandset.dataset.theme = appState.layout === 'dual' ? 'dark' : appState.theme;
-    }
+    syncHandsetMetadata();
     const seg = $('#studio-theme-seg');
     if (seg) {
       seg.querySelectorAll('button').forEach((b) => {
@@ -81,18 +174,7 @@ function applyTheme(theme, animate = false) {
     updateLiveSpec();
   };
 
-  if (animate && changed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    if (typeof document.startViewTransition === 'function') {
-      document.startViewTransition(commit);
-      return;
-    }
-    document.documentElement.classList.add('is-theme-fade');
-    commit();
-    window.clearTimeout(themeFadeTimer);
-    themeFadeTimer = window.setTimeout(() => document.documentElement.classList.remove('is-theme-fade'), 400);
-    return;
-  }
-  commit();
+  runSmoothTransition(commit, animate && changed);
 }
 
 function applyLume(lume) {
@@ -108,42 +190,66 @@ function applyLayout(mode) {
   const specs = $('#stage-specs');
   if (stage) stage.classList.toggle('is-single', appState.layout === 'single');
   if (specs) specs.hidden = appState.layout === 'dual';
-  const primaryHandset = $('#handset-primary');
-  if (primaryHandset) {
-    primaryHandset.dataset.theme = appState.layout === 'dual' ? 'dark' : appState.theme;
-  }
-  const cap = $('#handset-primary-cap');
-  if (cap) cap.textContent = appState.layout === 'dual' ? 'SiC Dark · Silicon Carbide' : (appState.theme === 'dark' ? 'SiC Dark · Silicon Carbide' : 'Alumina Porcelain · Light');
+  syncHandsetMetadata();
   requestAnimationFrame(() => refreshAllSegmented(document));
 }
 
-function showStudioView(id) {
-  const valid = ['control', 'kit', 'desktop'];
-  appState.view = valid.includes(id) ? id : 'control';
+function showStudioView(id, updateHash = false) {
+  const norm = id === 'kit' ? 'components' : id;
+  const valid = ['control', 'compare', 'components', 'desktop'];
+  appState.view = valid.includes(norm) ? norm : 'control';
   $$('[data-studio-view]').forEach((el) => {
     el.hidden = el.dataset.studioView !== appState.view;
   });
   $$('[data-nav-view]').forEach((b) => {
     b.setAttribute('aria-current', b.dataset.navView === appState.view ? 'page' : 'false');
   });
+  if (updateHash && location.hash.slice(1) !== appState.view) {
+    history.replaceState(null, '', '#' + appState.view);
+  }
   requestAnimationFrame(() => refreshAllSegmented(document));
 }
 
-/* ---------- Clone Primary Handset into Synchronized Porcelain Twin ---------- */
-function mountPorcelainTwin() {
+/* ---------- Clone Primary Handset into Dual Twin & Head-to-Head Compare Slots ---------- */
+function cloneHandsetInto(slotSelector, id, system, theme) {
   const primary = $('#handset-primary');
-  const twinSlot = $('#handset-twin-slot');
-  if (!primary || !twinSlot) return;
+  const slot = $(slotSelector);
+  if (!primary || !slot) return null;
   const clone = primary.cloneNode(true);
-  clone.id = 'handset-secondary';
-  clone.dataset.theme = 'light';
-  // Remove duplicate IDs inside clone
+  clone.id = id;
+  clone.dataset.system = system;
+  clone.dataset.theme = theme;
   clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
-  twinSlot.appendChild(clone);
-  // Re-init dials & sliders inside the cloned handset only (without re-binding global events)
+  slot.appendChild(clone);
   initLithoEngine(clone);
+  return clone;
 }
-mountPorcelainTwin();
+cloneHandsetInto('#handset-twin-slot', 'handset-secondary', 'carved-silk', 'dark');
+cloneHandsetInto('#compare-lc-slot', 'compare-lc', 'litho-ceramic', 'light');
+cloneHandsetInto('#compare-cs-slot', 'compare-cs', 'carved-silk', 'light');
+
+/* ---------- Pointer-Reactive Taut Silk Charmeuse Shimmer (GPU-light, zero wrinkles) ---------- */
+let shimmerRaf = 0;
+let shimmerEvt = null;
+document.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') return;
+  const host = e.target.closest?.('[data-system="carved-silk"] .lc-dial-puck, [data-system="carved-silk"] .lc-tile[aria-pressed="true"], [data-system="carved-silk"] .lc-segmented-thumb');
+  if (!host) return;
+  shimmerEvt = { host, x: e.clientX, y: e.clientY };
+  if (shimmerRaf) return;
+  shimmerRaf = requestAnimationFrame(() => {
+    shimmerRaf = 0;
+    if (!shimmerEvt) return;
+    const { host: el, x, y } = shimmerEvt;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const rx = Math.max(0, Math.min(1, (x - r.left) / r.width));
+    const ry = Math.max(0, Math.min(1, (y - r.top) / r.height));
+    el.style.setProperty('--cs-shimmer-x', `${(rx * 100).toFixed(1)}%`);
+    el.style.setProperty('--cs-shimmer-y', `${(ry * 100).toFixed(1)}%`);
+    el.style.setProperty('--cs-shimmer-pos', `${(25 + rx * 50).toFixed(1)}% ${(25 + ry * 50).toFixed(1)}%`);
+  });
+}, { passive: true });
 
 /* ---------- Synchronized Handset Rendering & Events ---------- */
 const allHandsets = () => $$('.handset-root');
@@ -282,8 +388,12 @@ function updateLiveSpec() {
   syncDesktopFromGeneral();
 }
 
-// Wire synchronized interactions across both Dark & Light handsets
+// Wire synchronized interactions across ALL handsets (Dual & Compare)
 document.addEventListener('lc:select', (e) => {
+  if (e.target.id === 'studio-sys-seg') {
+    applySystem(e.detail.value, true);
+    return;
+  }
   if (e.target.id === 'studio-theme-seg') {
     applyTheme(e.detail.value, true);
     return;
@@ -403,7 +513,7 @@ document.addEventListener('click', (e) => {
   const navBtn = e.target.closest('[data-nav-view]');
   if (navBtn) {
     triggerDetent('normal');
-    showStudioView(navBtn.dataset.navView);
+    showStudioView(navBtn.dataset.navView, true);
     return;
   }
 
@@ -526,28 +636,31 @@ function logKit(msg) {
   if (el) el.textContent = `#${String(kitCount).padStart(2, '0')} · ${msg}`;
 }
 
-const CSS_SNIPPET = `/* Litho-Ceramic Core Tokens (SiC Dark & Alumina Porcelain) */
-[data-theme="dark"] {
+const SNIPPET_LC = `/* Litho-Ceramic Core Tokens (SiC Dark & Alumina Porcelain) */
+[data-system="litho-ceramic"][data-theme="dark"] {
   --lc-slab-grad: linear-gradient(155deg, #27282C 0%, #202124 46%, #191A1D 100%);
   --lc-recess: #141517;
-  --lc-plate-grad: linear-gradient(158deg, #2E3035 0%, #232528 62%, #1E2023 100%);
   --lc-lume: #6CCBFF;
   --lc-lume-core: #EFFAFF;
-}
-[data-theme="light"] {
-  --lc-slab-grad: linear-gradient(155deg, #F8F6F1 0%, #F3F1EB 48%, #ECE9E0 100%);
-  --lc-recess: #E2DFD6;
-  --lc-plate-grad: linear-gradient(158deg, #FCFBF8 0%, #F5F3ED 62%, #EFECE4 100%);
-  --lc-lume: #2196F3;
+}`;
+const SNIPPET_CS = `/* Carved Silk v2 Tokens (Alabaster & Obsidian · Taut Satin · Jewel Sockets) */
+[data-system="carved-silk"][data-theme="light"] {
+  --lc-slab-grad: linear-gradient(155deg, #FAF7F0 0%, #F3EEE4 50%, #EAE3D5 100%);
+  --cs-silk-base: #F6F0E4; /* Taut Charmeuse — zero wrinkles */
+  --cs-gold: #B08A4B;      /* Hairline brushed gold bezel */
+  --cs-socket-bg: #E2DACB; /* Empty stone socket when OFF */
 }`;
 
-const snippetEl = $('#kit-code-snippet');
-if (snippetEl) snippetEl.textContent = CSS_SNIPPET;
+function updateCodeSnippet() {
+  const snippetEl = $('#kit-code-snippet');
+  if (snippetEl) snippetEl.textContent = appState.system === 'carved-silk' ? SNIPPET_CS : SNIPPET_LC;
+}
 
 $('#kit-copy-btn')?.addEventListener('click', async () => {
+  const text = appState.system === 'carved-silk' ? SNIPPET_CS : SNIPPET_LC;
   try {
-    await navigator.clipboard.writeText(CSS_SNIPPET);
-    showToast('トークンをコピーしました', 'css/litho-tokens.css の基本定義をクリップボードへ保存しました。');
+    await navigator.clipboard.writeText(text);
+    showToast('トークンをコピーしました', `${appState.system === 'carved-silk' ? 'Carved Silk v2' : 'Litho-Ceramic'} の基本定義を保存しました。`);
   } catch {
     showToast('コピー完了', 'スニペットを選択してコピーできます。');
   }
@@ -558,10 +671,13 @@ $('#modal-confirm-btn')?.addEventListener('click', () => {
   showToast('設定を適用しました', 'Level +2 浮遊モノリスからシステム設定を更新しました。');
 });
 
+window.addEventListener('hashchange', () => showStudioView(location.hash.slice(1)));
+
 /* ---------- Initial Boot ---------- */
 applyLume('ice');
-applyTheme('dark');
+applySystem('carved-silk');
+applyTheme('light');
 applyLayout('dual');
 renderHandsetTab('General');
 renderHandsetDock('Controls');
-showStudioView('control');
+showStudioView(location.hash.slice(1) || 'control');

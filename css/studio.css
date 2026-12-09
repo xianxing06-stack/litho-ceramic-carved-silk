@@ -89,10 +89,14 @@
   align-items: center;
   gap: 10px;
 }
-.studio-seg {
-  min-width: 176px;
+.studio-sys-seg {
+  min-width: 196px;
 }
-.studio-seg > button { min-height: 28px; font-size: 12px; padding: 0 12px; }
+.studio-sys-seg > button { min-height: 28px; font-size: 12px; padding: 0 11px; }
+.studio-seg {
+  min-width: 168px;
+}
+.studio-seg > button { min-height: 28px; font-size: 12px; padding: 0 11px; }
 
 .lume-dots {
   display: inline-flex;
@@ -203,7 +207,9 @@
   justify-items: stretch;
   gap: 14px;
 }
-#handset-twin-slot {
+#handset-twin-slot,
+#compare-lc-slot,
+#compare-cs-slot {
   width: 100%;
   min-width: 0;
 }
@@ -624,13 +630,13 @@
   .studio-nav {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
   }
   .studio-nav button {
     min-height: 34px;
-    padding: 0 6px;
-    font-size: 11.5px;
+    padding: 0 4px;
+    font-size: 11px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -641,8 +647,10 @@
     justify-content: space-between;
     gap: 8px;
   }
-  .studio-seg { min-width: 0; flex: 1 1 140px; }
-  .studio-seg > button { padding: 0 8px; font-size: 11.5px; }
+  .studio-sys-seg { min-width: 0; flex: 1.25 1 170px; }
+  .studio-seg { min-width: 0; flex: 0.9 1 124px; }
+  .studio-sys-seg > button,
+  .studio-seg > button { padding: 0 6px; font-size: 10.5px; }
   .haptic-btn { padding: 0 10px; font-size: 10.5px; }
   .studio-main {
     width: calc(100% - 24px);

@@ -1,0 +1,559 @@
+/* ==========================================================================
+   CARVED SILK v2 — Alabaster & Obsidian Stone · Taut Silk Charmeuse · Jewel Sockets
+   Hermetically scoped to [data-system="carved-silk"] so Litho-Ceramic stays 100% pure.
+
+   Design Principles:
+     1. Alabaster (warm ivory limestone) & Obsidian (deep matte volcanic stone) with
+        delicate organic mineral veining.
+     2. Taut Silk Charmeuse Shimmer (ZERO fabric wrinkles, ZERO carbon twill grid!):
+        Broad, smooth diagonal pearlescent satin sheen applied ONLY to the dial face,
+        active segmented tab, and ON-state tiles (gliding gently with pointer movement).
+     3. ON vs OFF Material Contrast:
+        ON  = Taut silk satin shimmer + faceted gemstone (sapphire/ruby/emerald/citrine)
+              in a hairline brushed-gold bezel collar.
+        OFF = Pure unglazed matte stone + empty carved circular stone socket (zero glow).
+     4. Tightened Architectural Shadows: Blur radius cut by >50% vs soft neumorphism
+        for crisp 45° stone thickness and hard mineral edges.
+     5. Obsidian Restraint: No thick gold frames across every tile — hairline champagne
+        chamfer on active states; bold gold bezel reserved strictly for primary actions.
+   ========================================================================== */
+
+/* ---------- 1. Obsidian (Dark Mode) — Deep Matte Volcanic Stone + Jet Satin ---------- */
+[data-system="carved-silk"],
+[data-system="carved-silk"][data-theme="dark"] {
+  --lc-studio: #0B0A0A;
+  --lc-studio-2: #121110;
+  --lc-studio-line: rgba(235, 222, 198, 0.08);
+
+  --lc-slab: #1B1A19;
+  --lc-slab-hi: #21201E;
+  --lc-slab-lo: #151413;
+  --lc-slab-grad: linear-gradient(155deg, #21201E 0%, #1A1918 52%, #141312 100%);
+
+  --lc-recess: #111010;
+  --lc-recess-deep: #0B0A0A;
+  --lc-recess-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.86),
+    inset 0 1px 1px rgba(0, 0, 0, 0.94),
+    inset 0 -1px 0 rgba(255, 245, 228, 0.08);
+  --lc-recess-track-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.88),
+    inset 0 1px 1px rgba(0, 0, 0, 0.95),
+    inset 0 -1px 0 rgba(255, 245, 228, 0.075);
+
+  /* Matte Stone Plate (OFF tiles & secondary plates — tightened hard architectural shadow) */
+  --lc-plate: #22201F;
+  --lc-plate-grad: linear-gradient(158deg, #262423 0%, #1F1D1C 62%, #1A1918 100%);
+  --lc-plate-hover: linear-gradient(158deg, #2B2927 0%, #232120 62%, #1E1C1B 100%);
+  --lc-plate-active: linear-gradient(158deg, #1B1A19 0%, #232120 100%);
+  --lc-plate-shadow:
+    inset 1px 1px 0 rgba(255, 244, 224, 0.12),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.65),
+    2px 4px 8px -2px rgba(0, 0, 0, 0.72),
+    0 1px 2px rgba(0, 0, 0, 0.76);
+  --lc-plate-shadow-pressed:
+    inset 0 1px 2px rgba(0, 0, 0, 0.78),
+    inset 0 -1px 0 rgba(255, 244, 224, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.60);
+
+  /* Taut Jet-Black Silk Charmeuse (ZERO wrinkles, broad smooth diagonal satin shimmer) */
+  --cs-silk-base: #1A1918;
+  --cs-silk-sheen-1: rgba(236, 224, 204, 0.17);
+  --cs-silk-sheen-2: rgba(255, 248, 236, 0.24);
+  --cs-silk-sheen-3: rgba(214, 186, 138, 0.09);
+  --cs-silk-edge-dark: rgba(6, 5, 5, 0.34);
+
+  /* Brushed Champagne-Gold Hardware */
+  --cs-gold: #CCA96E;
+  --cs-gold-hi: #EAD3A2;
+  --cs-gold-lo: #8B6C3B;
+  --cs-gold-hairline: rgba(208, 174, 114, 0.44);
+  --cs-gold-rim: rgba(216, 184, 126, 0.68);
+  --cs-gold-grad: linear-gradient(142deg, #F0DCAD 0%, #C8A262 42%, #8A6B39 76%, #DFC38C 100%);
+
+  /* Tightened Sculpted Dial Geometry (blur cut >50% for crisp stone thickness) */
+  --lc-dial-outer-grad: linear-gradient(148deg, #2A2826 0%, #1E1C1B 50%, #151413 100%);
+  --lc-dial-outer-shadow:
+    inset 1px 1px 0 rgba(255, 245, 226, 0.18),
+    inset -1px -1px 1px rgba(0, 0, 0, 0.80),
+    5px 8px 14px -2px rgba(0, 0, 0, 0.78),
+    0 2px 4px rgba(0, 0, 0, 0.72);
+  --lc-dial-trench: #181716;
+  --lc-dial-trench-shadow:
+    inset 2px 3px 6px rgba(0, 0, 0, 0.80),
+    inset -1px -1px 3px rgba(255, 245, 226, 0.06);
+  --lc-dial-puck-shadow:
+    inset 1px 1px 0 rgba(255, 244, 224, 0.16),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.75),
+    3px 5px 10px -1px rgba(0, 0, 0, 0.78),
+    0 1px 2px rgba(0, 0, 0, 0.85);
+  --lc-dial-tick-off: rgba(235, 224, 204, 0.22);
+
+  /* Ruby-Inlaid Gold Pointer Needle */
+  --lc-dial-notch-bg: linear-gradient(180deg, #E85A6C 0%, #AE1F35 65%, #781022 100%);
+  --lc-dial-notch-shadow:
+    0 0 0 1px #D8B77C,
+    0 2px 4px rgba(0, 0, 0, 0.72);
+
+  /* Slider Gold Fill & Stone Thumb */
+  --lc-slider-fill: linear-gradient(90deg, #8B6C3B 0%, #D9BA82 100%);
+  --lc-slider-fill-shadow: inset 0 1px 0 rgba(255, 246, 226, 0.35);
+  --lc-thumb-grad: linear-gradient(155deg, #322F2D 0%, #1F1D1C 100%);
+  --lc-thumb-shadow:
+    inset 1px 1px 0 rgba(255, 245, 228, 0.20),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.72),
+    2px 3px 6px rgba(0, 0, 0, 0.74),
+    0 1px 2px rgba(0, 0, 0, 0.82);
+
+  /* Empty Carved Stone Socket (OFF state — zero emission!) */
+  --cs-socket-bg: #121110;
+  --cs-socket-shadow:
+    inset 1.5px 2px 4px rgba(0, 0, 0, 0.92),
+    inset -1px -1px 0 rgba(255, 244, 224, 0.09);
+
+  /* Override Lume tokens to Brushed Gold for shared controls */
+  --lc-lume-core: #F4E2B8;
+  --lc-lume: #CCA96E;
+  --lc-lume-deep: #96743E;
+  --lc-lume-glow: rgba(204, 169, 110, 0.34);
+  --lc-lume-glow-soft: rgba(204, 169, 110, 0.14);
+  --lc-lume-text: #D9BA82;
+
+  /* Pill shadow tightened */
+  --lc-pill-shadow:
+    inset 1px 1px 0 rgba(255, 245, 226, 0.22),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.58),
+    1px 2px 4px rgba(0, 0, 0, 0.62);
+
+  --lc-monolith-grad: linear-gradient(160deg, #262422 0%, #1B1A19 100%);
+  --lc-monolith-shadow:
+    inset 1px 1px 0 rgba(255, 244, 224, 0.16),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.75),
+    0 14px 28px -8px rgba(0, 0, 0, 0.86),
+    0 4px 8px rgba(0, 0, 0, 0.68);
+
+  --lc-seam: rgba(0, 0, 0, 0.68);
+  --lc-seam-hi: rgba(255, 244, 224, 0.08);
+  --lc-line: rgba(235, 222, 198, 0.09);
+  --lc-line-strong: rgba(235, 222, 198, 0.18);
+
+  --lc-text: #F2ECE0;
+  --lc-text-2: #B8B0A2;
+  --lc-text-3: #8F877B;
+  --lc-icon: #D9D1C3;
+  --lc-icon-muted: #8C8478;
+
+  /* Subtle dark obsidian volcanic veining SVG */
+  --cs-vein-svg: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'><g fill='none' stroke-linecap='round'><path d='M-10 78 C 52 64, 96 112, 168 94 S 276 38, 370 62' stroke='%23080707' stroke-width='1.5' stroke-opacity='0.55'/><path d='M-10 79 C 52 65, 96 113, 168 95 S 276 39, 370 63' stroke='%23f0e2c8' stroke-width='0.6' stroke-opacity='0.06'/><path d='M24 370 C 66 292, 134 268, 198 208 S 298 158, 372 182' stroke='%23080707' stroke-width='1.2' stroke-opacity='0.48'/><path d='M25 370 C 67 292, 135 268, 199 208 S 299 158, 373 182' stroke='%23f0e2c8' stroke-width='0.5' stroke-opacity='0.05'/><path d='M110 -12 C 138 56, 118 118, 174 156 S 262 246, 240 372' stroke='%23080707' stroke-width='1' stroke-opacity='0.36'/></g></svg>");
+  --cs-vein-opacity: 0.72;
+
+  /* Device Chassis Bezel — Dark Brushed Champagne-Bronze */
+  --lc-bezel-outer: linear-gradient(145deg, #4B453A 0%, #1C1A17 50%, #37322A 100%);
+  --lc-bezel-shadow:
+    0 24px 52px -12px rgba(0, 0, 0, 0.85),
+    0 8px 18px rgba(0, 0, 0, 0.65),
+    inset 0 1px 1px rgba(244, 226, 184, 0.24);
+
+  --cs-font-serif: 'Cormorant Garamond', 'Shippori Mincho', Georgia, serif;
+  color-scheme: dark;
+}
+
+/* ---------- 2. Alabaster (Light Mode) — Warm Ivory Limestone + Pearl Satin ---------- */
+[data-system="carved-silk"][data-theme="light"] {
+  --lc-studio: #ECE7DC;
+  --lc-studio-2: #E4DDD0;
+  --lc-studio-line: rgba(94, 78, 52, 0.12);
+
+  --lc-slab: #F4EFE6;
+  --lc-slab-hi: #FAF7F0;
+  --lc-slab-lo: #EBE4D7;
+  --lc-slab-grad: linear-gradient(155deg, #FAF7F0 0%, #F3EEE4 50%, #EAE3D5 100%);
+
+  --lc-recess: #E5DEC9;
+  --lc-recess-deep: #D9D0BD;
+  --lc-recess-shadow:
+    inset 0 2px 4px rgba(96, 82, 58, 0.24),
+    inset 0 1px 1px rgba(78, 66, 46, 0.22),
+    inset 0 -1px 0 rgba(255, 253, 248, 0.95);
+  --lc-recess-track-shadow:
+    inset 0 2px 3px rgba(96, 82, 58, 0.28),
+    inset 0 1px 1px rgba(78, 66, 46, 0.24),
+    inset 0 -1px 0 rgba(255, 253, 248, 0.92);
+
+  /* Matte Alabaster Stone Plate (OFF tiles — tightened hard edge shadows) */
+  --lc-plate: #F7F3EA;
+  --lc-plate-grad: linear-gradient(158deg, #FCF9F2 0%, #F4EFE5 64%, #EDE6D9 100%);
+  --lc-plate-hover: linear-gradient(158deg, #FFFDF8 0%, #F8F4EB 64%, #F1EBDF 100%);
+  --lc-plate-active: linear-gradient(158deg, #EDE6D9 0%, #F7F3EA 100%);
+  --lc-plate-shadow:
+    inset 1px 1px 0 #FFFFFF,
+    inset -1px -1px 0 rgba(108, 92, 66, 0.18),
+    2px 4px 7px -2px rgba(84, 70, 48, 0.18),
+    0 1px 2px rgba(84, 70, 48, 0.12);
+  --lc-plate-shadow-pressed:
+    inset 0 1px 2px rgba(84, 70, 48, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.90),
+    0 1px 2px rgba(84, 70, 48, 0.10);
+
+  /* Taut Ivory-Pearl Silk Charmeuse (ZERO wrinkles, luminous diagonal pearl sheen visible against ivory stone) */
+  --cs-silk-base: #F6EFE2;
+  --cs-silk-sheen-1: rgba(255, 255, 255, 0.72);
+  --cs-silk-sheen-2: rgba(255, 255, 255, 0.98);
+  --cs-silk-sheen-3: rgba(212, 188, 146, 0.28);
+  --cs-silk-edge-dark: rgba(164, 142, 108, 0.22);
+
+  /* Brushed Champagne-Gold Hardware */
+  --cs-gold: #B08A4B;
+  --cs-gold-hi: #E5CA94;
+  --cs-gold-lo: #7D5E2C;
+  --cs-gold-hairline: rgba(176, 138, 75, 0.56);
+  --cs-gold-rim: rgba(176, 138, 75, 0.80);
+  --cs-gold-grad: linear-gradient(142deg, #EFE0BA 0%, #C29C5D 44%, #8B6A34 78%, #DFC48E 100%);
+
+  /* Tightened Sculpted Alabaster Dial Geometry (blur cut >50%) */
+  --lc-dial-outer-grad: linear-gradient(148deg, #FDFBF6 0%, #F3EDE1 50%, #E7DFD0 100%);
+  --lc-dial-outer-shadow:
+    inset 1.5px 1.5px 0 #FFFFFF,
+    inset -1px -1px 1px rgba(108, 92, 66, 0.22),
+    4px 7px 12px -2px rgba(86, 72, 50, 0.22),
+    -2px -3px 6px rgba(255, 255, 255, 0.80),
+    0 2px 3px rgba(86, 72, 50, 0.14);
+  --lc-dial-trench: #ECE5D7;
+  --lc-dial-trench-shadow:
+    inset 1.5px 2.5px 5px rgba(96, 80, 56, 0.20),
+    inset -1px -1px 3px rgba(255, 255, 255, 0.92);
+  --lc-dial-puck-shadow:
+    inset 1px 1px 0 #FFFFFF,
+    inset -1px -1px 0 rgba(108, 92, 66, 0.18),
+    2px 4px 8px -1px rgba(86, 72, 50, 0.22),
+    0 1px 2px rgba(86, 72, 50, 0.16);
+  --lc-dial-tick-off: rgba(108, 94, 72, 0.34);
+
+  /* Ruby-Inlaid Gold Pointer Needle */
+  --lc-dial-notch-bg: linear-gradient(180deg, #D94658 0%, #A31A2E 68%, #700E1D 100%);
+  --lc-dial-notch-shadow:
+    0 0 0 1px #C5A060,
+    0 2px 3px rgba(86, 70, 48, 0.32);
+
+  /* Slider Gold Fill & Alabaster Thumb */
+  --lc-slider-fill: linear-gradient(90deg, #B59258 0%, #D9BC84 100%);
+  --lc-slider-fill-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.65);
+  --lc-thumb-grad: linear-gradient(155deg, #FFFFFF 0%, #EFE9DC 100%);
+  --lc-thumb-shadow:
+    inset 1px 1px 0 #FFFFFF,
+    inset -1px -1px 0 rgba(108, 92, 66, 0.22),
+    2px 3px 5px rgba(86, 72, 50, 0.22),
+    0 1px 2px rgba(86, 72, 50, 0.16);
+
+  /* Empty Carved Alabaster Socket (OFF state — zero glow!) */
+  --cs-socket-bg: #E2DACB;
+  --cs-socket-shadow:
+    inset 1.5px 2px 3.5px rgba(96, 82, 58, 0.34),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.94);
+
+  --lc-lume-core: #E5CA94;
+  --lc-lume: #A67E3E;
+  --lc-lume-deep: #7A5A26;
+  --lc-lume-glow: rgba(166, 126, 62, 0.26);
+  --lc-lume-glow-soft: rgba(166, 126, 62, 0.12);
+  --lc-lume-text: #8A6529;
+
+  --lc-pill-shadow:
+    inset 1px 1px 0 #FFFFFF,
+    inset -1px -1px 0 rgba(108, 92, 66, 0.14),
+    1px 2px 4px rgba(86, 72, 50, 0.16);
+
+  --lc-monolith-grad: linear-gradient(160deg, #FCF9F3 0%, #F1EAE0 100%);
+  --lc-monolith-shadow:
+    inset 1px 1px 0 #FFFFFF,
+    inset -1px -1px 0 rgba(108, 92, 66, 0.18),
+    0 14px 28px -8px rgba(78, 66, 46, 0.26),
+    0 4px 8px rgba(78, 66, 46, 0.14);
+
+  --lc-seam: rgba(108, 92, 66, 0.16);
+  --lc-seam-hi: rgba(255, 255, 255, 0.94);
+  --lc-line: rgba(94, 78, 52, 0.11);
+  --lc-line-strong: rgba(94, 78, 52, 0.22);
+
+  --lc-text: #221E19;
+  --lc-text-2: #585046;
+  --lc-text-3: #6C6356;
+  --lc-icon: #352F27;
+  --lc-icon-muted: #72695D;
+
+  /* Delicate warm-ivory alabaster limestone veining SVG */
+  --cs-vein-svg: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'><g fill='none' stroke-linecap='round'><path d='M-12 92 C 58 76, 102 126, 174 104 S 280 42, 372 68' stroke='%23b5a489' stroke-width='1.4' stroke-opacity='0.28'/><path d='M-12 93 C 58 77, 102 127, 174 105 S 280 43, 372 69' stroke='%23ffffff' stroke-width='0.7' stroke-opacity='0.45'/><path d='M18 372 C 74 294, 140 264, 206 206 S 304 152, 374 176' stroke='%23a89578' stroke-width='1.1' stroke-opacity='0.22'/><path d='M124 -10 C 150 54, 128 118, 184 158 S 266 250, 244 374' stroke='%23b5a489' stroke-width='0.9' stroke-opacity='0.18'/></g></svg>");
+  --cs-vein-opacity: 0.90;
+
+  /* Device Chassis Bezel — Warm Brushed Champagne-Silver */
+  --lc-bezel-outer: linear-gradient(145deg, #DDD5C5 0%, #AFA38E 48%, #E5DEC9 100%);
+  --lc-bezel-shadow:
+    0 24px 50px -12px rgba(78, 66, 46, 0.28),
+    0 8px 18px rgba(78, 66, 46, 0.16),
+    inset 0 1px 1px rgba(255, 254, 248, 0.90);
+
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   3. HERMETIC COMPONENT SCOPE — stops cleanly at [data-system="litho-ceramic"]
+   ========================================================================== */
+@scope ([data-system="carved-silk"]) to ([data-system="litho-ceramic"]) {
+
+  /* Base Slab: Delicate Mineral Veining on Pure Alabaster / Obsidian Stone (keep micro-grain subtle on ::before!) */
+  .lc-slab {
+    background-image: var(--cs-vein-svg), var(--lc-slab-grad);
+    background-size: 360px 360px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+  }
+  .lc-slab::before {
+    background-image: var(--lc-grain-svg);
+    background-size: 128px 128px;
+    opacity: var(--lc-grain-opacity);
+  }
+
+  /* Editorial Serif Typography (with strict tabular-nums on numeric readouts) */
+  .app-title,
+  .view-head h1,
+  .kit-card h3,
+  .lc-modal-title,
+  .lc-segmented > button,
+  .lc-slider-name,
+  .lc-tile-title,
+  .lc-dial-value,
+  .lc-dial-label,
+  .phone-metric {
+    font-family: var(--cs-font-serif);
+    font-variant-numeric: tabular-nums;
+  }
+  .app-title { font-size: 20px; font-weight: 600; letter-spacing: 0.01em; }
+  .lc-segmented > button { font-size: 14.5px; font-weight: 500; letter-spacing: 0.015em; }
+  .lc-slider-name { font-size: 15px; font-weight: 500; }
+  .lc-slider-val { font-family: var(--cs-font-serif); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .lc-tile-title { font-size: 16px; font-weight: 600; letter-spacing: 0.01em; }
+  .lc-dial-value { font-size: 46px; font-weight: 500; letter-spacing: -0.02em; }
+  .lc-dial-label { font-style: italic; font-size: 13px; text-transform: none; letter-spacing: 0.02em; }
+
+  /* ---------- Taut Silk Charmeuse Surface Mixin (ZERO wrinkles, smooth diagonal shimmer) ---------- */
+  /* Applied ONLY to: 1) Dial Center Face, 2) Active Segmented Pill, 3) ON-state Feature Tiles */
+  .lc-dial-puck,
+  .lc-segmented-thumb,
+  .lc-tile[aria-pressed="true"] {
+    background-color: var(--cs-silk-base);
+    background-image:
+      linear-gradient(
+        var(--cs-shimmer-angle, 128deg),
+        var(--cs-silk-edge-dark) 0%,
+        transparent 18%,
+        var(--cs-silk-sheen-1) 36%,
+        var(--cs-silk-sheen-2) 48%,
+        var(--cs-silk-sheen-1) 60%,
+        var(--cs-silk-sheen-3) 78%,
+        var(--cs-silk-edge-dark) 100%
+      ),
+      radial-gradient(
+        130% 110% at var(--cs-shimmer-x, 30%) var(--cs-shimmer-y, 24%),
+        var(--cs-silk-sheen-1) 0%,
+        transparent 62%
+      );
+    background-size: 150% 150%, 100% 100%;
+    background-position: var(--cs-shimmer-pos, 42% 38%), center;
+    transition:
+      background-position 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform var(--lc-dur-fast) var(--lc-ease),
+      box-shadow var(--lc-dur-fast) var(--lc-ease);
+  }
+
+  /* ---------- Segmented Control: Stone Trough + Taut Silk Pill + Gold Hairline ---------- */
+  .lc-segmented {
+    border-radius: 12px;
+    padding: 4px;
+  }
+  .lc-segmented-thumb {
+    top: 4px;
+    bottom: 4px;
+    border-radius: 9px;
+    box-shadow:
+      var(--lc-pill-shadow),
+      inset 0 0 0 1px var(--cs-gold-hairline);
+  }
+  .lc-segmented-thumb::after {
+    height: 2px;
+    width: 42%;
+    bottom: 0;
+    background: var(--cs-gold-grad);
+    box-shadow: none;
+  }
+  .lc-segmented > button { border-radius: 9px; }
+
+  /* ---------- Hero Rotary Dial: Stone Ring + Gold Bezel + Taut Silk Face + Ruby Needle ---------- */
+  .lc-dial-ticks .tick-halo { display: none; }
+  .lc-dial-ticks .tick { stroke-width: 1.25; }
+  .lc-dial-ticks .tick.is-major { stroke-width: 1.65; }
+  .lc-dial-ticks .tick.is-lit { stroke: var(--cs-gold); }
+  .lc-dial-ticks .tick.is-lit.is-major { stroke: var(--cs-gold-hi); }
+
+  /* Hairline Brushed Gold Bezel framing the taut-silk dial face */
+  .lc-dial-puck {
+    width: 71%;
+    height: 71%;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 250, 238, 0.35),
+      0 0 0 3px var(--cs-gold),
+      0 0 0 4px var(--cs-gold-lo),
+      3px 5px 10px -1px rgba(0, 0, 0, 0.32);
+  }
+  .lc-dial-rotor { z-index: 3; }
+  /* Precision Crimson-Ruby & Gold Pointer Needle extending cleanly toward the bezel ticks */
+  .lc-dial-notch {
+    top: -5px;
+    width: 5px;
+    height: 24px;
+    border-radius: 99px;
+    background: var(--lc-dial-notch-bg);
+    box-shadow: var(--lc-dial-notch-shadow);
+  }
+
+  /* ---------- Sliders: Carved Stone Channel + Gold Rod + Gold-Notched Stone Thumb ---------- */
+  .lc-slider-rail { height: 3.5px; }
+  .lc-slider-thumb {
+    width: 34px;
+    height: 18px;
+  }
+  .lc-slider-thumb::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: 8px;
+    transform: translate(-50%, -50%);
+    border-radius: 99px;
+    background: var(--cs-gold-grad);
+  }
+
+  /* ---------- 2x2 Feature Tiles: ON = Taut Silk + Hairline Gold + Faceted Gemstone | OFF = Matte Stone + Empty Socket ---------- */
+  .lc-tile {
+    border-radius: 12px;
+    min-height: 62px;
+    padding: 11px 14px;
+  }
+  /* Hide left icon inside Carved Silk tiles? Keep crisp minimal editorial layout matching reference! */
+  .lc-tile .lc-tile-icon {
+    display: none;
+  }
+  /* ON Tile: Taut silk shimmer + refined 1px hairline gold chamfer (NO thick garish gold frames!) */
+  .lc-tile[aria-pressed="true"] {
+    box-shadow:
+      var(--lc-plate-shadow),
+      inset 0 0 0 1px var(--cs-gold-hairline);
+  }
+  /* OFF Tile: Pure matte unglazed stone (zero silk sheen, zero gold border!) */
+  .lc-tile[aria-pressed="false"] {
+    background: var(--lc-plate-grad);
+    box-shadow: var(--lc-plate-shadow);
+  }
+
+  /* Transform .lc-slit inside Carved Silk into a Circular Stone Jewel Socket! */
+  .lc-tile .lc-slit {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--cs-socket-bg);
+    box-shadow: var(--cs-socket-shadow);
+    overflow: visible;
+    transition: transform var(--lc-dur-fast) var(--lc-ease), box-shadow var(--lc-dur-fast) var(--lc-ease);
+  }
+
+  /* ON State: Faceted Cabochon Gemstone nestled inside hairline gold bezel collar */
+  .lc-tile[aria-pressed="true"] .lc-slit,
+  .lc-tile .lc-slit[data-active="true"] {
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.52),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.58),
+      0 0 0 1.5px var(--cs-gold),
+      0 0 0 2.5px rgba(0, 0, 0, 0.28),
+      0 2px 4px rgba(0, 0, 0, 0.30);
+    /* Default Gemstone: Royal Sapphire (Focus) */
+    background:
+      radial-gradient(circle at 34% 30%, rgba(220, 240, 255, 0.85) 0%, rgba(120, 180, 255, 0.32) 22%, transparent 45%),
+      radial-gradient(circle at 66% 72%, rgba(86, 152, 255, 0.42) 0%, transparent 48%),
+      radial-gradient(circle at 50% 50%, #2B62C4 0%, #173A82 65%, #0B1E4A 100%);
+  }
+
+  /* Tile 2 (Haptics / Ruby Gemstone) */
+  .lc-tile[data-tile-idx="2"][aria-pressed="true"] .lc-slit,
+  .lc-tile[data-gem="ruby"][aria-pressed="true"] .lc-slit {
+    background:
+      radial-gradient(circle at 34% 30%, rgba(255, 224, 232, 0.88) 0%, rgba(255, 118, 144, 0.34) 22%, transparent 45%),
+      radial-gradient(circle at 66% 72%, rgba(242, 92, 118, 0.42) 0%, transparent 48%),
+      radial-gradient(circle at 50% 50%, #C4223E 0%, #8A1228 65%, #4A0714 100%);
+  }
+
+  /* Tile 1 (Sync / Emerald Gemstone when ON) */
+  .lc-tile[data-tile-idx="1"][aria-pressed="true"] .lc-slit,
+  .lc-tile[data-gem="emerald"][aria-pressed="true"] .lc-slit {
+    background:
+      radial-gradient(circle at 34% 30%, rgba(220, 255, 240, 0.85) 0%, rgba(92, 224, 168, 0.32) 22%, transparent 45%),
+      radial-gradient(circle at 66% 72%, rgba(68, 198, 142, 0.40) 0%, transparent 48%),
+      radial-gradient(circle at 50% 50%, #1F8A5E 0%, #115A3C 65%, #07301F 100%);
+  }
+
+  /* Tile 3 (Eco / Citrine-Amber Gemstone when ON) */
+  .lc-tile[data-tile-idx="3"][aria-pressed="true"] .lc-slit,
+  .lc-tile[data-gem="citrine"][aria-pressed="true"] .lc-slit {
+    background:
+      radial-gradient(circle at 34% 30%, rgba(255, 245, 214, 0.88) 0%, rgba(248, 198, 96, 0.35) 22%, transparent 45%),
+      radial-gradient(circle at 66% 72%, rgba(232, 166, 62, 0.42) 0%, transparent 48%),
+      radial-gradient(circle at 50% 50%, #C68324 0%, #8A5410 65%, #4D2C05 100%);
+  }
+
+  /* ---------- Primary CTA Button (Sole element with rich gold bezel inlay!) ---------- */
+  .lc-btn-lume {
+    background-color: var(--cs-silk-base);
+    background-image:
+      linear-gradient(132deg, transparent 15%, var(--cs-silk-sheen-1) 45%, transparent 78%);
+    box-shadow:
+      var(--lc-plate-shadow),
+      inset 0 0 0 1.5px var(--cs-gold-rim);
+  }
+  .lc-btn-lume::after {
+    background: var(--cs-gold-grad);
+    box-shadow: none;
+  }
+
+  /* ---------- Toggle Switch: Carved Stone Track + Quiet Gold Bar + Pure Stone Knob ---------- */
+  .lc-switch[aria-checked="true"]::before {
+    background: var(--cs-gold-grad);
+    box-shadow: none;
+  }
+
+  /* ---------- Badges: Miniature Jewel Socket for ACTIVE, Crisp Shapes for Semantic ---------- */
+  .lc-badge {
+    box-shadow: var(--lc-recess-shadow), inset 0 0 0 1px var(--cs-gold-hairline);
+  }
+  .lc-badge:not(.lc-badge--ok):not(.lc-badge--warn):not(.lc-badge--off) i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 30%, rgba(220, 240, 255, 0.85) 0%, transparent 45%),
+      radial-gradient(circle at 50% 50%, #2B62C4 0%, #143375 100%);
+    box-shadow: 0 0 0 1px var(--cs-gold);
+  }
+
+  /* ---------- Bottom Dock: Hairline Gold Top Bar on Active Tab ---------- */
+  .dock-tab { position: relative; }
+  .dock-tab[aria-current="page"] { color: var(--cs-gold); }
+  .dock-tab[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: 30px;
+    height: 2px;
+    transform: translateX(-50%);
+    border-radius: 99px;
+    background: var(--cs-gold-grad);
+  }
+}
