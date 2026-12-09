@@ -20,6 +20,25 @@ body {
 [data-studio-view] {
   contain: layout style;
 }
+[data-studio-view]:not([hidden]) {
+  animation: lc-view-enter 300ms var(--lc-ease) both;
+}
+[data-dock-screen]:not([hidden]),
+[data-desk-panel]:not([hidden]) {
+  animation: lc-screen-enter 260ms var(--lc-ease) both;
+}
+@keyframes lc-view-enter {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes lc-screen-enter {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes lc-bar-rise {
+  from { opacity: 0.35; transform: scaleY(0.18); }
+  to { opacity: 1; transform: scaleY(1); }
+}
 .handset-bezel,
 .kit-card,
 .desk-shell {
@@ -104,25 +123,36 @@ body {
   font: 500 13px/1 var(--lc-font-ui);
   color: var(--lc-text-2);
   cursor: pointer;
-  transition: color var(--lc-dur-fast) var(--lc-ease);
+  transition:
+    color 220ms var(--lc-ease),
+    transform 180ms var(--lc-ease),
+    background 220ms var(--lc-ease),
+    box-shadow 220ms var(--lc-ease);
 }
 .studio-nav button:hover { color: var(--lc-text); }
-.studio-nav button[aria-current="page"] {
-  color: var(--lc-text);
-  background: var(--lc-plate-grad);
-  box-shadow: var(--lc-plate-shadow);
-}
-.studio-nav button[aria-current="page"]::after {
+.studio-nav button:active { transform: scale(0.97); transition-duration: 80ms; }
+.studio-nav button::after {
   content: "";
   position: absolute;
   left: 50%;
   bottom: 2px;
   width: 24px;
   height: 2px;
-  transform: translateX(-50%);
+  transform: translateX(-50%) scaleX(0);
+  opacity: 0;
   border-radius: 99px;
   background: linear-gradient(90deg, var(--lc-lume-deep), var(--lc-lume-core), var(--lc-lume-deep));
   box-shadow: 0 0 6px var(--lc-lume-glow);
+  transition: transform 260ms var(--lc-ease), opacity 220ms var(--lc-ease);
+}
+.studio-nav button[aria-current="page"] {
+  color: var(--lc-text);
+  background: var(--lc-plate-grad);
+  box-shadow: var(--lc-plate-shadow);
+}
+.studio-nav button[aria-current="page"]::after {
+  transform: translateX(-50%) scaleX(1);
+  opacity: 1;
 }
 .studio-nav .num {
   font: 500 11px/1 var(--lc-font-mono);
@@ -160,13 +190,14 @@ body {
   border-radius: 50%;
   cursor: pointer;
   position: relative;
-  transition: transform var(--lc-dur-fast) var(--lc-ease);
+  transition: transform 220ms var(--lc-ease), box-shadow 220ms var(--lc-ease);
 }
+.lume-dot:active { transform: scale(0.92); transition-duration: 80ms; }
 .lume-dot[data-set-lume="ice"] { background: #5CC4FF; }
 .lume-dot[data-set-lume="amber"] { background: #E9AA4F; }
 .lume-dot[data-set-lume="emerald"] { background: #4ACB92; }
 .lume-dot[aria-pressed="true"] {
-  transform: scale(1.12);
+  transform: scale(1.14);
   box-shadow: 0 0 0 2px var(--lc-slab), 0 0 0 3.5px var(--lc-text);
 }
 
@@ -183,7 +214,9 @@ body {
   letter-spacing: 0.06em;
   color: var(--lc-text-2);
   cursor: pointer;
+  transition: transform 180ms var(--lc-ease), color 200ms var(--lc-ease), box-shadow 200ms var(--lc-ease);
 }
+.haptic-btn:active { transform: scale(0.97); transition-duration: 80ms; }
 .haptic-btn[aria-checked="true"] { color: var(--lc-text); }
 
 /* ---------- Main Container ---------- */
@@ -411,7 +444,13 @@ body {
   display: block;
   border-radius: 99px;
   background: var(--lc-dial-tick-off);
+  transform-origin: bottom center;
+  animation: lc-bar-rise 360ms var(--lc-ease) both;
 }
+.phone-bars span:nth-child(2n) { animation-delay: 24ms; }
+.phone-bars span:nth-child(3n) { animation-delay: 48ms; }
+.phone-bars span:nth-child(4n) { animation-delay: 72ms; }
+.phone-bars span:nth-child(5n) { animation-delay: 96ms; }
 .phone-bars span.is-hi {
   background: linear-gradient(180deg, var(--lc-lume-core), var(--lc-lume));
   box-shadow: 0 0 6px var(--lc-lume-glow);
@@ -458,12 +497,14 @@ body {
   border-radius: var(--lc-r-sm);
   color: var(--lc-icon-muted);
   cursor: pointer;
-  transition: color var(--lc-dur-fast) var(--lc-ease);
+  transition: color 220ms var(--lc-ease), transform 180ms var(--lc-ease);
 }
-.dock-tab svg { width: 20px; height: 20px; }
+.dock-tab:active { transform: scale(0.93); transition-duration: 80ms; }
+.dock-tab svg { width: 20px; height: 20px; transition: transform 240ms var(--lc-ease); }
 .dock-tab span { font: 500 10.5px/1 var(--lc-font-ui); }
 .dock-tab:hover { color: var(--lc-text); }
 .dock-tab[aria-current="page"] { color: var(--lc-text); }
+.dock-tab[aria-current="page"] svg { transform: translateY(-1px) scale(1.06); }
 .dock-tab[aria-current="page"] span { font-weight: 600; }
 
 .phone-home-bar {

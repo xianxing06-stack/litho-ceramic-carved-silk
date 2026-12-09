@@ -10,6 +10,8 @@
 
 const NS = 'http://www.w3.org/2000/svg';
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const easeCrit = (t) => 1 - Math.pow(1 - t, 3.2);
 
 let hapticsOn = false;
 let audioCtx = null;
@@ -204,6 +206,52 @@ function setTextFast(el, txt) {
   }
 }
 
+export function cancelDialAnim(dial) {
+  if (dial?._animRaf) {
+    cancelAnimationFrame(dial._animRaf);
+    dial._animRaf = 0;
+  }
+}
+
+export function animateDialTo(dial, targetVal, duration = 300) {
+  if (!dial) return;
+  cancelDialAnim(dial);
+  const min = Number(dial.dataset.min ?? 0);
+  const max = Number(dial.dataset.max ?? 100);
+  const step = Number(dial.dataset.step ?? 1);
+  const target = clamp(Math.round(targetVal / step) * step, min, max);
+  const start = dial._val ?? Number(dial.dataset.value ?? 72);
+  if (prefersReducedMotion() || Math.abs(target - start) < 0.01 || duration <= 0) {
+    setDialValue(dial, target, false, true);
+    return;
+  }
+  const t0 = performance.now();
+  if (dial._rotor) dial._rotor.style.transition = 'none';
+  const tick = (now) => {
+    const p = clamp((now - t0) / duration, 0, 1);
+    const cur = start + (target - start) * easeCrit(p);
+    // Smooth continuous needle + arc + rounded readout
+    const ratio = (cur - min) / Math.max(1, max - min);
+    const deg = -135 + ratio * 270;
+    dial._val = Math.round(cur / step) * step;
+    if (dial._rotor) dial._rotor.style.transform = `rotate3d(0, 0, 1, ${deg.toFixed(1)}deg)`;
+    if (dial._valEl) setTextFast(dial._valEl, `${dial._val}${dial.dataset.unit ?? '%'}`);
+    if (dial._maskArc) {
+      const litArc = ratio <= 0 ? 0 : ratio * DIAL_ARC_LEN + 4.5;
+      dial._maskArc.setAttribute('stroke-dasharray', `${litArc.toFixed(1)} 600`);
+    }
+    if (p < 1) {
+      dial._animRaf = requestAnimationFrame(tick);
+    } else {
+      dial._animRaf = 0;
+      if (dial._rotor) dial._rotor.style.transition = '';
+      dial._lastLitCount = -2;
+      setDialValue(dial, target, false, true);
+    }
+  };
+  dial._animRaf = requestAnimationFrame(tick);
+}
+
 export function setDialValue(dial, nextVal, emit = false, forceFlush = false) {
   if (!dial) return;
   const min = Number(dial.dataset.min ?? 0);
@@ -307,6 +355,7 @@ export function initDials(scope = document) {
     dial.addEventListener('pointerdown', (e) => {
       if (e.button && e.button !== 0) return;
       e.preventDefault();
+      cancelDialAnim(dial);
       dragging = true;
       dial._dragging = true;
       dial._touchDragging = e.pointerType === 'touch' || window.matchMedia('(pointer: coarse)').matches;
@@ -367,6 +416,44 @@ export function initDials(scope = document) {
 }
 
 /* ---------- Milled Ceramic Track Sliders (Direct GPU Transform — Zero CSS-Var / Range Shadow-DOM Recalc!) ---------- */
+export function cancelSliderAnim(input) {
+  if (input?._animRaf) {
+    cancelAnimationFrame(input._animRaf);
+    input._animRaf = 0;
+  }
+}
+
+export function animateSliderTo(input, targetVal, duration = 260) {
+  if (!input) return;
+  cancelSliderAnim(input);
+  const min = Number(input.min || 0);
+  const max = Number(input.max || 100);
+  const target = clamp(Number(targetVal), min, max);
+  const start = input._liveVal ?? Number(input.value || 0);
+  if (prefersReducedMotion() || Math.abs(target - start) < 0.01 || duration <= 0) {
+    input.value = String(target);
+    input._liveVal = target;
+    syncSlider(input, 0, target, true);
+    return;
+  }
+  const t0 = performance.now();
+  const tick = (now) => {
+    const p = clamp((now - t0) / duration, 0, 1);
+    const cur = start + (target - start) * easeCrit(p);
+    input._liveVal = cur;
+    syncSlider(input, 0, cur, p >= 1);
+    if (p < 1) {
+      input._animRaf = requestAnimationFrame(tick);
+    } else {
+      input._animRaf = 0;
+      input.value = String(target);
+      input._liveVal = target;
+      syncSlider(input, 0, target, true);
+    }
+  };
+  input._animRaf = requestAnimationFrame(tick);
+}
+
 export function syncSlider(input, widthOverride = 0, valOverride = null, forceText = false) {
   const wrap = input?._wrap || input?.closest('.lc-slider-wrap');
   if (!wrap) return;
@@ -460,19 +547,30 @@ export function initSliders(scope = document) {
     let scrubbing = false;
     let cachedRect = null;
     let lastVal = Number(input.value || 0);
-    let moveRaf = 0;
-    let pendingX = null;
+    let downX = 0;
+    let moved = false;
 
-    const updateFromClientX = (clientX) => {
-      if (!cachedRect || cachedRect.width <= 44) return;
+    const valueAtClientX = (clientX) => {
+      if (!cachedRect || cachedRect.width <= 44) return lastVal;
       const ratio = clamp((clientX - (cachedRect.left + 22)) / (cachedRect.width - 44), 0, 1);
       const raw = min + ratio * (max - min);
-      const snapped = clamp(Math.round(raw / step) * step, min, max);
+      return clamp(Math.round(raw / step) * step, min, max);
+    };
+
+    const updateFromClientX = (clientX, allowGlide = false) => {
+      if (!cachedRect || cachedRect.width <= 44) return;
+      const snapped = valueAtClientX(clientX);
       if (snapped === lastVal) return;
+      const prevVal = lastVal;
       lastVal = snapped;
       input._liveVal = snapped;
-      // Direct GPU transform ONLY — skip <input type="range"> shadow-DOM layout during scrub!
-      syncSlider(input, cachedRect.width, snapped);
+      if (allowGlide && Math.abs(snapped - prevVal) >= 4 && !prefersReducedMotion()) {
+        // Smooth tap-to-seek glide when tapping a distant point on the track; cancels instantly on drag!
+        animateSliderTo(input, snapped, 180);
+      } else {
+        cancelSliderAnim(input);
+        syncSlider(input, cachedRect.width, snapped);
+      }
       triggerDetent('normal');
       input.dispatchEvent(new CustomEvent('lc:slider', { bubbles: true, detail: { value: snapped, scrubbing: true } }));
     };
@@ -480,7 +578,10 @@ export function initSliders(scope = document) {
     wrap.addEventListener('pointerdown', (e) => {
       if (e.button && e.button !== 0) return;
       e.preventDefault();
+      cancelSliderAnim(input);
       scrubbing = true;
+      moved = false;
+      downX = e.clientX;
       input._scrubbing = true;
       cachedRect = wrap.getBoundingClientRect();
       wrap._width = cachedRect.width;
@@ -488,22 +589,28 @@ export function initSliders(scope = document) {
       input._liveVal = lastVal;
       wrap.setPointerCapture?.(e.pointerId);
       syncSlider(input, cachedRect.width, lastVal);
-      updateFromClientX(e.clientX);
+      updateFromClientX(e.clientX, true);
     });
 
     wrap.addEventListener('pointermove', (e) => {
       if (!scrubbing) return;
+      if (!moved && Math.abs(e.clientX - downX) > 2) {
+        moved = true;
+        cancelSliderAnim(input);
+      }
       // Direct immediate GPU transform inside vsync-aligned pointermove (zero extra frame delay!)
-      updateFromClientX(e.clientX);
+      updateFromClientX(e.clientX, false);
     });
 
     const endScrub = () => {
       if (!scrubbing) return;
       scrubbing = false;
       input._scrubbing = false;
-      const finalVal = input._liveVal ?? lastVal;
-      input.value = String(finalVal);
-      syncSlider(input, cachedRect?.width || wrap._width || 0, finalVal, true);
+      const finalVal = lastVal;
+      if (!input._animRaf) {
+        input.value = String(finalVal);
+        syncSlider(input, cachedRect?.width || wrap._width || 0, finalVal, true);
+      }
       cachedRect = null;
       input.dispatchEvent(new CustomEvent('lc:slider-end', { bubbles: true, detail: { value: finalVal } }));
     };
@@ -562,6 +669,8 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabi
 export function openModal(id) {
   const el = typeof id === 'string' ? document.getElementById(id) : id;
   if (!el) return;
+  if (el._closeTimer) { clearTimeout(el._closeTimer); el._closeTimer = 0; }
+  el.classList.remove('is-closing');
   if (document.activeElement instanceof HTMLElement) modalOpeners.set(el, document.activeElement);
   el.hidden = false;
   const focusEl = el.querySelector('[data-autofocus]') || el.querySelector(FOCUSABLE);
@@ -570,9 +679,19 @@ export function openModal(id) {
 
 export function closeModal(el) {
   const backdrop = typeof el === 'string' ? document.getElementById(el) : el?.closest?.('.lc-modal-backdrop') || el;
-  if (!backdrop || backdrop.hidden) return;
-  backdrop.hidden = true;
-  modalOpeners.get(backdrop)?.focus({ preventScroll: true });
+  if (!backdrop || backdrop.hidden || backdrop.classList.contains('is-closing')) return;
+  const finish = () => {
+    backdrop.classList.remove('is-closing');
+    backdrop.hidden = true;
+    backdrop._closeTimer = 0;
+    modalOpeners.get(backdrop)?.focus({ preventScroll: true });
+  };
+  if (prefersReducedMotion()) {
+    finish();
+    return;
+  }
+  backdrop.classList.add('is-closing');
+  backdrop._closeTimer = window.setTimeout(finish, 200);
 }
 
 export function showToast(title, message = '') {

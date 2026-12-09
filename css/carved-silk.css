@@ -491,24 +491,28 @@
   }
   .lc-tile .lc-tile-icon { display: none; }
 
-  /* ON Tile: Taut silk shimmer + razor-fine angle-reactive gold chamfer rim (NOT thick garish frame!) */
-  .lc-tile[aria-pressed="true"] {
-    box-shadow: var(--lc-plate-shadow);
-  }
-  .lc-tile[aria-pressed="true"]::after {
+  /* ON Tile: Smoothly illuminated angle-reactive gold chamfer rim (0 -> 0.78 opacity) */
+  .lc-tile::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
     padding: 1px;
     background: var(--cs-gold-grad);
-    opacity: 0.78;
+    opacity: 0;
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
     pointer-events: none;
+    transition: opacity 260ms var(--lc-ease);
     z-index: 2;
+  }
+  .lc-tile[aria-pressed="true"] {
+    box-shadow: var(--lc-plate-shadow);
+  }
+  .lc-tile[aria-pressed="true"]::after {
+    opacity: 0.78;
   }
 
   /* OFF Tile: Pure matte unglazed stone (zero silk sheen, zero gold border!) */
@@ -528,20 +532,21 @@
     display: grid;
     place-items: center;
     overflow: visible;
+    transition: box-shadow 260ms var(--lc-ease), background 260ms var(--lc-ease);
   }
   .lc-tile .lc-slit::before,
   .lc-tile .lc-slit::after {
     display: none;
   }
 
-  /* Hide gemstone SVG when OFF -> reveals deep empty carved stone socket! */
+  /* Hide gemstone SVG when OFF -> smoothly seats & locks into carved bezel when ON! */
   .lc-tile .cs-gem-svg {
     display: block;
     width: 22px;
     height: 22px;
     opacity: 0;
-    transform: scale(0.72);
-    transition: opacity 180ms var(--lc-ease), transform 220ms var(--lc-ease);
+    transform: scale(0.68) rotate(-14deg);
+    transition: opacity 240ms var(--lc-ease), transform 300ms var(--lc-ease);
     pointer-events: none;
   }
   /* Show multi-facet SVG gemstone inside conic brushed-gold bezel collar when ON! */
@@ -554,7 +559,7 @@
   }
   .lc-tile[aria-pressed="true"] .cs-gem-svg {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1) rotate(0deg);
   }
   /* Gemstone color palettes driven by CSS custom properties */
   .lc-tile {

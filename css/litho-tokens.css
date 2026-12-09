@@ -28,17 +28,30 @@ html.is-lume-fade {
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 280ms;
+  animation-duration: 320ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html.is-theme-fade,
 html.is-theme-fade body,
 html.is-theme-fade .studio-bar,
-html.is-theme-fade .lc-slab {
+html.is-theme-fade .lc-slab,
+html.is-theme-fade .lc-plate,
+html.is-theme-fade .lc-tile,
+html.is-theme-fade .lc-btn,
+html.is-theme-fade .lc-recess {
   transition:
-    background-color 220ms var(--lc-ease-smooth),
-    color 220ms var(--lc-ease-smooth);
+    background-color 260ms var(--lc-ease-smooth),
+    color 260ms var(--lc-ease-smooth),
+    border-color 260ms var(--lc-ease-smooth);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ==========================================================================
@@ -179,10 +192,11 @@ html.is-theme-fade .lc-slab {
 
   --lc-font-ui: 'Inter', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
   --lc-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  --lc-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --lc-ease-press: cubic-bezier(0.2, 0, 0, 1);
-  --lc-dur-fast: 110ms;
-  --lc-dur-mid: 210ms;
+  --lc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lc-ease-press: cubic-bezier(0.16, 1, 0.3, 1);
+  --lc-dur-fast: 150ms;
+  --lc-dur-mid: 280ms;
+  --lc-dur-slow: 380ms;
 
   --lc-r-sm: 10px;
   --lc-r-md: 14px;

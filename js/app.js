@@ -1,6 +1,6 @@
 import {
-  initLithoEngine, refreshAllSegmented, refreshAllSliders, setDialValue, syncSlider,
-  setHapticsEnabled, isHapticsEnabled, triggerDetent, showToast, closeModal
+  initLithoEngine, refreshAllSegmented, refreshAllSliders, setDialValue, animateDialTo,
+  syncSlider, animateSliderTo, setHapticsEnabled, isHapticsEnabled, triggerDetent, showToast, closeModal
 } from './litho-engine.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -319,11 +319,15 @@ function visibleHandsetsForLiveDrag(sourceRoot) {
 /* ---------- Synchronized Handset Rendering & Events ---------- */
 const allHandsets = () => $$('.handset-root');
 
-function renderHandsetTab(tabName) {
+function renderHandsetTab(tabName, animate = false) {
   appState.tab = TAB_PRESETS[tabName] ? tabName : 'General';
   const preset = TAB_PRESETS[appState.tab];
 
   allHandsets().forEach((root) => {
+    const view = root.closest('[data-studio-view]');
+    const isVisible = !view || !view.hidden;
+    const doAnim = animate && isVisible;
+
     // Sync segmented tab buttons
     const seg = root.querySelector('[data-handset-tabs]');
     if (seg) {
@@ -333,28 +337,29 @@ function renderHandsetTab(tabName) {
       refreshAllSegmented(seg.parentElement);
     }
 
-    // Sync dial
+    // Sync dial (critically-damped glide on user tab switch!)
     const dial = root.querySelector('[data-role="main-dial"]');
     if (dial) {
       const lbl = dial.querySelector('.lc-dial-label');
       if (lbl) lbl.textContent = preset.dialLabel;
-      setDialValue(dial, preset.dialVal, false);
+      if (doAnim) animateDialTo(dial, preset.dialVal, 300);
+      else setDialValue(dial, preset.dialVal, false, true);
     }
 
-    // Sync sliders
+    // Sync sliders (critically-damped glide on user tab switch!)
     const s1 = root.querySelector('[data-role="slider-1"]');
     const s2 = root.querySelector('[data-role="slider-2"]');
     if (s1) {
       const n1 = s1.closest('.lc-slider-group')?.querySelector('.lc-slider-name');
       if (n1) n1.textContent = preset.s1Name;
-      s1.value = String(preset.s1Val);
-      syncSlider(s1);
+      if (doAnim) animateSliderTo(s1, preset.s1Val, 260);
+      else { s1.value = String(preset.s1Val); syncSlider(s1, 0, preset.s1Val, true); }
     }
     if (s2) {
       const n2 = s2.closest('.lc-slider-group')?.querySelector('.lc-slider-name');
       if (n2) n2.textContent = preset.s2Name;
-      s2.value = String(preset.s2Val);
-      syncSlider(s2);
+      if (doAnim) animateSliderTo(s2, preset.s2Val, 260);
+      else { s2.value = String(preset.s2Val); syncSlider(s2, 0, preset.s2Val, true); }
     }
 
     // Sync 2x2 tiles
@@ -471,7 +476,7 @@ document.addEventListener('lc:select', (e) => {
     return;
   }
   if (e.target.matches('[data-handset-tabs]')) {
-    renderHandsetTab(e.detail.value);
+    renderHandsetTab(e.detail.value, true);
     return;
   }
   if (e.target.id === 'kit-seg') {
