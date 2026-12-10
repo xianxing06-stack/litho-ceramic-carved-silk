@@ -371,10 +371,16 @@
       );
     background-size: 160% 160%, 100% 100%, 100% 100%;
     background-position: var(--cs-shimmer-pos, 42% 38%), center, center;
-    transition:
-      background-position 180ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform var(--lc-dur-fast) var(--lc-ease),
-      box-shadow var(--lc-dur-fast) var(--lc-ease);
+    transition: transform 200ms var(--lc-ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lc-dial-puck,
+    .lc-segmented-thumb,
+    .lc-tile[aria-pressed="true"] {
+      transition:
+        background-position 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 200ms var(--lc-ease);
+    }
   }
 
   /* ---------- Segmented Control: Stone Trough + Taut Silk Pill + Dynamic Gold Rim ---------- */
@@ -532,7 +538,6 @@
     display: grid;
     place-items: center;
     overflow: visible;
-    transition: box-shadow 260ms var(--lc-ease), background 260ms var(--lc-ease);
   }
   .lc-tile .lc-slit::before,
   .lc-tile .lc-slit::after {

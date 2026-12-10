@@ -28,22 +28,24 @@ html.is-lume-fade {
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 320ms;
+  animation-duration: 300ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html.is-theme-fade,
-html.is-theme-fade body,
-html.is-theme-fade .studio-bar,
-html.is-theme-fade .lc-slab,
-html.is-theme-fade .lc-plate,
-html.is-theme-fade .lc-tile,
-html.is-theme-fade .lc-btn,
-html.is-theme-fade .lc-recess {
-  transition:
-    background-color 260ms var(--lc-ease-smooth),
-    color 260ms var(--lc-ease-smooth),
-    border-color 260ms var(--lc-ease-smooth);
+/* Disable initial boot transitions so opening on mobile never jumps/stutters */
+html.is-booting .lc-segmented-thumb,
+html.is-booting .lc-slider-thumb,
+html.is-booting .lc-slider-fill,
+html.is-booting .lc-dial-rotor {
+  transition: none !important;
+}
+
+@keyframes lc-theme-settle {
+  from { opacity: 0.72; transform: translate3d(0, 3px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+html.is-theme-fade .studio-main {
+  animation: lc-theme-settle 220ms var(--lc-ease-smooth) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -213,7 +213,7 @@ export function cancelDialAnim(dial) {
   }
 }
 
-export function animateDialTo(dial, targetVal, duration = 300) {
+export function animateDialTo(dial, targetVal, duration = 260) {
   if (!dial) return;
   cancelDialAnim(dial);
   const min = Number(dial.dataset.min ?? 0);
@@ -225,29 +225,42 @@ export function animateDialTo(dial, targetVal, duration = 300) {
     setDialValue(dial, target, false, true);
     return;
   }
+  const targetRatio = (target - min) / Math.max(1, max - min);
+  const targetDeg = -135 + targetRatio * 270;
+  if (!dial._rotor) dial._rotor = dial.querySelector('.lc-dial-rotor');
+  if (!dial._valEl) dial._valEl = dial.querySelector('.lc-dial-value');
+
+  // Needle glides 100% on the hardware GPU compositor thread via CSS transition (zero JS per-frame transform!)
+  if (dial._rotor) {
+    dial._rotor.style.transition = `transform ${duration}ms var(--lc-ease)`;
+    dial._rotor.style.transform = `rotate3d(0, 0, 1, ${targetDeg.toFixed(1)}deg)`;
+  }
+
+  // Lightweight 48ms-throttled arc + integer readout sync (~5 clean steps total, zero layout storm!)
   const t0 = performance.now();
-  if (dial._rotor) dial._rotor.style.transition = 'none';
+  let lastStepAt = 0;
   const tick = (now) => {
     const p = clamp((now - t0) / duration, 0, 1);
-    const cur = start + (target - start) * easeCrit(p);
-    // Smooth continuous needle + arc + rounded readout
-    const ratio = (cur - min) / Math.max(1, max - min);
-    const deg = -135 + ratio * 270;
-    dial._val = Math.round(cur / step) * step;
-    if (dial._rotor) dial._rotor.style.transform = `rotate3d(0, 0, 1, ${deg.toFixed(1)}deg)`;
-    if (dial._valEl) setTextFast(dial._valEl, `${dial._val}${dial.dataset.unit ?? '%'}`);
-    if (dial._maskArc) {
-      const litArc = ratio <= 0 ? 0 : ratio * DIAL_ARC_LEN + 4.5;
-      dial._maskArc.setAttribute('stroke-dasharray', `${litArc.toFixed(1)} 600`);
-    }
-    if (p < 1) {
-      dial._animRaf = requestAnimationFrame(tick);
-    } else {
+    if (p >= 1) {
       dial._animRaf = 0;
       if (dial._rotor) dial._rotor.style.transition = '';
       dial._lastLitCount = -2;
       setDialValue(dial, target, false, true);
+      return;
     }
+    if (now - lastStepAt >= 48) {
+      lastStepAt = now;
+      const cur = start + (target - start) * easeCrit(p);
+      const ratio = (cur - min) / Math.max(1, max - min);
+      const disp = Math.round(cur / step) * step;
+      dial._val = disp;
+      if (dial._valEl) setTextFast(dial._valEl, `${disp}${dial.dataset.unit ?? '%'}`);
+      if (dial._maskArc) {
+        const litArc = ratio <= 0 ? 0 : ratio * DIAL_ARC_LEN + 4.5;
+        dial._maskArc.setAttribute('stroke-dasharray', `${litArc.toFixed(1)} 600`);
+      }
+    }
+    dial._animRaf = requestAnimationFrame(tick);
   };
   dial._animRaf = requestAnimationFrame(tick);
 }
@@ -416,42 +429,22 @@ export function initDials(scope = document) {
 }
 
 /* ---------- Milled Ceramic Track Sliders (Direct GPU Transform — Zero CSS-Var / Range Shadow-DOM Recalc!) ---------- */
-export function cancelSliderAnim(input) {
-  if (input?._animRaf) {
-    cancelAnimationFrame(input._animRaf);
-    input._animRaf = 0;
-  }
+export function cancelSliderAnim() {
+  /* Slider glides run 100% natively on CSS GPU compositor (zero JS rAF loops!) */
 }
 
-export function animateSliderTo(input, targetVal, duration = 260) {
+export function animateSliderTo(input, targetVal) {
   if (!input) return;
-  cancelSliderAnim(input);
   const min = Number(input.min || 0);
   const max = Number(input.max || 100);
   const target = clamp(Number(targetVal), min, max);
-  const start = input._liveVal ?? Number(input.value || 0);
-  if (prefersReducedMotion() || Math.abs(target - start) < 0.01 || duration <= 0) {
-    input.value = String(target);
-    input._liveVal = target;
-    syncSlider(input, 0, target, true);
-    return;
-  }
-  const t0 = performance.now();
-  const tick = (now) => {
-    const p = clamp((now - t0) / duration, 0, 1);
-    const cur = start + (target - start) * easeCrit(p);
-    input._liveVal = cur;
-    syncSlider(input, 0, cur, p >= 1);
-    if (p < 1) {
-      input._animRaf = requestAnimationFrame(tick);
-    } else {
-      input._animRaf = 0;
-      input.value = String(target);
-      input._liveVal = target;
-      syncSlider(input, 0, target, true);
-    }
-  };
-  input._animRaf = requestAnimationFrame(tick);
+  const wrap = input._wrap || input.closest('.lc-slider-wrap');
+  // Ensure CSS GPU transition is active so thumb + fill glide at native 120Hz on compositor thread!
+  if (wrap?._thumb) wrap._thumb.style.transition = '';
+  if (wrap?._fill) wrap._fill.style.transition = '';
+  input.value = String(target);
+  input._liveVal = target;
+  syncSlider(input, 0, target, true);
 }
 
 export function syncSlider(input, widthOverride = 0, valOverride = null, forceText = false) {
@@ -548,7 +541,13 @@ export function initSliders(scope = document) {
     let cachedRect = null;
     let lastVal = Number(input.value || 0);
     let downX = 0;
-    let moved = false;
+    let dragged = false;
+
+    const setDirectTransition = (direct) => {
+      const t = direct ? 'none' : '';
+      if (wrap._thumb && wrap._thumb.style.transition !== t) wrap._thumb.style.transition = t;
+      if (wrap._fill && wrap._fill.style.transition !== t) wrap._fill.style.transition = t;
+    };
 
     const valueAtClientX = (clientX) => {
       if (!cachedRect || cachedRect.width <= 44) return lastVal;
@@ -557,20 +556,15 @@ export function initSliders(scope = document) {
       return clamp(Math.round(raw / step) * step, min, max);
     };
 
-    const updateFromClientX = (clientX, allowGlide = false) => {
+    const updateFromClientX = (clientX, allowCssGlide = false) => {
       if (!cachedRect || cachedRect.width <= 44) return;
       const snapped = valueAtClientX(clientX);
       if (snapped === lastVal) return;
-      const prevVal = lastVal;
       lastVal = snapped;
       input._liveVal = snapped;
-      if (allowGlide && Math.abs(snapped - prevVal) >= 4 && !prefersReducedMotion()) {
-        // Smooth tap-to-seek glide when tapping a distant point on the track; cancels instantly on drag!
-        animateSliderTo(input, snapped, 180);
-      } else {
-        cancelSliderAnim(input);
-        syncSlider(input, cachedRect.width, snapped);
-      }
+      // Tap-to-seek uses native GPU CSS transition; continuous drag disables transition for 120Hz zero-lag!
+      setDirectTransition(!allowCssGlide);
+      syncSlider(input, cachedRect.width, snapped, allowCssGlide);
       triggerDetent('normal');
       input.dispatchEvent(new CustomEvent('lc:slider', { bubbles: true, detail: { value: snapped, scrubbing: true } }));
     };
@@ -578,9 +572,8 @@ export function initSliders(scope = document) {
     wrap.addEventListener('pointerdown', (e) => {
       if (e.button && e.button !== 0) return;
       e.preventDefault();
-      cancelSliderAnim(input);
       scrubbing = true;
-      moved = false;
+      dragged = false;
       downX = e.clientX;
       input._scrubbing = true;
       cachedRect = wrap.getBoundingClientRect();
@@ -588,17 +581,17 @@ export function initSliders(scope = document) {
       lastVal = Number(input.value || 0);
       input._liveVal = lastVal;
       wrap.setPointerCapture?.(e.pointerId);
-      syncSlider(input, cachedRect.width, lastVal);
+      // Keep native CSS GPU glide for tap-to-seek on initial press
+      setDirectTransition(false);
       updateFromClientX(e.clientX, true);
     });
 
     wrap.addEventListener('pointermove', (e) => {
       if (!scrubbing) return;
-      if (!moved && Math.abs(e.clientX - downX) > 2) {
-        moved = true;
-        cancelSliderAnim(input);
+      if (!dragged && Math.abs(e.clientX - downX) > 3) {
+        dragged = true;
+        setDirectTransition(true);
       }
-      // Direct immediate GPU transform inside vsync-aligned pointermove (zero extra frame delay!)
       updateFromClientX(e.clientX, false);
     });
 
@@ -607,10 +600,9 @@ export function initSliders(scope = document) {
       scrubbing = false;
       input._scrubbing = false;
       const finalVal = lastVal;
-      if (!input._animRaf) {
-        input.value = String(finalVal);
-        syncSlider(input, cachedRect?.width || wrap._width || 0, finalVal, true);
-      }
+      setDirectTransition(false);
+      input.value = String(finalVal);
+      syncSlider(input, cachedRect?.width || wrap._width || 0, finalVal, true);
       cachedRect = null;
       input.dispatchEvent(new CustomEvent('lc:slider-end', { bubbles: true, detail: { value: finalVal } }));
     };

@@ -67,14 +67,13 @@
   left: 0;
   z-index: 0;
   width: var(--lc-thumb-w, 0px);
-  transform: translateX(var(--lc-thumb-x, 0px));
+  transform: translate3d(var(--lc-thumb-x, 0px), 0, 0);
   border-radius: var(--lc-r-pill);
   background: var(--lc-pill-grad);
   box-shadow: var(--lc-pill-shadow);
   pointer-events: none;
-  transition:
-    transform var(--lc-dur-mid) var(--lc-ease),
-    width var(--lc-dur-mid) var(--lc-ease);
+  will-change: transform;
+  transition: transform 260ms var(--lc-ease);
 }
 /* Precision horizontal Micro-Lume bar flush on bottom edge of active pill (zero trough overlap) */
 .lc-segmented-thumb::after {
@@ -340,6 +339,7 @@
   transform: scaleX(0.5);
   will-change: transform;
   backface-visibility: hidden;
+  transition: transform 240ms var(--lc-ease);
 }
 .lc-slider-input {
   position: absolute;
@@ -383,6 +383,7 @@
   z-index: 2;
   will-change: transform;
   backface-visibility: hidden;
+  transition: transform 240ms var(--lc-ease);
 }
 /* Ultra-fine matte sintered ceramic tactile grooves (non-glossy, balances Carved Silk gold inlay) */
 .lc-slider-thumb::after {
@@ -432,17 +433,14 @@
   box-shadow: var(--lc-plate-shadow);
   text-align: left;
   cursor: pointer;
-  transition:
-    transform 220ms var(--lc-ease),
-    box-shadow 220ms var(--lc-ease),
-    background 220ms var(--lc-ease);
+  transition: transform 200ms var(--lc-ease);
 }
 .lc-tile:hover { background: var(--lc-plate-hover); }
 .lc-tile:active {
-  transform: scale(0.982) translateY(0.5px);
+  transform: scale(0.978);
   background: var(--lc-plate-active);
   box-shadow: var(--lc-plate-shadow-pressed);
-  transition-duration: 90ms;
+  transition-duration: 80ms;
 }
 .lc-tile-left {
   display: flex;
@@ -477,7 +475,7 @@
   color: var(--lc-text-2);
 }
 
-/* Signature 3-Layer Recessed Optical Micro-Lume Slit (Deep Cavity + White-Hot Core + Sapphire Glass Glint) */
+/* Signature 3-Layer Recessed Optical Micro-Lume Slit (100% GPU opacity ramp, zero shadow transition jank) */
 .lc-slit {
   position: relative;
   width: 7px;
@@ -487,16 +485,19 @@
   border-radius: 99px;
   background-color: var(--lc-slit-off-bg);
   box-shadow: var(--lc-slit-off-shadow);
-  transition: box-shadow var(--lc-dur-fast) var(--lc-ease);
 }
-/* Layer 2: Recessed high-luminance emitter core */
+/* Layer 2: Recessed high-luminance emitter core (GPU-composited opacity transition) */
 .lc-slit::after {
   content: "";
   position: absolute;
   inset: 2.5px 1.75px;
   border-radius: 99px;
-  background: rgba(130, 136, 146, 0.16);
-  transition: background 240ms var(--lc-ease), box-shadow 240ms var(--lc-ease), opacity 240ms var(--lc-ease);
+  background: linear-gradient(90deg, var(--lc-lume-deep) 0%, var(--lc-lume-core) 50%, var(--lc-lume-deep) 100%);
+  box-shadow:
+    0 0 5px var(--lc-lume-glow),
+    0 0 10px var(--lc-lume-glow-soft);
+  opacity: 0.08;
+  transition: opacity 220ms var(--lc-ease);
 }
 /* Layer 3: Subtle curved sapphire glass aperture catchlight */
 .lc-slit::before {
@@ -510,8 +511,8 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, transparent 100%);
   pointer-events: none;
   z-index: 2;
-  opacity: 0.45;
-  transition: opacity 240ms var(--lc-ease);
+  opacity: 0.38;
+  transition: opacity 220ms var(--lc-ease);
 }
 .lc-slit[data-active="true"],
 .lc-tile[aria-pressed="true"] .lc-slit {
@@ -521,10 +522,7 @@
 }
 .lc-slit[data-active="true"]::after,
 .lc-tile[aria-pressed="true"] .lc-slit::after {
-  background: linear-gradient(90deg, var(--lc-lume-deep) 0%, var(--lc-lume-core) 50%, var(--lc-lume-deep) 100%);
-  box-shadow:
-    0 0 5px var(--lc-lume-glow),
-    0 0 10px var(--lc-lume-glow-soft);
+  opacity: 1;
 }
 .lc-slit[data-active="true"]::before,
 .lc-tile[aria-pressed="true"] .lc-slit::before {
@@ -557,16 +555,13 @@
   color: var(--lc-text);
   cursor: pointer;
   white-space: nowrap;
-  transition:
-    transform var(--lc-dur-fast) var(--lc-ease),
-    box-shadow var(--lc-dur-fast) var(--lc-ease),
-    background var(--lc-dur-fast) var(--lc-ease);
+  transition: transform 200ms var(--lc-ease), color 180ms var(--lc-ease);
 }
 .lc-btn:hover:not(:disabled) { background: var(--lc-plate-hover); }
 .lc-btn:active:not(:disabled) {
-  transform: scale(0.978) translateY(0.5px);
+  transform: scale(0.975);
   box-shadow: var(--lc-plate-shadow-pressed);
-  transition-duration: 90ms;
+  transition-duration: 80ms;
 }
 .lc-btn:disabled {
   background: var(--lc-recess);
@@ -646,8 +641,10 @@
   height: 3px;
   transform: translateY(-50%);
   border-radius: 99px;
-  background: transparent;
-  transition: background var(--lc-dur-fast) var(--lc-ease), box-shadow var(--lc-dur-fast) var(--lc-ease);
+  background: linear-gradient(90deg, var(--lc-lume-deep), var(--lc-lume-core));
+  box-shadow: 0 0 6px var(--lc-lume-glow);
+  opacity: 0;
+  transition: opacity 220ms var(--lc-ease);
 }
 .lc-switch::after {
   content: "";
@@ -659,14 +656,14 @@
   border-radius: var(--lc-r-pill);
   background: var(--lc-thumb-grad);
   box-shadow: var(--lc-thumb-shadow);
-  transition: transform var(--lc-dur-mid) var(--lc-ease);
+  will-change: transform;
+  transition: transform 260ms var(--lc-ease);
 }
 .lc-switch[aria-checked="true"]::before {
-  background: linear-gradient(90deg, var(--lc-lume-deep), var(--lc-lume-core));
-  box-shadow: 0 0 6px var(--lc-lume-glow);
+  opacity: 1;
 }
 .lc-switch[aria-checked="true"]::after {
-  transform: translateX(24px);
+  transform: translate3d(24px, 0, 0);
 }
 
 /* Status Pill Badge — Shape + Color Separation (never ambiguous even under Emerald accent!) */

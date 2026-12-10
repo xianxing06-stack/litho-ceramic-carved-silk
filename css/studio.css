@@ -20,19 +20,19 @@ body {
 [data-studio-view] {
   contain: layout style;
 }
-[data-studio-view]:not([hidden]) {
-  animation: lc-view-enter 300ms var(--lc-ease) both;
+[data-studio-view].is-entering {
+  animation: lc-view-enter 240ms var(--lc-ease) both;
 }
-[data-dock-screen]:not([hidden]),
-[data-desk-panel]:not([hidden]) {
-  animation: lc-screen-enter 260ms var(--lc-ease) both;
+[data-dock-screen].is-entering,
+[data-desk-panel].is-entering {
+  animation: lc-screen-enter 220ms var(--lc-ease) both;
 }
 @keyframes lc-view-enter {
-  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes lc-screen-enter {
-  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  from { opacity: 0; transform: translate3d(0, 5px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes lc-bar-rise {
@@ -123,11 +123,7 @@ body {
   font: 500 13px/1 var(--lc-font-ui);
   color: var(--lc-text-2);
   cursor: pointer;
-  transition:
-    color 220ms var(--lc-ease),
-    transform 180ms var(--lc-ease),
-    background 220ms var(--lc-ease),
-    box-shadow 220ms var(--lc-ease);
+  transition: color 200ms var(--lc-ease), transform 180ms var(--lc-ease);
 }
 .studio-nav button:hover { color: var(--lc-text); }
 .studio-nav button:active { transform: scale(0.97); transition-duration: 80ms; }
@@ -190,7 +186,7 @@ body {
   border-radius: 50%;
   cursor: pointer;
   position: relative;
-  transition: transform 220ms var(--lc-ease), box-shadow 220ms var(--lc-ease);
+  transition: transform 200ms var(--lc-ease);
 }
 .lume-dot:active { transform: scale(0.92); transition-duration: 80ms; }
 .lume-dot[data-set-lume="ice"] { background: #5CC4FF; }
@@ -214,7 +210,7 @@ body {
   letter-spacing: 0.06em;
   color: var(--lc-text-2);
   cursor: pointer;
-  transition: transform 180ms var(--lc-ease), color 200ms var(--lc-ease), box-shadow 200ms var(--lc-ease);
+  transition: transform 180ms var(--lc-ease), color 200ms var(--lc-ease);
 }
 .haptic-btn:active { transform: scale(0.97); transition-duration: 80ms; }
 .haptic-btn[aria-checked="true"] { color: var(--lc-text); }

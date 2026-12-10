@@ -56,7 +56,20 @@ const appState = {
   dock: 'Controls'
 };
 
+document.documentElement.classList.add('is-booting');
 initLithoEngine();
+
+function triggerEnterAnim(el) {
+  if (!el || document.documentElement.classList.contains('is-booting')) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.classList.remove('is-entering');
+  // Wait 1 rAF so DOM/layout settles BEFORE frame 1 of the GPU entrance (zero first-frame stutter!)
+  requestAnimationFrame(() => {
+    el.classList.add('is-entering');
+    clearTimeout(el._enterTimer);
+    el._enterTimer = setTimeout(() => el.classList.remove('is-entering'), 280);
+  });
+}
 
 /* ---------- System, Theme, Lume Accent, Haptics & Studio Views ---------- */
 let themeFadeTimer = 0;
@@ -68,10 +81,14 @@ function runSmoothTransition(fn, animate) {
       document.startViewTransition(fn);
       return;
     }
-    document.documentElement.classList.add('is-theme-fade');
     fn();
-    window.clearTimeout(themeFadeTimer);
-    themeFadeTimer = window.setTimeout(() => document.documentElement.classList.remove('is-theme-fade'), 240);
+    // Unified GPU compositor cross-settle on mobile (everything updates in sync, zero half-snap!)
+    document.documentElement.classList.remove('is-theme-fade');
+    requestAnimationFrame(() => {
+      document.documentElement.classList.add('is-theme-fade');
+      window.clearTimeout(themeFadeTimer);
+      themeFadeTimer = window.setTimeout(() => document.documentElement.classList.remove('is-theme-fade'), 240);
+    });
     return;
   }
   fn();
@@ -270,9 +287,10 @@ function flushDeferredSync() {
   updateLiveSpec();
 }
 
-function showStudioView(id, updateHash = false) {
+function showStudioView(id, updateHash = false, animate = false) {
   const norm = id === 'kit' ? 'components' : id;
   const valid = ['control', 'compare', 'components', 'desktop'];
+  const prevView = appState.view;
   appState.view = valid.includes(norm) ? norm : 'control';
   if (appState.view === 'compare') ensureCompareCloned();
   $$('[data-studio-view]').forEach((el) => {
@@ -290,6 +308,9 @@ function showStudioView(id, updateHash = false) {
     refreshAllSegmented(activeViewEl);
     refreshAllSliders(activeViewEl);
   });
+  if (animate && prevView !== appState.view) {
+    triggerEnterAnim(activeViewEl);
+  }
 }
 
 /* ---------- Clone Primary Handset into Dual Twin (Compare Cloned Lazily on First Visit) ---------- */
@@ -323,10 +344,12 @@ function renderHandsetTab(tabName, animate = false) {
   appState.tab = TAB_PRESETS[tabName] ? tabName : 'General';
   const preset = TAB_PRESETS[appState.tab];
 
+  const isNarrowMobile = window.innerWidth <= 960;
   allHandsets().forEach((root) => {
     const view = root.closest('[data-studio-view]');
     const isVisible = !view || !view.hidden;
-    const doAnim = animate && isVisible;
+    // On single-column smartphones, animate ONLY the primary handset (never an off-screen twin!)
+    const doAnim = animate && isVisible && (!isNarrowMobile || root.id !== 'handset-secondary');
 
     // Sync segmented tab buttons
     const seg = root.querySelector('[data-handset-tabs]');
@@ -378,7 +401,8 @@ function renderHandsetTab(tabName, animate = false) {
   updateLiveSpec();
 }
 
-function renderHandsetDock(dockName) {
+function renderHandsetDock(dockName, animate = false) {
+  const prevDock = appState.dock;
   appState.dock = dockName;
   const titleMap = {
     Home: 'System Overview',
@@ -390,7 +414,12 @@ function renderHandsetDock(dockName) {
     const titleEl = root.querySelector('.app-title');
     if (titleEl) titleEl.textContent = titleMap[dockName] || 'System Control';
     root.querySelectorAll('[data-dock-screen]').forEach((sc) => {
-      sc.hidden = sc.dataset.dockScreen !== dockName;
+      const show = sc.dataset.dockScreen === dockName;
+      sc.hidden = !show;
+      if (show && animate && prevDock !== dockName) {
+        const view = root.closest('[data-studio-view]');
+        if (!view || !view.hidden) triggerEnterAnim(sc);
+      }
     });
     root.querySelectorAll('[data-dock-tab]').forEach((btn) => {
       btn.setAttribute('aria-current', btn.dataset.dockTab === dockName ? 'page' : 'false');
@@ -602,7 +631,7 @@ document.addEventListener('click', (e) => {
   const navBtn = e.target.closest('[data-nav-view]');
   if (navBtn) {
     triggerDetent('normal');
-    showStudioView(navBtn.dataset.navView, true);
+    showStudioView(navBtn.dataset.navView, true, true);
     return;
   }
 
@@ -660,7 +689,7 @@ document.addEventListener('click', (e) => {
   const dockBtn = e.target.closest('[data-dock-tab]');
   if (dockBtn) {
     triggerDetent('normal');
-    renderHandsetDock(dockBtn.dataset.dockTab);
+    renderHandsetDock(dockBtn.dataset.dockTab, true);
     return;
   }
 
@@ -691,7 +720,11 @@ document.addEventListener('click', (e) => {
     const sec = deskNav.dataset.deskNav;
     const h = $('#desk-section-title');
     if (h) h.textContent = sec;
-    $$('[data-desk-panel]').forEach((p) => { p.hidden = p.dataset.deskPanel !== sec; });
+    $$('[data-desk-panel]').forEach((p) => {
+      const show = p.dataset.deskPanel === sec;
+      p.hidden = !show;
+      if (show) triggerEnterAnim(p);
+    });
     requestAnimationFrame(() => refreshAllSegmented(document));
     return;
   }
@@ -769,4 +802,18 @@ applyTheme('light');
 applyLayout('dual');
 renderHandsetTab('General');
 renderHandsetDock('Controls');
-showStudioView(location.hash.slice(1) || 'control');
+showStudioView(location.hash.slice(1) || 'control', false, false);
+
+// Release boot guard after initial paint & font layout so segmented pills never jump on smartphone open!
+const releaseBoot = () => {
+  requestAnimationFrame(() => {
+    refreshAllSegmented(document);
+    refreshAllSliders(document);
+    requestAnimationFrame(() => document.documentElement.classList.remove('is-booting'));
+  });
+};
+if (document.fonts?.ready) {
+  Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 350))]).then(releaseBoot);
+} else {
+  releaseBoot();
+}
