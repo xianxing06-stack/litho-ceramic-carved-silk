@@ -206,46 +206,66 @@ function setTextFast(el, txt) {
   }
 }
 
+let masterDialRaf = 0;
+let masterDialTargets = [];
+
 export function cancelDialAnim(dial) {
   if (dial?._animRaf) {
     cancelAnimationFrame(dial._animRaf);
     dial._animRaf = 0;
   }
+  if (masterDialRaf && (!dial || masterDialTargets.includes(dial))) {
+    cancelAnimationFrame(masterDialRaf);
+    masterDialRaf = 0;
+    masterDialTargets.forEach((d) => { if (d._rotor) d._rotor.style.transition = ''; });
+    masterDialTargets = [];
+  }
 }
 
-export function animateDialTo(dial, targetVal, duration = 260) {
-  if (!dial) return;
-  cancelDialAnim(dial);
-  const min = Number(dial.dataset.min ?? 0);
-  const max = Number(dial.dataset.max ?? 100);
-  const step = Number(dial.dataset.step ?? 1);
+/* Single master rAF loop for simultaneous dials (0% frame drift between left/right in #compare!) */
+export function animateDialsTogether(dials, targetVal, duration = 260) {
+  const list = (dials || []).filter(Boolean);
+  if (!list.length) return;
+  cancelDialAnim();
+  list.forEach((d) => cancelDialAnim(d));
+
+  const ref = list[0];
+  const min = Number(ref.dataset.min ?? 0);
+  const max = Number(ref.dataset.max ?? 100);
+  const step = Number(ref.dataset.step ?? 1);
   const target = clamp(Math.round(targetVal / step) * step, min, max);
-  const start = dial._val ?? Number(dial.dataset.value ?? 72);
+  const start = ref._val ?? Number(ref.dataset.value ?? 72);
+
   if (prefersReducedMotion() || Math.abs(target - start) < 0.01 || duration <= 0) {
-    setDialValue(dial, target, false, true);
+    list.forEach((d) => setDialValue(d, target, false, true));
     return;
   }
+
   const targetRatio = (target - min) / Math.max(1, max - min);
   const targetDeg = -135 + targetRatio * 270;
-  if (!dial._rotor) dial._rotor = dial.querySelector('.lc-dial-rotor');
-  if (!dial._valEl) dial._valEl = dial.querySelector('.lc-dial-value');
+  list.forEach((d) => {
+    if (!d._rotor) d._rotor = d.querySelector('.lc-dial-rotor');
+    if (!d._valEl) d._valEl = d.querySelector('.lc-dial-value');
+    if (d._rotor) {
+      d._rotor.style.transition = `transform ${duration}ms var(--lc-ease)`;
+      d._rotor.style.transform = `rotate3d(0, 0, 1, ${targetDeg.toFixed(1)}deg)`;
+    }
+  });
 
-  // Needle glides 100% on the hardware GPU compositor thread via CSS transition (zero JS per-frame transform!)
-  if (dial._rotor) {
-    dial._rotor.style.transition = `transform ${duration}ms var(--lc-ease)`;
-    dial._rotor.style.transform = `rotate3d(0, 0, 1, ${targetDeg.toFixed(1)}deg)`;
-  }
-
-  // Lightweight 48ms-throttled arc + integer readout sync (~5 clean steps total, zero layout storm!)
+  masterDialTargets = list;
   const t0 = performance.now();
   let lastStepAt = 0;
   const tick = (now) => {
     const p = clamp((now - t0) / duration, 0, 1);
     if (p >= 1) {
-      dial._animRaf = 0;
-      if (dial._rotor) dial._rotor.style.transition = '';
-      dial._lastLitCount = -2;
-      setDialValue(dial, target, false, true);
+      masterDialRaf = 0;
+      const doneList = masterDialTargets;
+      masterDialTargets = [];
+      doneList.forEach((d) => {
+        if (d._rotor) d._rotor.style.transition = '';
+        d._lastLitCount = -2;
+        setDialValue(d, target, false, true);
+      });
       return;
     }
     if (now - lastStepAt >= 48) {
@@ -253,16 +273,22 @@ export function animateDialTo(dial, targetVal, duration = 260) {
       const cur = start + (target - start) * easeCrit(p);
       const ratio = (cur - min) / Math.max(1, max - min);
       const disp = Math.round(cur / step) * step;
-      dial._val = disp;
-      if (dial._valEl) setTextFast(dial._valEl, `${disp}${dial.dataset.unit ?? '%'}`);
-      if (dial._maskArc) {
-        const litArc = ratio <= 0 ? 0 : ratio * DIAL_ARC_LEN + 4.5;
-        dial._maskArc.setAttribute('stroke-dasharray', `${litArc.toFixed(1)} 600`);
+      const litArc = ratio <= 0 ? 0 : ratio * DIAL_ARC_LEN + 4.5;
+      const arcStr = `${litArc.toFixed(1)} 600`;
+      // Write the EXACT same integer & arc to ALL dials in the exact same frame!
+      for (const d of masterDialTargets) {
+        d._val = disp;
+        if (d._valEl) setTextFast(d._valEl, `${disp}${d.dataset.unit ?? '%'}`);
+        if (d._maskArc) d._maskArc.setAttribute('stroke-dasharray', arcStr);
       }
     }
-    dial._animRaf = requestAnimationFrame(tick);
+    masterDialRaf = requestAnimationFrame(tick);
   };
-  dial._animRaf = requestAnimationFrame(tick);
+  masterDialRaf = requestAnimationFrame(tick);
+}
+
+export function animateDialTo(dial, targetVal, duration = 260) {
+  animateDialsTogether([dial], targetVal, duration);
 }
 
 export function setDialValue(dial, nextVal, emit = false, forceFlush = false) {

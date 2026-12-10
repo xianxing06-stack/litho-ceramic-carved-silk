@@ -26,12 +26,6 @@ html.is-lume-fade {
     --lc-lume-text 320ms var(--lc-ease-smooth);
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 300ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 /* Disable initial boot transitions so opening on mobile never jumps/stutters */
 html.is-booting .lc-segmented-thumb,
 html.is-booting .lc-slider-thumb,
@@ -41,11 +35,11 @@ html.is-booting .lc-dial-rotor {
 }
 
 @keyframes lc-theme-settle {
-  from { opacity: 0.72; transform: translate3d(0, 3px, 0); }
+  from { opacity: 0.86; transform: translate3d(0, 2px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 html.is-theme-fade .studio-main {
-  animation: lc-theme-settle 220ms var(--lc-ease-smooth) both;
+  animation: lc-theme-settle 180ms var(--lc-ease-smooth) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

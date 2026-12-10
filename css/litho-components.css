@@ -442,6 +442,22 @@
   box-shadow: var(--lc-plate-shadow-pressed);
   transition-duration: 80ms;
 }
+/* Compact handset tile proportions so labels like "Night Mode" never truncate alongside icon + slit */
+.handset-root .lc-tile {
+  padding: 10px 10px 10px 11px;
+  gap: 6px;
+}
+.handset-root .lc-tile-left {
+  gap: 8px;
+}
+.handset-root .lc-tile-icon {
+  width: 17px;
+  height: 17px;
+}
+.handset-root .lc-tile-title {
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
+}
 .lc-tile-left {
   display: flex;
   align-items: center;
@@ -655,9 +671,14 @@
   height: 20px;
   border-radius: var(--lc-r-pill);
   background: var(--lc-thumb-grad);
-  box-shadow: var(--lc-thumb-shadow);
+  box-shadow:
+    var(--lc-thumb-shadow),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22);
   will-change: transform;
   transition: transform 260ms var(--lc-ease);
+}
+[data-theme="light"] .lc-switch::after {
+  box-shadow: var(--lc-thumb-shadow);
 }
 .lc-switch[aria-checked="true"]::before {
   opacity: 1;

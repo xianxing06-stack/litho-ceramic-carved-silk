@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/litho-tokens.css?v=8.8">
-  <link rel="stylesheet" href="css/litho-components.css?v=8.8">
-  <link rel="stylesheet" href="css/studio.css?v=8.8">
-  <link rel="stylesheet" href="css/carved-silk.css?v=8.8">
+  <link rel="stylesheet" href="css/litho-tokens.css?v=8.9">
+  <link rel="stylesheet" href="css/litho-components.css?v=8.9">
+  <link rel="stylesheet" href="css/studio.css?v=8.9">
+  <link rel="stylesheet" href="css/carved-silk.css?v=8.9">
 </head>
 <body>
 
@@ -44,7 +44,7 @@
         <button type="button" role="radio" aria-checked="true" data-value="light" id="theme-light-btn">Alabaster</button>
       </div>
 
-      <div class="lume-dots" id="studio-lume-dots" role="group" aria-label="マイクロルミ発光色" hidden>
+      <div class="lume-dots is-hidden" id="studio-lume-dots" role="group" aria-label="マイクロルミ発光色" aria-hidden="true">
         <button type="button" class="lume-dot" data-set-lume="ice" aria-pressed="true" title="Ice Blue (Default)"></button>
         <button type="button" class="lume-dot" data-set-lume="amber" aria-pressed="false" title="Precision Amber"></button>
         <button type="button" class="lume-dot" data-set-lume="emerald" aria-pressed="false" title="Instrument Emerald"></button>
@@ -201,7 +201,7 @@
                 <div class="app-screen" data-dock-screen="Home" hidden>
                   <div class="lc-plate phone-card">
                     <div class="phone-card-row">
-                      <span class="lc-tile-sub">ACTIVE NODE · LITHO OS</span>
+                      <span class="lc-tile-sub" data-home-node>ATELIER NODE · CARVED OS</span>
                       <span class="lc-slit lc-slit--horiz" data-active="true"></span>
                     </div>
                     <div class="phone-card-row">
@@ -215,11 +215,22 @@
                   <div class="lc-tile-grid">
                     <div class="lc-plate phone-card"><span class="lc-tile-sub">THERMAL</span><strong class="phone-metric" style="font-size:20px">34.2°C</strong></div>
                     <div class="lc-plate phone-card"><span class="lc-tile-sub">BATTERY</span><strong class="phone-metric" style="font-size:20px">94%</strong></div>
+                    <div class="lc-plate phone-card"><span class="lc-tile-sub">POWER DRAW</span><strong class="phone-metric" style="font-size:20px" data-home-watt>34.6 W</strong></div>
+                    <div class="lc-plate phone-card"><span class="lc-tile-sub">UPTIME</span><strong class="phone-metric" style="font-size:20px">18d 04h</strong></div>
                   </div>
                   <div class="phone-log">
-                    <div class="phone-log-item"><span>Ceramic Core Bus</span><small>ONLINE · 120Hz</small></div>
+                    <div class="phone-log-item"><span data-home-bus>Atelier Silk Bus</span><small>ONLINE · 120Hz</small></div>
                     <div class="phone-log-item"><span>Acoustic DAC Link</span><small>96kHz / 24-bit</small></div>
                     <div class="phone-log-item"><span>Ambient Sensor</span><small>410 lux</small></div>
+                  </div>
+                  <div class="lc-plate phone-card">
+                    <div class="phone-card-row">
+                      <div>
+                        <div class="lc-tile-sub">ACTIVE PROFILE</div>
+                        <div class="lc-tile-title" style="margin-top:3px" data-home-profile>Atelier Reference · Master</div>
+                      </div>
+                      <span class="lc-badge lc-badge--ok"><i></i>SYNCED</span>
+                    </div>
                   </div>
                 </div>
 
@@ -585,10 +596,10 @@
 <div class="lc-modal-backdrop" id="monolith-modal" hidden>
   <div class="lc-modal" role="dialog" aria-modal="true" aria-labelledby="lc-modal-title">
     <div class="lc-modal-head">
-      <h2 class="lc-modal-title" id="lc-modal-title">System Control — Monolith</h2>
+      <h2 class="lc-modal-title" id="lc-modal-title">Atelier Control — Carved Monolith</h2>
       <span class="lc-slit lc-slit--horiz" data-active="true" aria-hidden="true"></span>
     </div>
-    <p class="lc-modal-body">背面を透過・ぼかし処理せず、高密度な不透明セラミックプレートと明確なアンビエントオクルージョン、45°マイクロ面取りのみで空間分離した Level +2 浮遊モノリスです。</p>
+    <p class="lc-modal-body" id="lc-modal-body">温白石灰岩（Alabaster）と黒曜石（Obsidian）の重厚な石材スラブに、極細ゴールド面取りとタイトな指向性シャドウを組み合わせた Level +2 浮遊モノリスです。背面を透過・ぼかしせず、素材の密度で空間を分離します。</p>
     <div class="lc-modal-actions">
       <button type="button" class="lc-btn lc-btn-ghost" data-modal-close>閉じる</button>
       <button type="button" class="lc-btn lc-btn-lume" id="modal-confirm-btn" data-autofocus>設定を適用</button>
@@ -596,6 +607,6 @@
   </div>
 </div>
 
-<script type="module" src="js/app.js?v=8.8"></script>
+<script type="module" src="js/app.js?v=8.9"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 import {
-  initLithoEngine, refreshAllSegmented, refreshAllSliders, setDialValue, animateDialTo,
+  initLithoEngine, refreshAllSegmented, refreshAllSliders, setDialValue, animateDialsTogether,
   syncSlider, animateSliderTo, setHapticsEnabled, isHapticsEnabled, triggerDetent, showToast, closeModal
 } from './litho-engine.js';
 
@@ -75,23 +75,16 @@ function triggerEnterAnim(el) {
 let themeFadeTimer = 0;
 
 function runSmoothTransition(fn, animate) {
+  // Commit DOM & text changes immediately in 1 frame (NEVER crossfade old/new text with startViewTransition!)
+  fn();
   if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const isDesktopFine = window.innerWidth > 900 && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (isDesktopFine && typeof document.startViewTransition === 'function') {
-      document.startViewTransition(fn);
-      return;
-    }
-    fn();
-    // Unified GPU compositor cross-settle on mobile (everything updates in sync, zero half-snap!)
     document.documentElement.classList.remove('is-theme-fade');
     requestAnimationFrame(() => {
       document.documentElement.classList.add('is-theme-fade');
       window.clearTimeout(themeFadeTimer);
-      themeFadeTimer = window.setTimeout(() => document.documentElement.classList.remove('is-theme-fade'), 240);
+      themeFadeTimer = window.setTimeout(() => document.documentElement.classList.remove('is-theme-fade'), 200);
     });
-    return;
   }
-  fn();
 }
 
 function syncHandsetMetadata() {
@@ -129,6 +122,17 @@ function syncHandsetMetadata() {
   const cmpCsCap = $('#compare-cs-cap');
   if (cmpLcCap) cmpLcCap.textContent = appState.theme === 'light' ? 'System A · Litho-Ceramic (Porcelain)' : 'System A · Litho-Ceramic (SiC Dark)';
   if (cmpCsCap) cmpCsCap.textContent = appState.theme === 'light' ? 'System B · Carved Silk v2 (Alabaster)' : 'System B · Carved Silk v2 (Obsidian)';
+
+  // Sync per-handset Home screen copy so Carved Silk never leaks Litho OS / Ceramic wording (even inside #compare!)
+  $$('.handset-root').forEach((root) => {
+    const silk = root.dataset.system === 'carved-silk';
+    const node = root.querySelector('[data-home-node]');
+    if (node) node.textContent = silk ? 'ATELIER NODE · CARVED OS' : 'ACTIVE NODE · LITHO OS';
+    const bus = root.querySelector('[data-home-bus]');
+    if (bus) bus.textContent = silk ? 'Atelier Silk Bus' : 'Ceramic Core Bus';
+    const prof = root.querySelector('[data-home-profile]');
+    if (prof) prof.textContent = silk ? 'Atelier Reference · Master' : 'Ceramic Reference · Master';
+  });
 }
 
 function syncSystemCopy() {
@@ -169,6 +173,15 @@ function syncSystemCopy() {
       kitInput.value = isSilk ? 'CS-9600 / ATELIER' : 'LC-9600 / MASTER';
     }
   }
+
+  const modalTitle = $('#lc-modal-title');
+  if (modalTitle) modalTitle.textContent = isSilk ? 'Atelier Control — Carved Monolith' : 'System Control — Monolith';
+  const modalBody = $('#lc-modal-body');
+  if (modalBody) {
+    modalBody.textContent = isSilk
+      ? '温白石灰岩（Alabaster）と黒曜石（Obsidian）の重厚な石材スラブに、極細ゴールド面取りとタイトな指向性シャドウを組み合わせた Level +2 浮遊モノリスです。背面を透過・ぼかしせず、素材の密度で空間を分離します。'
+      : '背面を透過・ぼかし処理せず、高密度な不透明焼結セラミックプレートと明確なアンビエントオクルージョン、滑らかな一体曲面エッジのみで空間分離した Level +2 浮遊モノリスです。';
+  }
 }
 
 function applySystem(sys, animate = false) {
@@ -183,7 +196,11 @@ function applySystem(sys, animate = false) {
     $('#studio-brand-name').textContent = isSilk ? 'CARVED SILK v2' : 'LITHO-CERAMIC';
     $('#theme-dark-btn').textContent = isSilk ? 'Obsidian' : 'SiC Dark';
     $('#theme-light-btn').textContent = isSilk ? 'Alabaster' : 'Porcelain';
-    $('#studio-lume-dots').hidden = isSilk;
+    const lumeDots = $('#studio-lume-dots');
+    if (lumeDots) {
+      lumeDots.classList.toggle('is-hidden', isSilk);
+      lumeDots.setAttribute('aria-hidden', String(isSilk));
+    }
 
     $('#v1-eyebrow').textContent = isSilk ? '01 · Carved Silk v2 Mobile Reference' : '01 · Litho-Ceramic Mobile Reference';
     $('#v1-title').textContent = isSilk ? 'System Control — Alabaster & Obsidian' : 'System Control — SiC Dark & Alumina Porcelain';
@@ -256,6 +273,7 @@ function applyLayout(mode) {
   if (stage) stage.classList.toggle('is-single', appState.layout === 'single');
   if (specs) specs.hidden = appState.layout === 'dual';
   syncHandsetMetadata();
+  updateLiveSpec();
   requestAnimationFrame(() => refreshAllSegmented(document));
 }
 
@@ -345,6 +363,7 @@ function renderHandsetTab(tabName, animate = false) {
   const preset = TAB_PRESETS[appState.tab];
 
   const isNarrowMobile = window.innerWidth <= 960;
+  const dialsToAnimate = [];
   allHandsets().forEach((root) => {
     const view = root.closest('[data-studio-view]');
     const isVisible = !view || !view.hidden;
@@ -360,28 +379,28 @@ function renderHandsetTab(tabName, animate = false) {
       refreshAllSegmented(seg.parentElement);
     }
 
-    // Sync dial (critically-damped glide on user tab switch!)
+    // Collect visible dials for ONE master synchronized tween (0% drift between left & right!)
     const dial = root.querySelector('[data-role="main-dial"]');
     if (dial) {
       const lbl = dial.querySelector('.lc-dial-label');
       if (lbl) lbl.textContent = preset.dialLabel;
-      if (doAnim) animateDialTo(dial, preset.dialVal, 300);
+      if (doAnim) dialsToAnimate.push(dial);
       else setDialValue(dial, preset.dialVal, false, true);
     }
 
-    // Sync sliders (critically-damped glide on user tab switch!)
+    // Sync sliders (hardware GPU compositor glide on user tab switch!)
     const s1 = root.querySelector('[data-role="slider-1"]');
     const s2 = root.querySelector('[data-role="slider-2"]');
     if (s1) {
       const n1 = s1.closest('.lc-slider-group')?.querySelector('.lc-slider-name');
       if (n1) n1.textContent = preset.s1Name;
-      if (doAnim) animateSliderTo(s1, preset.s1Val, 260);
+      if (doAnim) animateSliderTo(s1, preset.s1Val);
       else { s1.value = String(preset.s1Val); syncSlider(s1, 0, preset.s1Val, true); }
     }
     if (s2) {
       const n2 = s2.closest('.lc-slider-group')?.querySelector('.lc-slider-name');
       if (n2) n2.textContent = preset.s2Name;
-      if (doAnim) animateSliderTo(s2, preset.s2Val, 260);
+      if (doAnim) animateSliderTo(s2, preset.s2Val);
       else { s2.value = String(preset.s2Val); syncSlider(s2, 0, preset.s2Val, true); }
     }
 
@@ -398,6 +417,9 @@ function renderHandsetTab(tabName, animate = false) {
       if (slit) slit.dataset.active = String(t.on);
     });
   });
+  if (dialsToAnimate.length) {
+    animateDialsTogether(dialsToAnimate, preset.dialVal, 260);
+  }
   updateLiveSpec();
 }
 
@@ -468,22 +490,25 @@ function refreshDeskRowDetail() {
 
 function updateLiveSpec() {
   const preset = TAB_PRESETS[appState.tab];
+  const isSilk = appState.system === 'carved-silk';
   const specs = $('#stage-specs');
   const live = $('#stage-live-readout');
   if (live && (!specs || !specs.hidden)) {
+    const row1 = isSilk
+      ? `<div>MATERIAL: <strong>${appState.theme === 'dark' ? 'OBSIDIAN' : 'ALABASTER'}</strong> · FINISH: <strong>TAUT SATIN</strong></div>`
+      : `<div>MODE: <strong>${appState.theme === 'dark' ? 'SiC DARK' : 'ALUMINA PORCELAIN'}</strong> · LUME: <strong>${appState.lume.toUpperCase()}</strong></div>`;
     live.innerHTML =
-      `<div>MODE: <strong>${appState.theme === 'dark' ? 'SiC DARK' : 'ALUMINA PORCELAIN'}</strong> · LUME: <strong>${appState.lume.toUpperCase()}</strong></div>` +
+      row1 +
       `<div>SCREEN: <strong>${appState.dock.toUpperCase()}</strong> · TAB: <strong>${appState.tab.toUpperCase()}</strong></div>` +
       `<div>${preset.dialLabel}: <strong>${preset.dialVal}%</strong> · ${preset.s1Name}: <strong>${preset.s1Val}%</strong> · ${preset.s2Name}: <strong>${preset.s2Val}%</strong></div>`;
   }
-  const cap = $('#handset-primary-cap');
-  if (cap && appState.layout === 'single') {
-    cap.textContent = appState.theme === 'dark' ? 'SiC Dark · Silicon Carbide' : 'Alumina Porcelain · Light';
-  }
   // Keep Home overview screen metrics in sync with Controls
+  const watts = `${(preset.dialVal * 0.48).toFixed(1)} W`;
   allHandsets().forEach((root) => {
     const hm = root.querySelector('[data-home-level]');
     if (hm) hm.textContent = `${preset.dialVal}%`;
+    const hw = root.querySelector('[data-home-watt]');
+    if (hw) hw.textContent = watts;
   });
   if (appState.view === 'desktop' || !$('#view-desktop')?.hidden) {
     syncDesktopFromGeneral();

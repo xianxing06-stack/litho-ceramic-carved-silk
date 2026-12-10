@@ -163,13 +163,15 @@ body {
   gap: 10px;
 }
 .studio-sys-seg {
-  min-width: 196px;
+  width: 212px;
+  flex: none;
 }
-.studio-sys-seg > button { min-height: 28px; font-size: 12px; padding: 0 11px; }
+.studio-sys-seg > button { min-height: 28px; font-family: var(--lc-font-ui) !important; font-size: 12px !important; padding: 0 11px; }
 .studio-seg {
-  min-width: 168px;
+  width: 176px;
+  flex: none;
 }
-.studio-seg > button { min-height: 28px; font-size: 12px; padding: 0 11px; }
+.studio-seg > button { min-height: 28px; font-family: var(--lc-font-ui) !important; font-size: 12px !important; padding: 0 11px; }
 
 .lume-dots {
   display: inline-flex;
@@ -179,6 +181,12 @@ body {
   border-radius: var(--lc-r-pill);
   background: var(--lc-recess);
   box-shadow: var(--lc-recess-shadow);
+  transition: opacity 180ms var(--lc-ease);
+}
+.lume-dots.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 .lume-dot {
   width: 14px;
